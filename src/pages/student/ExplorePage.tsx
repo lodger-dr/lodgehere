@@ -30,6 +30,13 @@ export const ExplorePage: React.FC = () => {
 
   // UI state
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  const hasActiveFilters = Boolean(
+    filters.searchQuery.trim().length > 0 ||
+    filters.minPrice !== undefined ||
+    filters.maxPrice !== undefined ||
+    (filters.accommodationType && filters.accommodationType !== "all") ||
+    filters.selectedFeatures.length > 0
+  );
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [schoolModalOpen, setSchoolModalOpen] = useState(false);
@@ -199,10 +206,14 @@ export const ExplorePage: React.FC = () => {
         <div className="p-4 overflow-y-auto flex-1">
           {discoveryListings.length === 0 ? (
             <EmptyState
-              title="No Lodges Found"
-              description={`We couldn't find any lodges matching your criteria within ${filters.radiusMiles} miles of ${selectedSchool?.short_name}. Try clearing filters or expanding to 10 miles.`}
-              actionLabel="Clear All Filters"
-              onAction={clearFilters}
+              title={hasActiveFilters ? "No Matching Lodges" : `No Lodges Listed Near ${selectedSchool?.short_name || "Campus"} Yet`}
+              description={
+                hasActiveFilters
+                  ? `We could not find any lodges matching your search filters within ${filters.radiusMiles} miles of ${selectedSchool?.short_name}. Try clearing filters or switching radius to 10 miles.`
+                  : `There are currently no accommodation uploads for ${selectedSchool?.name || "this campus"}. As landlords submit real properties and pass admin verification, they will appear here.`
+              }
+              actionLabel={hasActiveFilters ? "Clear All Filters" : "Switch Campus"}
+              onAction={hasActiveFilters ? clearFilters : () => setSchoolModalOpen(true)}
             />
           ) : isSheetExpanded ? (
             /* Expanded Multi-Card Grid */

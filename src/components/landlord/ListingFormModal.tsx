@@ -29,12 +29,7 @@ const AMENITY_OPTIONS = [
   { key: 'fenced_compound', label: 'Fenced Compound' }
 ];
 
-const SAMPLE_PHOTO_PRESETS = [
-  'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80'
-];
+// Real photos only - no hardcoded presets
 
 export const ListingFormModal: React.FC<ListingFormModalProps> = ({
   isOpen,
@@ -91,7 +86,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
       }
       setPhone(user?.phone || user?.landlordProfile?.phone || '');
       setWhatsappNumber(user?.landlordProfile?.whatsapp_number || '');
-      setPhotos([SAMPLE_PHOTO_PRESETS[0], SAMPLE_PHOTO_PRESETS[1]]);
+      setPhotos([]);
     }
   }, [initialListing, isOpen, selectedSchool, schools, user]);
 
@@ -214,7 +209,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
 
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
             <img
-              src={photos[0] || SAMPLE_PHOTO_PRESETS[0]}
+              src={photos[0] || "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"}
               alt={title}
               className="w-full aspect-[16/9] object-cover"
             />
@@ -459,19 +454,9 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
               </Button>
             </div>
 
-            {/* Presets if photos empty */}
             {photos.length === 0 && (
-              <div className="p-3 bg-gray-50 rounded-xl text-xs space-y-1.5">
-                <span className="text-gray-500 font-medium block text-[11px]">Or load demo photos:</span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPhotos(SAMPLE_PHOTO_PRESETS)}
-                    className="text-xs text-brand-orange font-semibold hover:underline"
-                  >
-                    + Load Standard Suite Photos
-                  </button>
-                </div>
+              <div className="p-3 bg-gray-50 rounded-xl text-xs text-gray-500 text-center border border-dashed border-gray-200">
+                No property photos attached. Enter direct image URLs above to showcase the lodge to students.
               </div>
             )}
 

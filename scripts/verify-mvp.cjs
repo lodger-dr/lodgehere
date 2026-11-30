@@ -83,7 +83,18 @@ assert(rlsSql.includes('ALTER TABLE public.saved_listings ENABLE ROW LEVEL SECUR
 assert(rlsSql.includes('ALTER TABLE public.enquiries ENABLE ROW LEVEL SECURITY;'), 'RLS enabled on enquiries');
 assert(rlsSql.includes('CREATE POLICY "Public can view published and available listings"'), 'Public read policy restricted to published & available');
 
-assert(seedSql.includes('ABSU') && seedSql.includes('UNN') && seedSql.includes('MOU'), 'Seed data contains launch campuses (ABSU, UNN, MOU)');
+assert(seedSql.includes("ABSU") && seedSql.includes("UNN") && seedSql.includes("MOU"), "Seed data contains launch campuses (ABSU, UNN, MOU)");
+
+// 2b. Zero Hardcoded / Mock Listings Verification
+console.log("\n2b. Verifying Zero Hardcoded Mock Listings in Production Codebase...");
+const demoData = fs.readFileSync("src/lib/demoData.ts", "utf8");
+assert(demoData.includes("export const INITIAL_LISTINGS: Listing[] = [];"), "INITIAL_LISTINGS is strictly empty array ([])");
+assert(!demoData.includes("Diamond Crest") && !demoData.includes("Peace Villa"), "All fabricated mock lodge listings removed");
+assert(!demoData.includes("08012345678"), "No mock landlord contact numbers exist");
+
+const listingFormSrc = fs.readFileSync("src/components/landlord/ListingFormModal.tsx", "utf8");
+assert(!listingFormSrc.includes("SAMPLE_PHOTO_PRESETS"), "No demo photo presets in landlord form");
+assert(!listingFormSrc.includes("+ Load Standard Suite Photos"), "No dummy photo loader button in form");
 
 // 3. VERIFY HAVERSINE DISTANCE CALCULATOR
 console.log('\n3. Testing Map Geometry & Haversine Distance Logic...');

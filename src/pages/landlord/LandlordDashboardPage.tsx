@@ -25,9 +25,9 @@ export const LandlordDashboardPage: React.FC = () => {
   const { allListings, addListing, updateListing, updateAvailability } = useListings();
 
   // Filter listings belonging to this landlord or active session
-  const landlordId = user?.landlordProfile?.id || user?.id || 'landlord-1';
+  const landlordId = user?.landlordProfile?.id || user?.id || '';
   const myListings = allListings.filter(
-    (l) => l.landlord_id === landlordId || l.landlord?.user_id === user?.id
+    (l) => (Boolean(landlordId) && l.landlord_id === landlordId) || Boolean(user?.id && l.landlord?.user_id === user?.id)
   );
 
   // States
