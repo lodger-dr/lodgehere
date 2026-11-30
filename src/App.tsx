@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SchoolProvider } from './context/SchoolContext';
@@ -102,6 +103,7 @@ export default function App() {
         <FilterProvider>
           <MainApp />
           <Analytics />
+          <SpeedInsights />
         </FilterProvider>
       </SchoolProvider>
     </AuthProvider>
