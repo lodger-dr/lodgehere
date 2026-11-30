@@ -45,9 +45,18 @@ export const ProfilePage: React.FC = () => {
       {/* User Card */}
       <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-12 h-12 rounded-full bg-brand-charcoal text-white flex items-center justify-center font-bold text-base shrink-0">
-            {user?.full_name?.charAt(0) || 'S'}
-          </div>
+          {user?.avatar_url ? (
+            <img
+              src={user.avatar_url}
+              alt={user.full_name}
+              className="w-12 h-12 rounded-full object-cover border border-gray-200 shrink-0 shadow-sm"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-brand-charcoal text-white flex items-center justify-center font-bold text-base shrink-0">
+              {user?.full_name?.charAt(0) || 'S'}
+            </div>
+          )}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-sm text-brand-charcoal truncate">
