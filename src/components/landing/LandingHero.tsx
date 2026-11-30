@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Compass, ArrowRight, MapPin, Building, ShieldCheck, Sparkles, CheckCircle2, ChevronRight } from "lucide-react";
+import { Compass, MapPin, Building, ShieldCheck, Sparkles, ChevronRight } from "lucide-react";
 import { Button } from "../common/Button";
 import { useSchool } from "../../context/SchoolContext";
 import { AccommodationType } from "../../types/models";

@@ -1,5 +1,4 @@
 import React from "react";
-import { Compass, Mail, Phone, MapPin, ShieldCheck, Heart } from "lucide-react";
 
 interface LandingFooterProps {
   onExploreClick: () => void;

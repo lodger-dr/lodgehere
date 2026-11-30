@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, X, Shield, MapPin, Scale, MessageSquare, Compass, Eye } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 export const WhyLodgeHereSection: React.FC = () => {
   const comparisonItems = [

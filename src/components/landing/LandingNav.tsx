@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Compass, Menu, X, ArrowRight, User } from "lucide-react";
+import { Compass, Menu, X, User } from "lucide-react";
 import { Button } from "../common/Button";
 
 interface LandingNavProps {

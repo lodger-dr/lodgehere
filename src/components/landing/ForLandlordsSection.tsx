@@ -1,5 +1,5 @@
 import React from "react";
-import { Building2, ShieldCheck, Users, PhoneCall, TrendingUp, CheckCircle, ArrowRight } from "lucide-react";
+import { Building2, ShieldCheck, Users, PhoneCall, TrendingUp, CheckCircle } from "lucide-react";
 import { Button } from "../common/Button";
 
 interface ForLandlordsSectionProps {

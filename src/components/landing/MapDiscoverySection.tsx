@@ -1,5 +1,5 @@
 import React from "react";
-import { MapPin, Compass, Navigation, Layers, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { MapPin, Compass, Navigation, CheckCircle2 } from "lucide-react";
 import { Button } from "../common/Button";
 
 export const MapDiscoverySection: React.FC<{ onExploreClick: () => void }> = ({ onExploreClick }) => {

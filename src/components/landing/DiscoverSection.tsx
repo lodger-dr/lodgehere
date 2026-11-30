@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MapPin, Compass, ShieldCheck, Droplet, Zap, Shield, ArrowRight } from "lucide-react";
+import { MapPin, Compass, ShieldCheck, ArrowRight } from "lucide-react";
 import { Button } from "../common/Button";
 
 interface DiscoverSectionProps {

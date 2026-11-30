@@ -1,5 +1,5 @@
 import React from "react";
-import { Compass, Building2, ArrowRight } from "lucide-react";
+import { Compass, Building2 } from "lucide-react";
 import { Button } from "../common/Button";
 
 interface LandingCtaSectionProps {
