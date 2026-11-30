@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Listing, ListingStatus, AvailabilityStatus } from '../types/models';
 import { INITIAL_LISTINGS } from '../lib/demoData';
 import { useSchool } from '../context/SchoolContext';
@@ -154,6 +154,11 @@ export function useListings() {
     );
   }, []);
 
+  // Action: Delete listing
+  const deleteListing = useCallback((id: string) => {
+    setAllListings((prev) => prev.filter((l) => l.id !== id));
+  }, []);
+
   return {
     allListings,
     discoveryListings,
@@ -161,6 +166,7 @@ export function useListings() {
     updateListing,
     updateListingStatus,
     updateAvailability,
-    recordView
+    recordView,
+    deleteListing
   };
 }

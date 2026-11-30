@@ -6,7 +6,7 @@ import { ListingDetailModal } from '../../components/listing/ListingDetailModal'
 import { EmptyState } from '../../components/common/EmptyState';
 import { Badge } from '../../components/common/Badge';
 import { Listing } from '../../types/models';
-import { MessageSquareText, Phone, MessageCircle, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
+import { MessageSquareText, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
 import { formatPrice } from '../../lib/mapUtils';
 
 interface EnquiriesPageProps {
