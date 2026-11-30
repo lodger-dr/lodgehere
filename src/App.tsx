@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SchoolProvider } from './context/SchoolContext';
@@ -100,6 +101,7 @@ export default function App() {
       <SchoolProvider>
         <FilterProvider>
           <MainApp />
+          <Analytics />
         </FilterProvider>
       </SchoolProvider>
     </AuthProvider>
