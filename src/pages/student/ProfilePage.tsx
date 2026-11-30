@@ -148,7 +148,7 @@ export const ProfilePage: React.FC = () => {
       <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm text-xs text-gray-500 space-y-2">
         <h4 className="font-semibold text-brand-charcoal">About LodgeHere</h4>
         <p className="leading-relaxed">
-          The verified student accommodation discovery platform for ABSU, UNN, and MOU communities.
+          The verified student accommodation discovery platform for ABSU, UNN, MOU, FUTO, and IMSU communities.
         </p>
         <div className="pt-2 text-[11px] text-gray-400 border-t border-gray-100 flex justify-between">
           <span>Version 1.0.0 (Production)</span>

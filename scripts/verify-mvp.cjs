@@ -45,6 +45,9 @@ const essentialFiles = [
   'src/components/listing/FilterDrawer.tsx',
   'src/components/listing/ReportModal.tsx',
   'src/components/student/SchoolSelectorModal.tsx',
+  'src/components/common/InstallAppModal.tsx',
+  'public/manifest.webmanifest',
+  'public/favicon.svg',
   'src/components/landlord/ListingFormModal.tsx',
   'src/components/admin/SchoolManagerModal.tsx',
   'src/components/admin/RejectReasonModal.tsx',
@@ -83,11 +86,12 @@ assert(rlsSql.includes('ALTER TABLE public.saved_listings ENABLE ROW LEVEL SECUR
 assert(rlsSql.includes('ALTER TABLE public.enquiries ENABLE ROW LEVEL SECURITY;'), 'RLS enabled on enquiries');
 assert(rlsSql.includes('CREATE POLICY "Public can view published and available listings"'), 'Public read policy restricted to published & available');
 
-assert(seedSql.includes("ABSU") && seedSql.includes("UNN") && seedSql.includes("MOU"), "Seed data contains launch campuses (ABSU, UNN, MOU)");
+assert(seedSql.includes("ABSU") && seedSql.includes("UNN") && seedSql.includes("MOU") && seedSql.includes("FUTO") && seedSql.includes("IMSU"), "Seed data contains launch campuses (ABSU, UNN, MOU, FUTO, IMSU)");
 
 // 2b. Zero Hardcoded / Mock Listings Verification
 console.log("\n2b. Verifying Zero Hardcoded Mock Listings in Production Codebase...");
 const demoData = fs.readFileSync("src/lib/demoData.ts", "utf8");
+assert(demoData.includes("FUTO") && demoData.includes("IMSU"), "INITIAL_SCHOOLS contains FUTO and IMSU");
 assert(demoData.includes("export const INITIAL_LISTINGS: Listing[] = [];"), "INITIAL_LISTINGS is strictly empty array ([])");
 assert(!demoData.includes("Diamond Crest") && !demoData.includes("Peace Villa"), "All fabricated mock lodge listings removed");
 assert(!demoData.includes("08012345678"), "No mock landlord contact numbers exist");

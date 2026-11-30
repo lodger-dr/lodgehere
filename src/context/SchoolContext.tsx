@@ -17,7 +17,15 @@ const SchoolContext = createContext<SchoolContextType | undefined>(undefined);
 export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [schools, setSchools] = useState<School[]>(() => {
     const saved = localStorage.getItem('lh_schools');
-    return saved ? JSON.parse(saved) : INITIAL_SCHOOLS;
+    if (!saved) return INITIAL_SCHOOLS;
+    try {
+      const parsed: School[] = JSON.parse(saved);
+      const existingIds = new Set(parsed.map((s) => s.id));
+      const missingDefaults = INITIAL_SCHOOLS.filter((s) => !existingIds.has(s.id));
+      return missingDefaults.length > 0 ? [...parsed, ...missingDefaults] : parsed;
+    } catch {
+      return INITIAL_SCHOOLS;
+    }
   });
 
   const [selectedSchool, setSelectedSchool] = useState<School | null>(() => {

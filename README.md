@@ -10,6 +10,8 @@
 - **ABSU** – Abia State University, Uturu
 - **UNN** – University of Nigeria, Nsukka
 - **MOU** – Michael Okpara University of Agriculture, Umudike
+- **FUTO** – Federal University of Technology, Owerri
+- **IMSU** – Imo State University, Owerri
 
 ### Core Value Proposition
 - **School-First, GPS-Optional:** Students select their university campus; the map centers on the campus coordinates without forcing GPS permission.
@@ -48,6 +50,8 @@
 | **Abia State University** | ABSU | `5.8344` | `7.5992` | Uturu, Abia State |
 | **University of Nigeria, Nsukka** | UNN | `6.8670` | `7.4116` | Nsukka, Enugu State |
 | **Michael Okpara University of Agriculture** | MOU | `5.4772` | `7.5458` | Umudike, Abia State |
+| **Federal University of Technology, Owerri** | FUTO | `5.3856` | `6.9928` | Owerri, Imo State |
+| **Imo State University** | IMSU | `5.5053` | `7.0447` | Owerri, Imo State |
 
 *New campuses can be added dynamically by administrators via the Admin Console without redeploying code.*
 
@@ -96,7 +100,7 @@ All SQL migrations are organized in `supabase/migrations/`:
 
 1. `001_initial_schema.sql`: Creates 12 relational PostgreSQL tables (`users`, `schools`, `landlord_profiles`, `listings`, `listing_schools`, `listing_photos`, `listing_features`, `saved_listings`, `enquiries`, `listing_reports`, `moderation_logs`, `analytics_events`), foreign keys, and indexes.
 2. `002_rls_policies.sql`: Enables and enforces Row Level Security policies across Student, Landlord, Admin, and Public tiers.
-3. `003_seed_schools_and_demo.sql`: Seeds verified campus anchors for ABSU, UNN, and MOU.
+3. `003_seed_schools_and_demo.sql`: Seeds verified campus anchors for ABSU, UNN, MOU, FUTO, and IMSU.
 
 ### To Apply Migrations to Supabase:
 - **Option A (Supabase Dashboard):** Open your project's **SQL Editor**, paste the contents of `001_initial_schema.sql`, `002_rls_policies.sql`, and `003_seed_schools_and_demo.sql`, and click **Run**.

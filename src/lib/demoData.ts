@@ -1,6 +1,6 @@
 import { School, Listing } from '../types/models';
 
-// Real verified Nigerian university launch campus anchors
+	// Real verified Nigerian university launch campus anchors
 export const INITIAL_SCHOOLS: School[] = [
   {
     id: 'school-absu',
@@ -34,6 +34,30 @@ export const INITIAL_SCHOOLS: School[] = [
     campus_latitude: 5.4772,
     campus_longitude: 7.5458,
     city_state: 'Umudike, Abia State',
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  },
+  {
+    id: 'school-futo',
+    name: 'Federal University of Technology, Owerri',
+    short_name: 'FUTO',
+    slug: 'futo',
+    campus_latitude: 5.3856,
+    campus_longitude: 6.9928,
+    city_state: 'Owerri, Imo State',
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  },
+  {
+    id: 'school-imsu',
+    name: 'Imo State University',
+    short_name: 'IMSU',
+    slug: 'imsu',
+    campus_latitude: 5.5053,
+    campus_longitude: 7.0447,
+    city_state: 'Owerri, Imo State',
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
