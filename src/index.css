@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -30,30 +30,41 @@ body {
   background: #CBD5E1;
 }
 
-/* Leaflet container fixes */
-.leaflet-container {
+/* MapLibre GL-container and control styling */
+.maplibregl-map {
   width: 100%;
   height: 100%;
-  z-index: 1;
   font-family: inherit;
 }
 
-.leaflet-control-zoom {
-  border: none !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+.maplibregl-ctrl-top-right {
+  top: 72px;
+  right: 12px;
+}
+
+.maplibregl-ctrl-group {
   border-radius: 12px !important;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12), 0 2px 6px -1px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid rgba(241, 245, 249, 0.9) !important;
   overflow: hidden;
-}
-
-.leaflet-control-zoom a {
   background-color: #ffffff !important;
-  color: #24272B !important;
-  border-bottom: 1px solid #f1f5f9 !important;
 }
 
-.leaflet-control-zoom a:hover {
+.maplibregl-ctrl-group button {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.maplibregl-ctrl-group button:hover {
   background-color: #f8fafc !important;
-  color: #F45B2A !important;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(4px) !important;
+  border-radius: 6px 0 0 0 !important;
+  padding: 2px 6px !important;
 }
 
 /* Custom Marker Styling */
@@ -61,13 +72,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
 }
-
-.custom-pin-container:hover {
-  transform: scale(1.12);
-}
-
 .custom-school-pin {
   background: #24272B;
   color: white;
@@ -80,8 +86,11 @@ body {
   align-items: center;
   gap: 4px;
   border: 2px solid white;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
+.custom-pin-container:hover .custom-school-pin {
+  transform: scale(1.08);
+}
 .custom-price-pin {
   background: white;
   color: #24272B;
@@ -95,9 +104,12 @@ body {
   display: flex;
   align-items: center;
   gap: 3px;
-  transition: all 0.2s ease;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
 }
 
+.custom-pin-container:hover .custom-price-pin:not(.active) {
+  transform: scale(1.1);
+}
 .custom-price-pin.active {
   background: #F45B2A;
   color: white;

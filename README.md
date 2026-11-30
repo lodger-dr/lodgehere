@@ -13,7 +13,7 @@
 
 ### Core Value Proposition
 - **School-First, GPS-Optional:** Students select their university campus; the map centers on the campus coordinates without forcing GPS permission.
-- **Map-Dominant Exploration:** Interactive Leaflet map canvas featuring CartoDB Voyager tiles, custom price pill markers, and a 5-mile (default) / 10-mile (wide) discovery radius circle.
+- **Map-Dominant Exploration:** Interactive MapLibre GL map canvas featuring OpenFreeMap Liberty vector tiles, custom price pill markers, and a 5-mile (default) / 10-mile (wide) discovery radius circle.
 - **Adaptive Two-Snap Results Sheet:** Peek mode (floating preview card at the bottom of the map) and expanded mode (full scrollable grid of cards).
 - **Direct Landlord Contact (Intent-Based):** One-tap Phone call and WhatsApp links with pre-filled enquiry text. LodgeHere tracks contact intent without falsely pretending to confirm a booking or collect rent.
 - **Student Trust & Safety:** In-app safety notice reminding students to inspect properties in person before paying rent, plus a comprehensive reporting system for suspicious listings.
@@ -26,7 +26,7 @@
 - **Frontend Framework:** React 18 with TypeScript
 - **Build Tooling:** Vite 6 with PostCSS & Tailwind CSS
 - **Icons:** Lucide Icons
-- **Interactive Maps:** Leaflet with CartoDB Voyager tiles (crisp, modern, high-contrast, free of API key rate limits)
+- **Interactive Maps:** MapLibre GL with OpenFreeMap Liberty vector tiles (crisp, modern, high-contrast, free of API key rate limits)
 - **Backend & Database:** Supabase (PostgreSQL with Row Level Security, Auth, Storage)
 - **Data Layer:** Hybrid local-store fallback for offline/development testing + direct Supabase client integration
 
@@ -116,8 +116,7 @@ All SQL migrations are organized in `supabase/migrations/`:
 4. Configure Environment Variables in Vercel:
    - `VITE_SUPABASE_URL` = Your Supabase project URL
    - `VITE_SUPABASE_ANON_KEY` = Your Supabase anonymous key
-   - `VITE_MAP_TILE_URL` = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png`
-   - `VITE_MAP_ATTRIBUTION` = `&copy; OpenStreetMap contributors &copy; CARTO`
+   - VITE_MAP_STYLE_URL = https://tiles.openfreemap.org/styles/liberty
 5. Click **Deploy**.
 
 ---
