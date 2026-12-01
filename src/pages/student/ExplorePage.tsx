@@ -27,12 +27,12 @@ import {
 interface ExplorePageProps {
   onBackToLanding?: () => void;
   initialListingId?: string;
+  onRequireAuth?: () => void;
 }
 
-export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initialListingId }) => {
+export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initialListingId, onRequireAuth }) => {
   const { user } = useAuth();
   const { selectedSchool } = useSchool();
-  const isSchoolLocked = Boolean(user?.role === 'student' && user?.school_id);
   const { filters, setSearchQuery, setRadiusMiles, clearFilters, activeFilterCount } = useFilter();
   const { allListings, discoveryListings, recordView } = useListings();
   const { isSaved, toggleSave } = useSavedListings(allListings);
@@ -64,18 +64,30 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
 
   // Map pin select handler
   const handleMarkerSelect = (listing: Listing) => {
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
     setSelectedListing(listing);
     recordView(listing.id);
   };
 
   // Card click handler opens detail modal
   const handleCardClick = (listing: Listing) => {
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
     setSelectedListing(listing);
     recordView(listing.id);
     setDetailModalOpen(true);
   };
 
   const handleContact = (listing: Listing, channel: 'phone' | 'whatsapp') => {
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
     recordContactIntent(listing, channel);
   };
 
@@ -93,6 +105,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
           {/* Back to Home Button */}
           {onBackToLanding && (
             <button
+              type="button"
               onClick={onBackToLanding}
               className="flex items-center gap-1 px-2.5 py-2 bg-gray-50 hover:bg-gray-100 text-brand-charcoal rounded-xl text-xs font-bold transition-colors shrink-0 border border-gray-100"
               title="Return to Landing Page"
@@ -102,26 +115,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
             </button>
           )}
 
-          {/* School Selector Button (locked once student completes onboarding) */}
-          {isSchoolLocked ? (
-            <div
-              className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 text-brand-charcoal rounded-xl text-xs font-bold shrink-0 border border-gray-100"
-              title="Campus locked to your registered profile"
-            >
-              <div className="w-2 h-2 rounded-full bg-brand-orange" />
-              <span className="tracking-tight">{selectedSchool?.short_name || 'Campus'}</span>
-            </div>
-          ) : (
-            <button
-              onClick={() => setSchoolModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 hover:bg-gray-100 text-brand-charcoal rounded-xl text-xs font-bold transition-colors shrink-0 border border-gray-100"
-              aria-label="Change school"
-            >
-              <div className="w-2 h-2 rounded-full bg-brand-orange" />
-              <span className="tracking-tight">{selectedSchool?.short_name || 'Select School'}</span>
-              <ChevronDown size={14} className="text-gray-400" />
-            </button>
-          )}
+          {/* Campus Indicator (non-switchable on Explore homepage) */}
+          <div className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 text-brand-charcoal rounded-xl text-xs font-bold shrink-0 border border-gray-100">
+            <div className="w-2 h-2 rounded-full bg-brand-orange" />
+            <span className="tracking-tight">{selectedSchool?.short_name || 'Campus'}</span>
+          </div>
 
           {/* Search Input */}
           <div className="relative flex-1">
@@ -167,27 +165,29 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
 
         {/* Quick Radius Selector Pills */}
         <div className="pointer-events-auto flex items-center justify-between px-1">
-          <div className="flex items-center gap-1.5 bg-brand-charcoal/85 backdrop-blur-md px-2.5 py-1 rounded-full text-white shadow-md">
+          <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-gray-200 px-2.5 py-1 rounded-full text-black shadow-md">
             <MapPin size={12} className="text-brand-orange" />
-            <span className="text-[11px] font-medium text-gray-200">
+            <span className="text-[11px] font-semibold text-black">
               Radius:
             </span>
             <button
+              type="button"
               onClick={() => setRadiusMiles(5)}
               className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-all ${
                 filters.radiusMiles === 5
-                  ? 'bg-brand-orange text-white shadow-sm'
-                  : 'text-gray-300 hover:text-white'
+                  ? 'bg-brand-orange/20 text-black border border-brand-orange shadow-sm'
+                  : 'text-black hover:bg-gray-100'
               }`}
             >
               5 mi
             </button>
             <button
+              type="button"
               onClick={() => setRadiusMiles(10)}
               className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-all ${
                 filters.radiusMiles === 10
-                  ? 'bg-brand-orange text-white shadow-sm'
-                  : 'text-gray-300 hover:text-white'
+                  ? 'bg-brand-orange/20 text-black border border-brand-orange shadow-sm'
+                  : 'text-black hover:bg-gray-100'
               }`}
             >
               10 mi
@@ -223,7 +223,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
       >
         {/* Drawer Header & Grab Handle */}
         <div
-          onClick={() => setIsSheetExpanded(!isSheetExpanded)}
+          onClick={() => { if (!user) { onRequireAuth?.(); return; } setIsSheetExpanded(!isSheetExpanded); }}
           className="pt-2.5 pb-2 px-5 flex flex-col items-center cursor-pointer select-none border-b border-gray-100/70"
         >
           <div className="w-10 h-1 bg-gray-300 rounded-full mb-2" />
@@ -253,8 +253,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
                   ? `We could not find any lodges matching your search filters within ${filters.radiusMiles} miles of ${selectedSchool?.short_name}. Try clearing filters or switching radius to 10 miles.`
                   : `There are currently no accommodation uploads for ${selectedSchool?.name || "this campus"}. As landlords submit real properties and pass admin verification, they will appear here.`
               }
-              actionLabel={hasActiveFilters ? "Clear All Filters" : "Switch Campus"}
-              onAction={hasActiveFilters ? clearFilters : () => setSchoolModalOpen(true)}
+              actionLabel={hasActiveFilters ? "Clear All Filters" : undefined}
+              onAction={hasActiveFilters ? clearFilters : undefined}
             />
           ) : isSheetExpanded ? (
             /* Expanded Multi-Card Grid */

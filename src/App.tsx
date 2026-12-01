@@ -445,6 +445,7 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
         <ExplorePage
           onBackToLanding={() => navigate("/")}
           initialListingId={initialListingId}
+          onRequireAuth={() => openSignInModal("student", "Sign in or create an account to explore more lodges and contact landlords.")}
         />
       )}
       {activeTab === "saved" && <SavedPage onExploreClick={() => setActiveTab("explore")} />}

@@ -20,6 +20,7 @@ export interface UserSession {
 
 export interface StudentProfileUpdate {
   full_name?: string;
+  avatar_url?: string;
   school_id?: string | null;
   onboarding_completed?: boolean;
   notification_status?: NotificationStatus;
@@ -410,6 +411,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { error } = await (supabase.from('users') as any)
         .update({
           ...(updates.full_name !== undefined ? { full_name: updates.full_name.trim() } : {}),
+          ...(updates.avatar_url !== undefined ? { avatar_url: updates.avatar_url } : {}),
           ...(updates.school_id !== undefined ? { school_id: updates.school_id } : {}),
           ...(updates.onboarding_completed !== undefined
             ? { onboarding_completed: updates.onboarding_completed }
@@ -431,6 +433,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ? {
             ...prev,
             ...(updates.full_name !== undefined ? { full_name: updates.full_name.trim() } : {}),
+          ...(updates.avatar_url !== undefined ? { avatar_url: updates.avatar_url } : {}),
             ...(updates.school_id !== undefined ? { school_id: updates.school_id } : {}),
             ...(updates.onboarding_completed !== undefined
               ? { onboarding_completed: updates.onboarding_completed }
