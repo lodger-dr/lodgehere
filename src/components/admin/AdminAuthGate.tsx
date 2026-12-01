@@ -63,14 +63,14 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
       const verifiedTotp = (factorsData?.totp || []).find((f: any) => f.status === 'verified');
 
       if (!verifiedTotp) {
-        const unverified = (factorsData?.totp || []).filter((f: any) => f.status === 'unverified');
+        const unverified = (factorsData?.all || []).filter((f: any) => f.factor_type === 'totp' && f.status === 'unverified');
         for (const f of unverified) {
           await supabase.auth.mfa.unenroll({ factorId: f.id });
         }
         // Admin must enroll in TOTP MFA before accessing the dashboard
         const { data: enrollData, error: enrollErr } = await supabase.auth.mfa.enroll({
           factorType: 'totp',
-          friendlyName: 'LodgeHere Admin TOTP'
+          friendlyName: `LodgeHere Admin TOTP ${Date.now().toString().slice(-4)}`
         });
         if (enrollErr) throw enrollErr;
         setFactorId(enrollData.id);
