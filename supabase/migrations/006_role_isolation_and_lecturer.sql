@@ -1,10 +1,10 @@
 -- ============================================================================
--- LODGEHERE REVISION 1.1: 006_role_isolation_and_lecturer.sql
--- Add 'lecturer' role, prevent client-side role escalation / self-admin,
+-- LODGEHERE: 006_role_isolation_and_lecturer.sql (Updated: Student/Landlord/Admin)
+-- Prevent client-side role escalation / self-admin,
 -- and enforce strict backend role isolation.
 -- ============================================================================
 
--- 1. Expand public.users role CHECK constraint to include 'lecturer'
+-- 1. Ensure public.users role CHECK constraint allows ('student', 'landlord', 'admin')
 DO $$
 DECLARE
   constraint_name TEXT;
@@ -22,10 +22,10 @@ END $$;
 
 ALTER TABLE public.users
   ADD CONSTRAINT users_role_check
-  CHECK (role IN ('student', 'lecturer', 'landlord', 'admin'));
+  CHECK (role IN ('student', 'landlord', 'admin'));
 
 -- 2. Harden handle_new_user() trigger:
---    - Only allow public registration roles ('student', 'lecturer', 'landlord').
+--    - Only allow public registration roles ('student', 'landlord').
 --    - Never allow 'admin' via user_metadata.
 --    - Never overwrite an existing user's role on conflict.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -36,7 +36,7 @@ DECLARE
   avatar TEXT;
 BEGIN
   assigned_role := COALESCE(new.raw_user_meta_data->>'role', 'student');
-  IF assigned_role NOT IN ('student', 'lecturer', 'landlord') THEN
+  IF assigned_role NOT IN ('student', 'landlord') THEN
     assigned_role := 'student';
   END IF;
 
@@ -105,7 +105,7 @@ CREATE POLICY "Users can insert their own profile"
   ON public.users FOR INSERT
   WITH CHECK (
     auth.uid() = id
-    AND role IN ('student', 'lecturer', 'landlord')
+    AND role IN ('student', 'landlord')
   );
 
 -- 5. Restrict landlord_profiles creation to actual landlord or admin accounts

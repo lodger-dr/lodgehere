@@ -10,7 +10,6 @@ import {
   CheckCircle,
   GraduationCap,
   Building2,
-  BookOpen,
   Lock,
   AlertCircle
 } from 'lucide-react';
@@ -151,46 +150,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {/* Account Role Selector (Student, Lecturer, Landlord) */}
+          {/* Account Role Selector (Student, Landlord) */}
           <div>
             <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
               Account Type:
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setRole('student')}
-                className={`p-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-1 transition-all ${
+                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
                   role === 'student'
                     ? 'border-brand-orange bg-brand-orange-light text-brand-orange font-semibold shadow-sm'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                 }`}
               >
-                <GraduationCap size={14} />
+                <GraduationCap size={15} />
                 <span>Student</span>
               </button>
               <button
                 type="button"
-                onClick={() => setRole('lecturer')}
-                className={`p-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-1 transition-all ${
-                  role === 'lecturer'
-                    ? 'border-brand-orange bg-brand-orange-light text-brand-orange font-semibold shadow-sm'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                }`}
-              >
-                <BookOpen size={14} />
-                <span>Lecturer</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => setRole('landlord')}
-                className={`p-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-1 transition-all ${
+                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
                   role === 'landlord'
                     ? 'border-brand-orange bg-brand-orange-light text-brand-orange font-semibold shadow-sm'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                 }`}
               >
-                <Building2 size={14} />
+                <Building2 size={15} />
                 <span>Landlord</span>
               </button>
             </div>

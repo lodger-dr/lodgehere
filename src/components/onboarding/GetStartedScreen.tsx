@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { UserRole } from "../../types/models";
 import {
@@ -9,7 +9,6 @@ import {
   AlertCircle,
   Building2,
   GraduationCap,
-  BookOpen,
   User
 } from "lucide-react";
 
@@ -21,9 +20,8 @@ interface GetStartedScreenProps {
 }
 
 const REGISTRATION_ROLES: { id: Exclude<UserRole, "admin">; label: string; icon: React.ReactNode }[] = [
-  { id: "student", label: "Student", icon: <GraduationCap size={14} /> },
-  { id: "lecturer", label: "Lecturer", icon: <BookOpen size={14} /> },
-  { id: "landlord", label: "Landlord", icon: <Building2 size={14} /> }
+  { id: "student", label: "Student", icon: <GraduationCap size={15} /> },
+  { id: "landlord", label: "Landlord", icon: <Building2 size={15} /> }
 ];
 
 export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
@@ -32,15 +30,22 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
   onOpenLandlordAuth,
   onBackToIntro
 }) => {
-  const { signInWithGoogle, login, signup } = useAuth();
+  const { signInWithGoogle, login, signup, authError, clearAuthError } = useAuth();
   const [selectedRole, setSelectedRole] = useState<Exclude<UserRole, "admin">>("student");
   const [emailPanelOpen, setEmailPanelOpen] = useState(false);
-  const [emailMode, setEmailMode] = useState<"signup" | "signin">("signup");
+  const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (authError) {
+      setError(authError);
+      clearAuthError();
+    }
+  }, [authError, clearAuthError]);
 
   const handleGoogleContinue = async () => {
     setError("");
@@ -156,19 +161,19 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
             Get Started
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight">
-            Create your account or sign in.
+            Sign in or create your account.
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-            Choose your account type below, then continue with Google or Email.
+            Save lodges, set your campus gate as home, and contact landlords directly.
           </p>
         </div>
 
-        {/* Account Type Selector (Student, Lecturer, Landlord) */}
+        {/* Account Type Selector (Student, Landlord) */}
         <div className="space-y-1.5">
           <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500">
             Account Type
           </span>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Account type">
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
             {REGISTRATION_ROLES.map((item) => {
               const active = selectedRole === item.id;
               return (
@@ -181,7 +186,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                     setSelectedRole(item.id);
                     setError("");
                   }}
-                  className={`py-2.5 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                     active
                       ? "border-brand-orange bg-brand-orange-light text-brand-orange shadow-sm"
                       : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
@@ -248,20 +253,6 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setEmailMode("signup");
-                    setError("");
-                  }}
-                  className={`py-2 text-xs font-bold rounded-lg transition-colors ${
-                    emailMode === "signup"
-                      ? "bg-brand-charcoal text-white"
-                      : "text-gray-500 hover:text-brand-charcoal"
-                  }`}
-                >
-                  New {selectedRole === "student" ? "Student" : selectedRole === "lecturer" ? "Lecturer" : "Landlord"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
                     setEmailMode("signin");
                     setError("");
                   }}
@@ -272,6 +263,20 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                   }`}
                 >
                   Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmailMode("signup");
+                    setError("");
+                  }}
+                  className={`py-2 text-xs font-bold rounded-lg transition-colors ${
+                    emailMode === "signup"
+                      ? "bg-brand-charcoal text-white"
+                      : "text-gray-500 hover:text-brand-charcoal"
+                  }`}
+                >
+                  New {selectedRole === "student" ? "Student" : "Landlord"}
                 </button>
               </div>
 
@@ -289,7 +294,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder={selectedRole === "lecturer" ? "Dr. Adaobi Eze" : "Chief Okey Mgbechi"}
+                        placeholder="Chief Okey Mgbechi"
                         className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
                       />
                     </div>

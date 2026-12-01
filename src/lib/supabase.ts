@@ -1,4 +1,4 @@
-﻿import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { Database } from '../types/database.types';
 
 const rawUrl = import.meta.env.VITE_SUPABASE_URL || '';
@@ -25,7 +25,14 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
-// Singleton Supabase client
+// Singleton Supabase client with PKCE + session persistence for Google OAuth & web app reloads
 export const supabase = isSupabaseConfigured()
-  ? createClient<Database>(supabaseUrl, supabaseAnonKey)
+  ? createClient<Database>(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+        flowType: 'pkce'
+      }
+    })
   : createClient<Database>('https://placeholder-lodgehere.supabase.co', 'placeholder-anon-key');

@@ -14,14 +14,13 @@ import { ExplorePage } from "./pages/student/ExplorePage";
 import { SavedPage } from "./pages/student/SavedPage";
 import { EnquiriesPage } from "./pages/student/EnquiriesPage";
 import { ProfilePage } from "./pages/student/ProfilePage";
-import { LecturerDashboardPage } from "./pages/lecturer/LecturerDashboardPage";
 import { LandlordDashboardPage } from "./pages/landlord/LandlordDashboardPage";
 import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
 import { BottomNav, StudentNavTab } from "./components/layout/BottomNav";
 import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
 import { AccommodationType, UserRole } from "./types/models";
-import { Building2, ShieldCheck, ShieldAlert, BookOpen, LogOut, Loader2, ArrowRight } from "lucide-react";
+import { Building2, ShieldCheck, ShieldAlert, LogOut, Loader2, ArrowRight } from "lucide-react";
 
 const normalizePath = (p: string): string => {
   if (!p || p === "/") return "/";
@@ -34,8 +33,6 @@ const getDashboardRoute = (role: UserRole): string => {
       return "/app/admin";
     case "landlord":
       return "/app/landlord";
-    case "lecturer":
-      return "/app/lecturer";
     default:
       return "/app/explore";
   }
@@ -44,7 +41,6 @@ const getDashboardRoute = (role: UserRole): string => {
 const getProtectedRouteRole = (path: string): UserRole | null => {
   if (path === "/app/admin" || path.startsWith("/app/admin/")) return "admin";
   if (path === "/app/landlord" || path.startsWith("/app/landlord/")) return "landlord";
-  if (path === "/app/lecturer" || path.startsWith("/app/lecturer/")) return "lecturer";
   if (path === "/app/student" || path.startsWith("/app/student/")) return "student";
   return null;
 };
@@ -126,7 +122,7 @@ const MainApp: React.FC = () => {
       setAuthModalOpen(false);
       setPendingOnboardingEmail("");
 
-      if (user.role === "admin" || user.role === "landlord" || user.role === "lecturer") {
+      if (user.role === "admin" || user.role === "landlord") {
         if (isEntryRoute || route.startsWith("/app/onboarding")) {
           navigate(getDashboardRoute(user.role), true);
         }
@@ -401,31 +397,6 @@ const MainApp: React.FC = () => {
           </button>
         </div>
         <LandlordDashboardPage />
-        <InstallAppModal />
-      </div>
-    );
-  }
-
-  if (isAuthenticated && user?.role === "lecturer") {
-    return (
-      <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-        <div className="bg-brand-charcoal text-white px-4 py-2.5 flex items-center justify-between text-xs z-40 border-b border-white/10">
-          <div className="flex items-center gap-2 min-w-0">
-            <BookOpen size={15} className="text-brand-orange shrink-0" />
-            <span className="font-semibold truncate">Lecturer Dashboard</span>
-            <span className="text-gray-400 hidden sm:inline truncate">({user.email})</span>
-          </div>
-          <button
-            onClick={logout}
-            className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
-            title="Sign out"
-            aria-label="Sign out"
-          >
-            <LogOut size={14} />
-            <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
-          </button>
-        </div>
-        <LecturerDashboardPage />
         <InstallAppModal />
       </div>
     );

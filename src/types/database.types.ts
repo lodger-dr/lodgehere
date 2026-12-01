@@ -15,7 +15,7 @@ export interface Database {
           email: string | null
           phone: string | null
           full_name: string | null
-          role: 'student' | 'lecturer' | 'landlord' | 'admin'
+          role: 'student' | 'landlord' | 'admin'
           avatar_url: string | null
           school_id: string | null
           onboarding_completed: boolean
@@ -28,7 +28,7 @@ export interface Database {
           email?: string | null
           phone?: string | null
           full_name?: string | null
-          role?: 'student' | 'lecturer' | 'landlord' | 'admin'
+          role?: 'student' | 'landlord' | 'admin'
           avatar_url?: string | null
           school_id?: string | null
           onboarding_completed?: boolean
@@ -41,7 +41,7 @@ export interface Database {
           email?: string | null
           phone?: string | null
           full_name?: string | null
-          role?: 'student' | 'lecturer' | 'landlord' | 'admin'
+          role?: 'student' | 'landlord' | 'admin'
           avatar_url?: string | null
           school_id?: string | null
           onboarding_completed?: boolean
