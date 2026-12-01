@@ -1,6 +1,17 @@
 import React, { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { Mail, Lock, ArrowRight, ArrowLeft, AlertCircle, Building2 } from "lucide-react";
+import { UserRole } from "../../types/models";
+import {
+  Mail,
+  Lock,
+  ArrowRight,
+  ArrowLeft,
+  AlertCircle,
+  Building2,
+  GraduationCap,
+  BookOpen,
+  User
+} from "lucide-react";
 
 interface GetStartedScreenProps {
   onStartEmailOnboarding: (email: string) => void;
@@ -9,15 +20,23 @@ interface GetStartedScreenProps {
   onBackToIntro?: () => void;
 }
 
+const REGISTRATION_ROLES: { id: Exclude<UserRole, "admin">; label: string; icon: React.ReactNode }[] = [
+  { id: "student", label: "Student", icon: <GraduationCap size={14} /> },
+  { id: "lecturer", label: "Lecturer", icon: <BookOpen size={14} /> },
+  { id: "landlord", label: "Landlord", icon: <Building2 size={14} /> }
+];
+
 export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
   onStartEmailOnboarding,
   onBrowsePublic,
   onOpenLandlordAuth,
   onBackToIntro
 }) => {
-  const { signInWithGoogle, login } = useAuth();
+  const { signInWithGoogle, login, signup } = useAuth();
+  const [selectedRole, setSelectedRole] = useState<Exclude<UserRole, "admin">>("student");
   const [emailPanelOpen, setEmailPanelOpen] = useState(false);
   const [emailMode, setEmailMode] = useState<"signup" | "signin">("signup");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,7 +46,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
     setError("");
     setLoading(true);
     try {
-      await signInWithGoogle("student");
+      await signInWithGoogle(selectedRole);
     } catch (err: any) {
       setLoading(false);
       setError(err?.message || "Unable to start Google sign-in. Please try again.");
@@ -42,7 +61,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
       return;
     }
 
-    if (emailMode === "signup") {
+    if (emailMode === "signup" && selectedRole === "student") {
       setError("");
       onStartEmailOnboarding(cleanEmail);
       return;
@@ -53,10 +72,33 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
       return;
     }
 
+    if (emailMode === "signup") {
+      const cleanName = fullName.trim();
+      if (cleanName.length < 2) {
+        setError("Please enter your full name (at least 2 characters).");
+        return;
+      }
+
+      setError("");
+      setLoading(true);
+      try {
+        await signup(cleanName, cleanEmail, password, selectedRole);
+      } catch (err: any) {
+        setLoading(false);
+        const msg = err?.message || "Unable to create account.";
+        if (msg.includes("User already registered")) {
+          setError("An account with this email already exists. Switch to Sign In instead.");
+        } else {
+          setError(msg);
+        }
+      }
+      return;
+    }
+
     setError("");
     setLoading(true);
     try {
-      await login(cleanEmail, password, "student");
+      await login(cleanEmail, password, selectedRole);
     } catch (err: any) {
       setLoading(false);
       const msg = err?.message || "Unable to sign in.";
@@ -108,17 +150,49 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
       </div>
 
       {/* Main Auth Choices */}
-      <div className="my-auto py-8 space-y-6">
-        <div className="space-y-2">
+      <div className="my-auto py-6 space-y-5">
+        <div className="space-y-1.5">
           <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
             Get Started
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight">
-            Create your student account or sign in.
+            Create your account or sign in.
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-            Save lodges, set your campus gate as home, and contact landlords directly.
+            Choose your account type below, then continue with Google or Email.
           </p>
+        </div>
+
+        {/* Account Type Selector (Student, Lecturer, Landlord) */}
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            Account Type
+          </span>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Account type">
+            {REGISTRATION_ROLES.map((item) => {
+              const active = selectedRole === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setSelectedRole(item.id);
+                    setError("");
+                  }}
+                  className={`py-2.5 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    active
+                      ? "border-brand-orange bg-brand-orange-light text-brand-orange shadow-sm"
+                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {error && (
@@ -183,7 +257,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                       : "text-gray-500 hover:text-brand-charcoal"
                   }`}
                 >
-                  New Student
+                  New {selectedRole === "student" ? "Student" : selectedRole === "lecturer" ? "Lecturer" : "Landlord"}
                 </button>
                 <button
                   type="button"
@@ -202,6 +276,26 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
               </div>
 
               <form onSubmit={handleEmailSubmit} className="space-y-3">
+                {emailMode === "signup" && selectedRole !== "student" && (
+                  <div>
+                    <label htmlFor="get-started-name" className="block text-xs font-semibold text-brand-charcoal mb-1">
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <input
+                        id="get-started-name"
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder={selectedRole === "lecturer" ? "Dr. Adaobi Eze" : "Chief Okey Mgbechi"}
+                        className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="get-started-email" className="block text-xs font-semibold text-brand-charcoal mb-1">
                     Email Address
@@ -220,7 +314,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                   </div>
                 </div>
 
-                {emailMode === "signin" && (
+                {(emailMode === "signin" || selectedRole !== "student") && (
                   <div>
                     <label htmlFor="get-started-password" className="block text-xs font-semibold text-brand-charcoal mb-1">
                       Password
@@ -234,7 +328,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                         minLength={6}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
+                        placeholder={emailMode === "signup" ? "Create a password (min 6 chars)" : "Enter your password"}
                         className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
                       />
                     </div>
@@ -250,7 +344,9 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                     {loading
                       ? "Please wait..."
                       : emailMode === "signup"
-                      ? "Continue"
+                      ? selectedRole === "student"
+                        ? "Continue"
+                        : "Create Account"
                       : "Sign In"}
                   </span>
                   <ArrowRight size={15} />

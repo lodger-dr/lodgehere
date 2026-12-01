@@ -44,13 +44,34 @@ interface AuthContextType {
   switchRole: (role: UserRole) => void;
 }
 
-// Demo users kept only for offline/fallback and switchRole preview
+const PUBLIC_SIGNUP_ROLES: UserRole[] = ['student', 'lecturer', 'landlord'];
+
+export const sanitizePublicRole = (role?: string | null): UserRole => {
+  if (role && (PUBLIC_SIGNUP_ROLES as string[]).includes(role)) {
+    return role as UserRole;
+  }
+  return 'student';
+};
+
+// Demo users kept only for offline/fallback when Supabase is not configured
 const DEMO_STUDENT: UserSession = {
   id: 'usr_student_demo_1',
   email: 'student@unn.edu.ng',
   full_name: 'Chidubem Okafor',
   role: 'student',
   phone: '+2348012345678',
+  school_id: 'school-unn',
+  onboarding_completed: true,
+  notification_status: 'default',
+  auth_provider: 'email'
+};
+
+const DEMO_LECTURER: UserSession = {
+  id: 'usr_lecturer_demo_1',
+  email: 'lecturer@unn.edu.ng',
+  full_name: 'Dr. Adaobi Eze',
+  role: 'lecturer',
+  phone: '+2348023456789',
   school_id: 'school-unn',
   onboarding_completed: true,
   notification_status: 'default',
@@ -96,18 +117,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const syncSupabaseUser = useCallback(async (sbUser: any): Promise<UserSession | null> => {
     try {
-      const pendingRole = (localStorage.getItem('lh_pending_oauth_role') as UserRole) || null;
+      const pendingRole = localStorage.getItem('lh_pending_oauth_role');
 
       const { data: profile } = await (supabase.from('users') as any)
         .select('*')
         .eq('id', sbUser.id)
         .maybeSingle();
 
-      const userRole: UserRole =
-        (profile?.role as UserRole) ||
-        pendingRole ||
-        (sbUser.user_metadata?.role as UserRole) ||
-        'student';
+      // Authoritative DB role takes precedence; new signups can only receive public roles
+      const userRole: UserRole = profile?.role
+        ? (profile.role as UserRole)
+        : sanitizePublicRole(pendingRole || sbUser.user_metadata?.role);
 
       const fullName: string =
         profile?.full_name ||
@@ -140,12 +160,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         providerRaw === 'google' ? 'google' : 'email';
 
       if (!profile) {
+        const safeInsertRole = sanitizePublicRole(userRole);
         await (supabase.from('users') as any).upsert({
           id: sbUser.id,
           email: sbUser.email,
           full_name: fullName || sbUser.email?.split('@')[0] || 'User',
           avatar_url: avatarUrl,
-          role: userRole,
+          role: safeInsertRole,
           school_id: schoolId,
           onboarding_completed: onboardingCompleted,
           notification_status: notificationStatus
@@ -275,18 +296,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user]);
 
   const signInWithGoogle = async (role: UserRole = 'student') => {
+    const safeRole = sanitizePublicRole(role);
+
     if (!isSupabaseConfigured()) {
-      setUser(role === 'landlord' ? DEMO_LANDLORD : {
-        ...DEMO_STUDENT,
-        auth_provider: 'google',
-        onboarding_completed: false,
-        school_id: null
-      });
+      if (safeRole === 'landlord') {
+        setUser(DEMO_LANDLORD);
+      } else if (safeRole === 'lecturer') {
+        setUser({ ...DEMO_LECTURER, auth_provider: 'google' });
+      } else {
+        setUser({
+          ...DEMO_STUDENT,
+          auth_provider: 'google',
+          onboarding_completed: false,
+          school_id: null
+        });
+      }
       return;
     }
 
     setIsLoading(true);
-    localStorage.setItem('lh_pending_oauth_role', role);
+    localStorage.setItem('lh_pending_oauth_role', safeRole);
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -294,8 +323,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         redirectTo: window.location.origin + '/app/auth/callback',
         queryParams: {
           access_type: 'offline',
-          prompt: 'select_account',
-          role
+          prompt: 'select_account'
         }
       }
     });
@@ -319,6 +347,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sessionUser = { ...DEMO_ADMIN, email: cleanEmail };
       } else if (role === 'landlord') {
         sessionUser = { ...DEMO_LANDLORD, email: cleanEmail };
+      } else if (role === 'lecturer') {
+        sessionUser = { ...DEMO_LECTURER, email: cleanEmail };
       } else {
         sessionUser = { ...DEMO_STUDENT, email: cleanEmail };
       }
@@ -351,19 +381,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ): Promise<UserSession | null> => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = fullName.trim();
+    const safeRole = sanitizePublicRole(role);
 
     if (!isSupabaseConfigured()) {
       const newUser: UserSession = {
         id: 'usr_' + Math.random().toString(36).substr(2, 9),
         email: cleanEmail,
         full_name: cleanName,
-        role,
+        role: safeRole,
         phone: phone || '',
         school_id: extra?.school_id ?? null,
-        onboarding_completed: extra?.onboarding_completed ?? (role !== 'student'),
+        onboarding_completed: extra?.onboarding_completed ?? (safeRole !== 'student'),
         notification_status: extra?.notification_status ?? 'default',
         auth_provider: 'email',
-        ...(role === 'landlord'
+        ...(safeRole === 'landlord'
           ? {
               landlordProfile: {
                 id: 'landlord_' + Math.random().toString(36).substr(2, 9),
@@ -387,7 +418,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       options: {
         data: {
           full_name: cleanName,
-          role,
+          role: safeRole,
           phone: phone || '',
           school_id: extra?.school_id ?? null
         }
@@ -399,12 +430,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data.user) {
-      if (extra && (extra.school_id !== undefined || extra.onboarding_completed !== undefined || extra.notification_status !== undefined)) {
+      if (
+        extra &&
+        (extra.school_id !== undefined ||
+          extra.onboarding_completed !== undefined ||
+          extra.notification_status !== undefined)
+      ) {
         await (supabase.from('users') as any).upsert({
           id: data.user.id,
           email: cleanEmail,
           full_name: cleanName,
-          role,
+          role: safeRole,
           school_id: extra.school_id ?? null,
           onboarding_completed: extra.onboarding_completed ?? false,
           notification_status: extra.notification_status ?? 'default'
@@ -469,8 +505,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const switchRole = (role: UserRole) => {
+    if (isSupabaseConfigured()) return;
     if (role === 'admin') setUser(DEMO_ADMIN);
     else if (role === 'landlord') setUser(DEMO_LANDLORD);
+    else if (role === 'lecturer') setUser(DEMO_LECTURER);
     else setUser(DEMO_STUDENT);
   };
 

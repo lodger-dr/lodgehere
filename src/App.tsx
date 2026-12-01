@@ -14,17 +14,39 @@ import { ExplorePage } from "./pages/student/ExplorePage";
 import { SavedPage } from "./pages/student/SavedPage";
 import { EnquiriesPage } from "./pages/student/EnquiriesPage";
 import { ProfilePage } from "./pages/student/ProfilePage";
+import { LecturerDashboardPage } from "./pages/lecturer/LecturerDashboardPage";
 import { LandlordDashboardPage } from "./pages/landlord/LandlordDashboardPage";
 import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
 import { BottomNav, StudentNavTab } from "./components/layout/BottomNav";
 import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
 import { AccommodationType, UserRole } from "./types/models";
-import { Building2, Compass, ShieldCheck, LogOut, Loader2 } from "lucide-react";
+import { Building2, ShieldCheck, ShieldAlert, BookOpen, LogOut, Loader2, ArrowRight } from "lucide-react";
 
 const normalizePath = (p: string): string => {
   if (!p || p === "/") return "/";
   return p.replace(/\/+$/, "") || "/";
+};
+
+const getDashboardRoute = (role: UserRole): string => {
+  switch (role) {
+    case "admin":
+      return "/app/admin";
+    case "landlord":
+      return "/app/landlord";
+    case "lecturer":
+      return "/app/lecturer";
+    default:
+      return "/app/explore";
+  }
+};
+
+const getProtectedRouteRole = (path: string): UserRole | null => {
+  if (path === "/app/admin" || path.startsWith("/app/admin/")) return "admin";
+  if (path === "/app/landlord" || path.startsWith("/app/landlord/")) return "landlord";
+  if (path === "/app/lecturer" || path.startsWith("/app/lecturer/")) return "lecturer";
+  if (path === "/app/student" || path.startsWith("/app/student/")) return "student";
+  return null;
 };
 
 const MainApp: React.FC = () => {
@@ -34,7 +56,6 @@ const MainApp: React.FC = () => {
 
   const [route, setRoute] = useState<string>(() => normalizePath(window.location.pathname));
   const [activeTab, setActiveTab] = useState<StudentNavTab>("explore");
-  const [roleViewMode, setRoleViewMode] = useState<"portal" | "student_preview">("portal");
   const [pendingOnboardingEmail, setPendingOnboardingEmail] = useState<string>("");
 
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
@@ -89,27 +110,25 @@ const MainApp: React.FC = () => {
 
     // Handle logout transition
     if (wasAuth && !isAuthenticated) {
-      setRoleViewMode("portal");
       setActiveTab("explore");
       setPendingOnboardingEmail("");
       navigate("/", true);
       return;
     }
 
+    const isEntryRoute =
+      route === "/" ||
+      route === "/app" ||
+      route.startsWith("/app/get-started") ||
+      route.startsWith("/app/auth");
+
     if (isAuthenticated && user) {
       setAuthModalOpen(false);
       setPendingOnboardingEmail("");
 
-      if (user.role === "admin") {
-        if (route === "/" || route.startsWith("/app/get-started") || route.startsWith("/app/auth") || route.startsWith("/app/onboarding") || route === "/app") {
-          navigate("/app/explore", true);
-        }
-        return;
-      }
-
-      if (user.role === "landlord") {
-        if (route === "/" || route.startsWith("/app/get-started") || route.startsWith("/app/auth") || route.startsWith("/app/onboarding") || route === "/app") {
-          navigate("/app/landlord", true);
+      if (user.role === "admin" || user.role === "landlord" || user.role === "lecturer") {
+        if (isEntryRoute || route.startsWith("/app/onboarding")) {
+          navigate(getDashboardRoute(user.role), true);
         }
         return;
       }
@@ -124,20 +143,14 @@ const MainApp: React.FC = () => {
             : "/app/onboarding/notifications";
           navigate(nextStep, true);
         }
-      } else {
-        if (
-          route === "/" ||
-          route === "/app" ||
-          route.startsWith("/app/get-started") ||
-          route.startsWith("/app/auth") ||
-          route.startsWith("/app/onboarding")
-        ) {
-          navigate("/app/explore", true);
-        }
+      } else if (isEntryRoute || route.startsWith("/app/onboarding")) {
+        navigate("/app/explore", true);
       }
-    } else if (route === "/app/auth/callback") {
-      // Unauthenticated callback fallback
-      navigate("/app/get-started", true);
+    } else {
+      // Unauthenticated user on callback or protected dashboard routes -> send to Get Started
+      if (route === "/app/auth/callback" || getProtectedRouteRole(route) !== null) {
+        navigate("/app/get-started", true);
+      }
     }
   }, [isLoading, isAuthenticated, user, isStudentIncomplete, route, navigate]);
 
@@ -183,9 +196,11 @@ const MainApp: React.FC = () => {
     }
 
     if (isAuthenticated && user) {
-      if (user.role === "landlord") navigate("/app/landlord");
-      else if (isStudentIncomplete) navigate("/app/onboarding/name");
-      else navigate("/app/explore");
+      if (user.role === "student" && isStudentIncomplete) {
+        navigate("/app/onboarding/name");
+      } else {
+        navigate(getDashboardRoute(user.role));
+      }
       return;
     }
 
@@ -193,7 +208,6 @@ const MainApp: React.FC = () => {
     if (hasSeenIntro && !schoolId) {
       navigate("/app/explore");
     } else if (schoolId) {
-      // User searched a specific campus from landing hero -> open map discovery directly
       localStorage.setItem("lh_intro_completed", "true");
       navigate("/app/explore");
     } else {
@@ -226,8 +240,48 @@ const MainApp: React.FC = () => {
     );
   }
 
-  // 3. Student Progressive Onboarding Routes ("/app/onboarding/*")
+  // 3. Strict Role-Based Access Guard on Protected Dashboard URLs
+  const requiredRole = getProtectedRouteRole(route);
+  if (requiredRole !== null) {
+    if (!isAuthenticated || !user) {
+      return null; // Handled by redirect effect to /app/get-started
+    }
+    if (user.role !== requiredRole) {
+      const ownDashboard = getDashboardRoute(user.role);
+      return (
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-5 font-sans">
+          <div className="max-w-md w-full bg-white rounded-3xl border border-gray-100 shadow-xl p-6 sm:p-8 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+              <ShieldAlert size={28} />
+            </div>
+            <div className="space-y-1.5">
+              <h1 className="text-xl font-extrabold text-brand-charcoal">Access Denied</h1>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Your account is registered as <strong className="capitalize">{user.role}</strong> and cannot access the{" "}
+                <strong className="capitalize">{requiredRole}</strong> dashboard.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate(ownDashboard, true)}
+              className="w-full py-3 px-4 rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>Go to My Dashboard</span>
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  // 4. Student Progressive Onboarding Routes ("/app/onboarding/*") - Students / New Signups only
   if (route.startsWith("/app/onboarding")) {
+    if (isAuthenticated && user && user.role !== "student") {
+      navigate(getDashboardRoute(user.role), true);
+      return null;
+    }
+
     const stepFromRoute: OnboardingStep | undefined = route.endsWith("/school")
       ? "school"
       : route.endsWith("/notifications")
@@ -254,7 +308,7 @@ const MainApp: React.FC = () => {
     );
   }
 
-  // 4. Get Started / Authentication Choice ("/app/get-started")
+  // 5. Get Started / Authentication Choice ("/app/get-started")
   if (route === "/app/get-started") {
     return (
       <>
@@ -285,7 +339,7 @@ const MainApp: React.FC = () => {
     );
   }
 
-  // 5. First-Time App Entry Intro Slides ("/app")
+  // 6. First-Time App Entry Intro Slides ("/app")
   if (route === "/app" && !isAuthenticated) {
     return (
       <IntroSlides
@@ -301,93 +355,104 @@ const MainApp: React.FC = () => {
     );
   }
 
-  // 6. Main App Experience ("/app/explore", "/app/student", "/app/landlord")
-  const isLandlord = user?.role === "landlord";
-  const isAdmin = user?.role === "admin";
+  // 7. Role-Isolated Dashboards (Admin / Landlord / Lecturer)
+  if (isAuthenticated && user?.role === "admin") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+        <div className="bg-brand-charcoal text-white px-4 py-2.5 flex items-center justify-between text-xs z-40 border-b border-white/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <ShieldCheck size={16} className="text-brand-orange shrink-0" />
+            <span className="font-semibold truncate">Administrator Console</span>
+            <span className="text-gray-400 hidden sm:inline truncate">({user.email})</span>
+          </div>
+          <button
+            onClick={logout}
+            className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={14} />
+            <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
+          </button>
+        </div>
+        <AdminDashboardPage />
+        <InstallAppModal />
+      </div>
+    );
+  }
+
+  if (isAuthenticated && user?.role === "landlord") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+        <div className="bg-brand-charcoal text-white px-4 py-2.5 flex items-center justify-between text-xs z-40 border-b border-white/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <Building2 size={15} className="text-brand-orange shrink-0" />
+            <span className="font-semibold truncate">Landlord Portal</span>
+            <span className="text-gray-400 hidden sm:inline truncate">({user.email})</span>
+          </div>
+          <button
+            onClick={logout}
+            className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={14} />
+            <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
+          </button>
+        </div>
+        <LandlordDashboardPage />
+        <InstallAppModal />
+      </div>
+    );
+  }
+
+  if (isAuthenticated && user?.role === "lecturer") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+        <div className="bg-brand-charcoal text-white px-4 py-2.5 flex items-center justify-between text-xs z-40 border-b border-white/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <BookOpen size={15} className="text-brand-orange shrink-0" />
+            <span className="font-semibold truncate">Lecturer Dashboard</span>
+            <span className="text-gray-400 hidden sm:inline truncate">({user.email})</span>
+          </div>
+          <button
+            onClick={logout}
+            className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={14} />
+            <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
+          </button>
+        </div>
+        <LecturerDashboardPage />
+        <InstallAppModal />
+      </div>
+    );
+  }
+
+  // 8. Public & Student Discovery Experience ("/app/explore", "/app/lodges/:id", "/app/student")
+  const lodgeMatch = route.match(/^\/app\/lodges\/([^/]+)$/);
+  const initialListingId = lodgeMatch ? decodeURIComponent(lodgeMatch[1]) : undefined;
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-      {/* Privileged Role Navigation Bar (Admin / Landlord) */}
-      {(isLandlord || isAdmin) && (
-        <div className="bg-brand-charcoal text-white px-4 py-2 flex items-center justify-between text-xs z-40 border-b border-white/10">
-          <div className="flex items-center gap-2 min-w-0">
-            {isAdmin ? (
-              <ShieldCheck size={16} className="text-brand-orange shrink-0" />
-            ) : (
-              <Building2 size={15} className="text-brand-orange shrink-0" />
-            )}
-            <span className="font-semibold truncate">
-              {isAdmin ? "Administrator Console" : "Landlord Portal"}
-            </span>
-            <span className="text-gray-400 hidden sm:inline truncate">({user?.email})</span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="flex items-center gap-1 bg-white/10 p-0.5 rounded-lg">
-              <button
-                onClick={() => {
-                  setRoleViewMode("portal");
-                  if (isLandlord) navigate("/app/landlord");
-                }}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
-                  roleViewMode === "portal"
-                    ? "bg-brand-orange text-white shadow-sm"
-                    : "text-gray-300 hover:text-white"
-                }`}
-              >
-                {isAdmin ? "Console" : "Dashboard"}
-              </button>
-              <button
-                onClick={() => {
-                  setRoleViewMode("student_preview");
-                  navigate("/app/explore");
-                }}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all flex items-center gap-1 ${
-                  roleViewMode === "student_preview"
-                    ? "bg-white text-brand-charcoal shadow-sm"
-                    : "text-gray-300 hover:text-white"
-                }`}
-              >
-                <Compass size={12} />
-                <span>Student View</span>
-              </button>
-            </div>
-
-            <button
-              onClick={logout}
-              className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
-              title="Sign out"
-              aria-label="Sign out"
-            >
-              <LogOut size={14} />
-              <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
-            </button>
-          </div>
-        </div>
+      {activeTab === "explore" && (
+        <ExplorePage
+          onBackToLanding={() => navigate("/")}
+          initialListingId={initialListingId}
+        />
       )}
+      {activeTab === "saved" && <SavedPage onExploreClick={() => setActiveTab("explore")} />}
+      {activeTab === "enquiries" && <EnquiriesPage onExploreClick={() => setActiveTab("explore")} />}
+      {activeTab === "profile" && <ProfilePage />}
 
-      {/* Screen Router */}
-      {isAdmin && roleViewMode === "portal" ? (
-        <AdminDashboardPage />
-      ) : isLandlord && roleViewMode === "portal" ? (
-        <LandlordDashboardPage />
-      ) : (
-        <>
-          {activeTab === "explore" && (
-            <ExplorePage onBackToLanding={() => navigate("/")} />
-          )}
-          {activeTab === "saved" && <SavedPage onExploreClick={() => setActiveTab("explore")} />}
-          {activeTab === "enquiries" && <EnquiriesPage onExploreClick={() => setActiveTab("explore")} />}
-          {activeTab === "profile" && <ProfilePage />}
-
-          <BottomNav
-            activeTab={activeTab}
-            onChangeTab={setActiveTab}
-            savedCount={userSavedListings.length}
-            enquiriesCount={userEnquiries.length}
-          />
-        </>
-      )}
+      <BottomNav
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        savedCount={userSavedListings.length}
+        enquiriesCount={userEnquiries.length}
+      />
 
       <AuthModal
         isOpen={authModalOpen}

@@ -1,5 +1,5 @@
-﻿
-export type UserRole = 'student' | 'landlord' | 'admin';
+
+export type UserRole = 'student' | 'lecturer' | 'landlord' | 'admin';
 export type ListingStatus = 'draft' | 'pending_review' | 'published' | 'rejected' | 'paused' | 'archived';
 export type AvailabilityStatus = 'available' | 'unavailable' | 'unknown';
 export type PricePeriod = 'per_year' | 'per_semester' | 'per_month';

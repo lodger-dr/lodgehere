@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSchool } from '../../context/SchoolContext';
 import { useFilter } from '../../context/FilterContext';
 import { useListings } from '../../hooks/useListings';
@@ -25,9 +25,10 @@ import {
 
 interface ExplorePageProps {
   onBackToLanding?: () => void;
+  initialListingId?: string;
 }
 
-export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding }) => {
+export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initialListingId }) => {
   const { selectedSchool } = useSchool();
   const { filters, setSearchQuery, setRadiusMiles, clearFilters, activeFilterCount } = useFilter();
   const { allListings, discoveryListings, recordView } = useListings();
@@ -48,6 +49,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding }) => 
   const [schoolModalOpen, setSchoolModalOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!initialListingId || allListings.length === 0) return;
+    const match = allListings.find((l) => l.id === initialListingId);
+    if (match) {
+      setSelectedListing(match);
+      setDetailModalOpen(true);
+    }
+  }, [initialListingId, allListings]);
 
   // Map pin select handler
   const handleMarkerSelect = (listing: Listing) => {
