@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { UserRole } from "../../types/models";
+import { Wordmark } from "../common/Wordmark";
 import {
   Mail,
   Lock,
@@ -129,20 +130,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
             <span>Back</span>
           </button>
         ) : (
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-brand-charcoal flex items-center justify-center p-1">
-              <svg width="16" height="16" viewBox="0 0 512 512" aria-hidden="true">
-                <path
-                  d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                  fill="#F45B2A"
-                />
-                <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-              </svg>
-            </div>
-            <span className="font-extrabold text-sm text-brand-charcoal">
-              LodgeHere<span className="text-brand-orange">.</span>
-            </span>
-          </div>
+          <Wordmark size="sm" />
         )}
 
         <button

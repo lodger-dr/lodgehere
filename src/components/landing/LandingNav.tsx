@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Wordmark } from "../common/Wordmark";
 
 interface LandingNavProps {
   onExploreClick: () => void;
@@ -26,24 +27,13 @@ export const LandingNav: React.FC<LandingNavProps> = ({
     <header className="fixed top-2 sm:top-3 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
       <div className="max-w-5xl mx-auto pointer-events-auto">
         <div className="bg-white/65 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.04] rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between transition-all">
-          {/* Brand Logo */}
+          {/* Brand Wordmark */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-2 cursor-pointer select-none text-left"
+            className="cursor-pointer select-none text-left py-0.5"
           >
-            <div className="w-8 h-8 rounded-xl bg-brand-charcoal flex items-center justify-center p-1 shadow-sm">
-              <svg width="20" height="20" viewBox="0 0 512 512" aria-hidden="true">
-                <path
-                  d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                  fill="#F45B2A"
-                />
-                <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-              </svg>
-            </div>
-            <span className="font-extrabold text-base sm:text-lg text-brand-charcoal tracking-tight">
-              LodgeHere<span className="text-brand-orange">.</span>
-            </span>
+            <Wordmark size="md" />
           </button>
 
           {/* Desktop Nav Links */}

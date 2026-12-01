@@ -1,5 +1,5 @@
 import React from "react";
-import { Home } from "lucide-react";
+import { Wordmark } from "../common/Wordmark";
 
 interface LandingFooterProps {
   onExploreClick: () => void;
@@ -17,14 +17,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center">
-                <Home size={15} className="text-brand-orange" strokeWidth={2.25} />
-              </div>
-              <span className="font-extrabold text-base tracking-tight">
-                LodgeHere<span className="text-brand-orange">.</span>
-              </span>
-            </div>
+            <Wordmark size="md" surface="dark" />
             <p className="text-xs text-gray-400 max-w-sm">
               Direct campus lodge discovery for ABSU, UNN, MOUAU, FUTO & IMSU.
             </p>
@@ -44,7 +37,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
         </div>
 
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-gray-400">
-          <span>� {new Date().getFullYear()} LodgeHere. Student Accommodation Discovery.</span>
+          <span>&copy; {new Date().getFullYear()} LodgeHere. Student Accommodation Discovery.</span>
           <span>No agent commissions.</span>
         </div>
       </div>

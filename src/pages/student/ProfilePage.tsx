@@ -6,6 +6,7 @@ import { AuthModal } from '../../components/auth/AuthModal';
 import { Modal } from '../../components/common/Modal';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { Wordmark } from '../../components/common/Wordmark';
 import {
   GraduationCap,
   LogOut,
@@ -211,7 +212,7 @@ export const ProfilePage: React.FC = () => {
 
       {/* About LodgeHere */}
       <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm text-xs text-gray-500 space-y-2">
-        <h4 className="font-semibold text-brand-charcoal">About LodgeHere</h4>
+        <div className="flex items-center justify-between"><Wordmark size="sm" /></div>
         <p className="leading-relaxed">
           The verified student accommodation discovery platform for ABSU, UNN, MOU, FUTO, and IMSU communities.
         </p>

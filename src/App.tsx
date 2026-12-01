@@ -19,6 +19,7 @@ import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
 import { BottomNav, StudentNavTab } from "./components/layout/BottomNav";
 import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
+import { Wordmark } from "./components/common/Wordmark";
 import { AccommodationType, UserRole } from "./types/models";
 import { Building2, ShieldCheck, ShieldAlert, LogOut, Loader2, ArrowRight } from "lucide-react";
 
@@ -154,19 +155,7 @@ const MainApp: React.FC = () => {
   if (isLoading || route === "/app/auth/callback") {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 font-sans">
-        <div className="w-14 h-14 rounded-2xl bg-brand-charcoal flex items-center justify-center p-2 shadow-lg shadow-brand-charcoal/20 mb-4">
-          <svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true">
-            <path
-              d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-              fill="#F45B2A"
-            />
-            <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-          </svg>
-        </div>
-        <div className="flex items-center gap-2 text-brand-charcoal font-bold text-lg tracking-tight">
-          <span>LodgeHere</span>
-          <span className="w-2 h-2 rounded-full bg-brand-orange" />
-        </div>
+        <Wordmark size="xl" />
         <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
           <Loader2 size={14} className="animate-spin text-brand-orange" />
           <span>Restoring your session...</span>

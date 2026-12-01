@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { ArrowRight, ArrowLeft } from "lucide-react";
+import { Wordmark } from "../common/Wordmark";
 
 interface IntroSlidesProps {
   onGetStarted: () => void;
@@ -101,20 +102,7 @@ export const IntroSlides: React.FC<IntroSlidesProps> = ({ onGetStarted, onBrowse
     >
       {/* Top Bar */}
       <div className="flex items-center justify-between pt-1">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-brand-charcoal flex items-center justify-center p-1">
-            <svg width="16" height="16" viewBox="0 0 512 512" aria-hidden="true">
-              <path
-                d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                fill="#F45B2A"
-              />
-              <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-            </svg>
-          </div>
-          <span className="font-extrabold text-sm text-brand-charcoal tracking-tight">
-            LodgeHere<span className="text-brand-orange">.</span>
-          </span>
-        </div>
+        <Wordmark size="sm" />
 
         <button
           type="button"

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Download, X, Smartphone, Share2, PlusSquare, Home } from "lucide-react";
+import { Download, X, Smartphone, Share2, PlusSquare } from "lucide-react";
+import { Wordmark } from "./Wordmark";
 import { Button } from "./Button";
 
 export const InstallAppModal: React.FC = () => {
@@ -99,11 +100,9 @@ export const InstallAppModal: React.FC = () => {
           <X size={18} />
         </button>
 
-        {/* Header with App Icon */}
-        <div className="flex items-center gap-3 pt-1">
-          <div className="w-12 h-12 rounded-2xl bg-brand-charcoal flex items-center justify-center shadow-md p-1 border border-gray-800 shrink-0">
-            <Home size={24} className="text-brand-orange" strokeWidth={2.25} />
-          </div>
+        {/* Header with Wordmark */}
+        <div className="space-y-1.5 pt-1">
+          <Wordmark size="md" />
           <div>
             <div className="flex items-center gap-1.5">
               <h3 className="font-bold text-base text-brand-charcoal leading-tight">
