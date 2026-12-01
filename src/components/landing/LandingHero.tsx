@@ -33,7 +33,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         {/* Top Editorial Headline (Two-Tone Inspired by Architectural Studio Layout) */}
         <div className="max-w-4xl space-y-3 sm:space-y-4">
           <p className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200/80">
-            ABSU � UNN � MOUAU � FUTO � IMSU
+            ABSU &middot; UNN &middot; MOUAU &middot; FUTO &middot; IMSU
           </p>
 
           <h1 className="text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.06] text-brand-charcoal">
@@ -62,7 +62,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 >
                   {schools.map((school) => (
                     <option key={school.id} value={school.id}>
-                      {school.short_name} � {school.city_state}
+                      {school.short_name} - {school.city_state}
                     </option>
                   ))}
                 </select>
@@ -98,7 +98,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
             {/* Editorial Quote / Subhead */}
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-md border-l-2 border-brand-orange pl-3.5">
-              See real student lodges mapped to your exact campus gate. Contact landlords directly on WhatsApp or phone�zero inspection fees.
+              See real student lodges mapped to your exact campus gate. Contact landlords directly on WhatsApp or phone - zero inspection fees.
             </p>
 
             {/* Secondary Landlord Action */}

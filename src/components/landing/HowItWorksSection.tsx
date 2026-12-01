@@ -13,7 +13,7 @@ export const HowItWorksSection: React.FC<{ onExploreClick: () => void }> = ({ on
       step: "02",
       title: "Check real distances",
       description:
-        "Filter by rent, room type, water, and power�and see the exact distance in miles before you leave home."
+        "Filter by rent, room type, water, and power - and see the exact distance in miles before you leave home."
     },
     {
       step: "03",
@@ -39,7 +39,7 @@ export const HowItWorksSection: React.FC<{ onExploreClick: () => void }> = ({ on
           </div>
 
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-sm">
-            LodgeHere connects students directly to verified property owners around Nigerian campuses�no street-by-street guesswork.
+            LodgeHere connects students directly to verified property owners around Nigerian campuses - no street-by-street guesswork.
           </p>
 
           {/* Key Metrics Row */}
@@ -49,11 +49,11 @@ export const HowItWorksSection: React.FC<{ onExploreClick: () => void }> = ({ on
               <span className="text-[11px] text-gray-500 font-medium">Campuses</span>
             </div>
             <div>
-              <span className="block text-xl sm:text-2xl font-extrabold text-brand-charcoal">5�10 mi</span>
+              <span className="block text-xl sm:text-2xl font-extrabold text-brand-charcoal">5-10 mi</span>
               <span className="text-[11px] text-gray-500 font-medium">Gate Radius</span>
             </div>
             <div>
-              <span className="block text-xl sm:text-2xl font-extrabold text-brand-orange">?0</span>
+              <span className="block text-xl sm:text-2xl font-extrabold text-brand-orange">₦0</span>
               <span className="text-[11px] text-gray-500 font-medium">Broker Fee</span>
             </div>
           </div>
