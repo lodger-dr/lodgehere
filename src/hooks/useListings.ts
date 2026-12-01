@@ -68,6 +68,10 @@ export function useListings() {
         available_rooms,
         rules,
         onboarding_step,
+        ownership_verification_status,
+        ownership_verification_feedback,
+        ownership_verified_by,
+        ownership_verified_at,
         latitude,
         longitude,
         status,
@@ -144,6 +148,10 @@ export function useListings() {
           available_rooms: item.available_rooms ?? null,
           rules: item.rules || null,
           onboarding_step: item.onboarding_step || "done",
+          ownership_verification_status: item.ownership_verification_status || "not_submitted",
+          ownership_verification_feedback: item.ownership_verification_feedback || null,
+          ownership_verified_by: item.ownership_verified_by || null,
+          ownership_verified_at: item.ownership_verified_at || null,
           latitude: Number(item.latitude),
           longitude: Number(item.longitude),
           status: item.status,
@@ -242,7 +250,11 @@ export function useListings() {
 
     return listingsWithDistance
       .filter((listing) => {
-        if (listing.status !== "published" || listing.availability !== "available") {
+        if (
+          listing.status !== "published" ||
+          listing.availability !== "available" ||
+          listing.ownership_verification_status !== "verified"
+        ) {
           return false;
         }
 
@@ -389,6 +401,7 @@ export function useListings() {
             available_rooms: newListing.available_rooms ?? null,
             rules: newListing.rules || null,
             onboarding_step: newListing.onboarding_step || "done",
+            ownership_verification_status: newListing.ownership_verification_status || "not_submitted",
             latitude: newListing.latitude ?? 0,
             longitude: newListing.longitude ?? 0
           })

@@ -63,9 +63,7 @@ export const StepReviewAndSubmit: React.FC<StepReviewAndSubmitProps> = ({
   if (!listing.photos || listing.photos.length === 0) {
     missingItems.push({ label: "At least one property photo", step: "photos" });
   }
-  if (!listing.verification_documents || listing.verification_documents.length < 2) {
-    missingItems.push({ label: "Required verification documents", step: "verification" });
-  }
+
 
   const handleSubmit = async () => {
     if (missingItems.length > 0) {
@@ -253,7 +251,7 @@ export const StepReviewAndSubmit: React.FC<StepReviewAndSubmitProps> = ({
               </button>
             </div>
             <p className="text-sm font-bold text-brand-charcoal mt-1">
-              {listing.verification_documents?.length || 0} private docs
+              {listing.verification_documents && listing.verification_documents.length > 0 ? `${listing.verification_documents.length} uploaded` : "Not Submitted (upload later)"}
             </p>
           </div>
         </div>

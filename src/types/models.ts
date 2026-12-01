@@ -16,6 +16,7 @@ export type AccommodationType = 'single_room' | 'self_contain' | 'one_bedroom' |
 export type LandlordRelationship = 'owner' | 'caretaker' | 'agent';
 export type PhotoCategory = 'exterior' | 'room' | 'facilities' | 'other';
 export type VerificationDocumentType = 'government_id' | 'ownership_proof' | 'management_authorisation' | 'property_evidence';
+export type OwnershipVerificationStatus = 'not_submitted' | 'pending_verification' | 'verified' | 'rejected' | 'changes_requested';
 export type LandlordOnboardingStep = 'profile' | 'property' | 'location' | 'details' | 'photos' | 'verification' | 'review' | 'notifications';
 
 export interface School {
@@ -87,6 +88,10 @@ export interface Listing {
   neighbourhood?: string | null;
   rules?: string | null;
   onboarding_step?: string | null;
+  ownership_verification_status?: OwnershipVerificationStatus;
+  ownership_verification_feedback?: string | null;
+  ownership_verified_by?: string | null;
+  ownership_verified_at?: string | null;
   verification_documents?: PropertyVerificationDocument[];
   latitude: number;
   longitude: number;
@@ -248,6 +253,11 @@ export interface PropertyVerificationDocument {
   storage_path: string;
   file_name?: string;
   mime_type?: string;
-  status?: 'pending' | 'approved' | 'rejected';
+  status?: 'pending' | 'approved' | 'rejected' | 'correction_requested';
+  reviewer_note?: string | null;
+  is_active?: boolean;
+  replaced_by?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
   created_at?: string;
 }

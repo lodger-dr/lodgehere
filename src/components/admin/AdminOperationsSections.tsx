@@ -6,6 +6,7 @@ import {
   Listing,
   ListingReport,
   ListingStatus,
+  OwnershipVerificationStatus,
   School
 } from '../../types/models';
 import { Badge } from '../common/Badge';
@@ -226,6 +227,7 @@ export const AdminPropertiesSection: React.FC<PropertiesSectionProps> = ({
   const [statusFilter, setStatusFilter] = useState<ListingStatus | 'all'>(
     mode === 'pending' ? 'pending_review' : mode === 'rejected' ? 'rejected' : 'all'
   );
+  const [verificationFilter, setVerificationFilter] = useState<OwnershipVerificationStatus | 'all'>('all');
   const [schoolFilter, setSchoolFilter] = useState('all');
   const [search, setSearch] = useState('');
 
@@ -234,6 +236,7 @@ export const AdminPropertiesSection: React.FC<PropertiesSectionProps> = ({
       if (mode === 'pending' && l.status !== 'pending_review') return false;
       if (mode === 'rejected' && l.status !== 'rejected' && l.status !== 'changes_requested') return false;
       if (mode === 'all' && statusFilter !== 'all' && l.status !== statusFilter) return false;
+      if (verificationFilter !== 'all' && (l.ownership_verification_status || 'not_submitted') !== verificationFilter) return false;
       if (schoolFilter !== 'all' && !l.school_ids?.includes(schoolFilter)) return false;
       if (search.trim()) {
         const q = search.toLowerCase();
@@ -245,7 +248,7 @@ export const AdminPropertiesSection: React.FC<PropertiesSectionProps> = ({
       }
       return true;
     });
-  }, [listings, mode, statusFilter, schoolFilter, search]);
+  }, [listings, mode, statusFilter, verificationFilter, schoolFilter, search]);
 
   return (
     <div className="space-y-4">
@@ -276,6 +279,19 @@ export const AdminPropertiesSection: React.FC<PropertiesSectionProps> = ({
             <option value="paused">Paused</option>
           </select>
         )}
+        <select
+          value={verificationFilter}
+          onChange={(e) => setVerificationFilter(e.target.value as any)}
+          className="px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg"
+          aria-label="Filter properties by ownership verification"
+        >
+          <option value="all">All Verification States</option>
+          <option value="pending_verification">Pending Verification</option>
+          <option value="not_submitted">Not Submitted</option>
+          <option value="verified">Verified</option>
+          <option value="changes_requested">Verification Changes Requested</option>
+          <option value="rejected">Verification Rejected</option>
+        </select>
         <select
           value={schoolFilter}
           onChange={(e) => setSchoolFilter(e.target.value)}
@@ -338,6 +354,25 @@ export const AdminPropertiesSection: React.FC<PropertiesSectionProps> = ({
                   </div>
                   <div className="text-[11px] text-gray-600">
                     Landlord: <strong>{l.landlord?.display_name || 'Unknown'}</strong>
+                  </div>
+                  <div className="flex items-center gap-1.5 pt-0.5">
+                    <span className="text-[10px] text-gray-500 font-medium">Ownership:</span>
+                    <Badge
+                      variant={
+                        l.ownership_verification_status === 'verified'
+                          ? 'available'
+                          : l.ownership_verification_status === 'pending_verification'
+                          ? 'pending'
+                          : l.ownership_verification_status === 'changes_requested'
+                          ? 'brand'
+                          : l.ownership_verification_status === 'rejected'
+                          ? 'unavailable'
+                          : 'neutral'
+                      }
+                      size="sm"
+                    >
+                      {(l.ownership_verification_status || 'not_submitted').replace(/_/g, ' ')}
+                    </Badge>
                   </div>
                 </div>
               </div>

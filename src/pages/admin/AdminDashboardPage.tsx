@@ -9,6 +9,7 @@ import {
   markAdminNotificationRead,
   resolveReportRpc,
   reviewListingRpc,
+  reviewPropertyVerificationRpc,
   setUserAccountStatusRpc,
   updateListingDetailsRpc,
   verifyLandlordRpc
@@ -90,6 +91,16 @@ export const AdminDashboardPage: React.FC = () => {
   useEffect(() => {
     loadData(false);
   }, [loadData]);
+
+  const handleVerificationDecision = async (
+    listingId: string,
+    decision: 'verified' | 'rejected' | 'changes_requested',
+    feedback?: string
+  ) => {
+    setActionError(null);
+    await reviewPropertyVerificationRpc(listingId, decision, feedback);
+    await loadData(true);
+  };
 
   const handleReviewDecision = async (
     listingId: string,
@@ -334,6 +345,7 @@ export const AdminDashboardPage: React.FC = () => {
         reviews={snapshot.propertyReviews}
         isOpen={Boolean(inspectingListing)}
         onClose={() => setInspectingListing(null)}
+        onVerificationDecision={handleVerificationDecision}
         onReviewDecision={handleReviewDecision}
         onSaveEdit={handleSaveListingEdit}
       />

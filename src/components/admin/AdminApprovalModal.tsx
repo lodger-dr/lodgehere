@@ -4,6 +4,7 @@ import { Modal } from '../common/Modal';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { formatPrice } from '../../lib/mapUtils';
+import { getSignedPrivateFileUrl } from '../../lib/adminApi';
 import {
   CheckCircle2,
   XCircle,
@@ -14,7 +15,10 @@ import {
   UserCheck,
   Edit3,
   History,
-  Save
+  Save,
+  ShieldCheck,
+  ExternalLink,
+  FileText
 } from 'lucide-react';
 
 interface AdminApprovalModalProps {
@@ -22,6 +26,11 @@ interface AdminApprovalModalProps {
   reviews: PropertyReviewRecord[];
   isOpen: boolean;
   onClose: () => void;
+  onVerificationDecision?: (
+    listingId: string,
+    decision: 'verified' | 'rejected' | 'changes_requested',
+    feedback?: string
+  ) => Promise<void>;
   onReviewDecision: (
     listingId: string,
     decision: 'approve' | 'reject' | 'request_changes' | 'suspend' | 'republish',
@@ -57,6 +66,7 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
   reviews,
   isOpen,
   onClose,
+  onVerificationDecision,
   onReviewDecision,
   onSaveEdit
 }) => {
@@ -65,6 +75,9 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
   const [decisionNote, setDecisionNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verifNote, setVerifNote] = useState('');
+  const [verifBusy, setVerifBusy] = useState(false);
+  const [verifError, setVerifError] = useState<string | null>(null);
 
   // Edit fields
   const [title, setTitle] = useState('');
@@ -81,6 +94,8 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
       setMode('review');
       setDecisionNote('');
       setError(null);
+      setVerifNote('');
+      setVerifError(null);
       setTitle(listing.title);
       setDescription(listing.description);
       setPriceAmount(listing.price_amount);
@@ -316,6 +331,172 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
                   </Badge>
                 </div>
               </div>
+            </div>
+
+            {/* Ownership & Authority Verification Card */}
+            <div className="p-3.5 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={16} className="text-brand-orange" />
+                  <span className="text-xs font-bold text-brand-charcoal">
+                    Ownership &amp; Authority Verification
+                  </span>
+                </div>
+                <Badge
+                  variant={
+                    listing.ownership_verification_status === 'verified'
+                      ? 'available'
+                      : listing.ownership_verification_status === 'pending_verification'
+                      ? 'pending'
+                      : listing.ownership_verification_status === 'changes_requested'
+                      ? 'brand'
+                      : 'neutral'
+                  }
+                  size="sm"
+                >
+                  {(listing.ownership_verification_status || 'not_submitted').replace(/_/g, ' ').toUpperCase()}
+                </Badge>
+              </div>
+
+              {listing.status === 'published' && listing.ownership_verification_status !== 'verified' && (
+                <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                  Listing content is approved, but this property remains hidden from students until ownership verification is also marked <strong>Verified</strong>.
+                </div>
+              )}
+
+              {listing.ownership_verification_feedback && (
+                <div className="p-2.5 rounded-lg bg-white border border-gray-200 text-[11px] text-gray-700">
+                  <strong>Previous feedback:</strong> {listing.ownership_verification_feedback}
+                </div>
+              )}
+
+              {(() => {
+                const activeDocs = (listing.verification_documents || []).filter((d) => d.is_active !== false);
+                if (activeDocs.length === 0) {
+                  return (
+                    <p className="text-[11px] text-gray-500">
+                      No verification documents submitted yet for this property (Not Submitted).
+                    </p>
+                  );
+                }
+                return (
+                  <div className="space-y-1.5">
+                    {activeDocs.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200 text-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <FileText size={14} className="text-brand-orange shrink-0" />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-brand-charcoal truncate">
+                              {doc.file_name || doc.document_type}
+                            </p>
+                            <p className="text-[10px] text-gray-500">
+                              {doc.document_type.replace(/_/g, ' ')} · {doc.status || 'pending'}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const url = await getSignedPrivateFileUrl('verification-docs', doc.storage_path);
+                            if (url) {
+                              window.open(url, '_blank', 'noopener,noreferrer');
+                            } else {
+                              setVerifError('Unable to generate secure signed URL for this document.');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-brand-charcoal shrink-0"
+                        >
+                          <span>View</span>
+                          <ExternalLink size={11} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+
+              {onVerificationDecision && (
+                <div className="space-y-2 pt-1 border-t border-gray-200/80">
+                  <input
+                    type="text"
+                    value={verifNote}
+                    onChange={(e) => setVerifNote(e.target.value)}
+                    placeholder="Verification feedback / rejection reason (required for Reject or Changes Requested)..."
+                    className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg"
+                  />
+                  {verifError && <p className="text-[11px] text-red-600">{verifError}</p>}
+                  <div className="flex flex-wrap gap-2 justify-end">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={verifBusy}
+                      onClick={async () => {
+                        setVerifError(null);
+                        setVerifBusy(true);
+                        try {
+                          await onVerificationDecision(listing.id, 'verified', verifNote.trim() || undefined);
+                          onClose();
+                        } catch (err: any) {
+                          setVerifError(err?.message || 'Failed to verify ownership.');
+                        } finally {
+                          setVerifBusy(false);
+                        }
+                      }}
+                    >
+                      Mark Verified
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={verifBusy}
+                      onClick={async () => {
+                        if (!verifNote.trim()) {
+                          setVerifError('Please enter feedback explaining what documents or corrections are needed.');
+                          return;
+                        }
+                        setVerifError(null);
+                        setVerifBusy(true);
+                        try {
+                          await onVerificationDecision(listing.id, 'changes_requested', verifNote.trim());
+                          onClose();
+                        } catch (err: any) {
+                          setVerifError(err?.message || 'Failed to request verification changes.');
+                        } finally {
+                          setVerifBusy(false);
+                        }
+                      }}
+                    >
+                      Request Docs / Changes
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      disabled={verifBusy}
+                      onClick={async () => {
+                        if (!verifNote.trim()) {
+                          setVerifError('Please enter a reason for rejecting verification.');
+                          return;
+                        }
+                        setVerifError(null);
+                        setVerifBusy(true);
+                        try {
+                          await onVerificationDecision(listing.id, 'rejected', verifNote.trim());
+                          onClose();
+                        } catch (err: any) {
+                          setVerifError(err?.message || 'Failed to reject verification.');
+                        } finally {
+                          setVerifBusy(false);
+                        }
+                      }}
+                    >
+                      Reject Verification
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Review Checklist */}

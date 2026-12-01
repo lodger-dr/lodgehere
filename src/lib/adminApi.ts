@@ -64,10 +64,13 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
         id, title, description, accommodation_type, price_amount, price_period,
         address, latitude, longitude, status, availability, available_rooms,
         views_count, contact_clicks_count, rejection_reason, review_feedback,
-        reviewed_by, reviewed_at, review_version, landlord_id, created_at, updated_at,
+        reviewed_by, reviewed_at, review_version, ownership_verification_status,
+        ownership_verification_feedback, ownership_verified_by, ownership_verified_at,
+        landlord_id, created_at, updated_at,
         listing_photos ( id, storage_path, sort_order, alt_text ),
         listing_features ( id, feature_key, feature_label ),
         listing_schools ( school_id ),
+        property_verification_documents ( * ),
         landlord_profiles:landlord_id ( id, user_id, display_name, phone, whatsapp_number, declaration_agreed, verification_status, verification_notes, verification_doc_path, verified_at )
       `)
       .order('created_at', { ascending: false }),
@@ -142,6 +145,11 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
     reviewed_by: item.reviewed_by || null,
     reviewed_at: item.reviewed_at || null,
     review_version: item.review_version || 1,
+    ownership_verification_status: item.ownership_verification_status || 'not_submitted',
+    ownership_verification_feedback: item.ownership_verification_feedback || null,
+    ownership_verified_by: item.ownership_verified_by || null,
+    ownership_verified_at: item.ownership_verified_at || null,
+    verification_documents: item.property_verification_documents || [],
     available_rooms: item.available_rooms ?? 1,
     address: item.address,
     latitude: Number(item.latitude),
@@ -338,4 +346,18 @@ export async function getSignedPrivateFileUrl(bucket: string, path: string): Pro
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
   if (error) return null;
   return data?.signedUrl || null;
+}
+
+export async function reviewPropertyVerificationRpc(
+  listingId: string,
+  decision: 'verified' | 'rejected' | 'changes_requested',
+  feedback?: string
+) {
+  const { data, error } = await sb.rpc('admin_review_property_verification', {
+    p_listing_id: listingId,
+    p_decision: decision,
+    p_feedback: feedback || null
+  });
+  if (error) throw new Error(error.message);
+  return data;
 }

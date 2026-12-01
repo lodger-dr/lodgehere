@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useAuth, NotificationStatus } from "../../context/AuthContext";
 import { useListings } from "../../hooks/useListings";
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
-import { Listing, ListingStatus, AvailabilityStatus, LandlordRelationship } from "../../types/models";
+import { Listing, ListingStatus, AvailabilityStatus, LandlordRelationship, OwnershipVerificationStatus, AdminNotificationRecord } from "../../types/models";
+import { PropertyVerificationModal } from "../../components/landlord/PropertyVerificationModal";
 import { LandlordOnboardingFlow } from "../../components/onboarding/LandlordOnboardingFlow";
 import { Badge } from "../../components/common/Badge";
 import { Button } from "../../components/common/Button";
@@ -23,7 +24,8 @@ import {
   MessageSquare,
   LayoutGrid,
   CheckCircle2,
-  Clock
+  Clock,
+  ShieldCheck
 } from "lucide-react";
 import { formatPrice } from "../../lib/mapUtils";
 
@@ -39,7 +41,7 @@ interface LandlordEnquiryRow {
 
 export const LandlordDashboardPage: React.FC = () => {
   const { user, updateLandlordProfile } = useAuth();
-  const { allListings, addListing, updateListing, updateAvailability } = useListings();
+  const { allListings, refreshListings, addListing, updateListing, updateAvailability } = useListings();
 
   const landlordId = user?.landlordProfile?.id || user?.id || "";
   const myListings = allListings.filter(
@@ -57,8 +59,12 @@ export const LandlordDashboardPage: React.FC = () => {
   const [propertyFlowOpen, setPropertyFlowOpen] = useState(false);
   const [flowTargetListing, setFlowTargetListing] = useState<Listing | null>(null);
 
-  // Enquiries state
+  // Verification modal state
+  const [verifyingListing, setVerifyingListing] = useState<Listing | null>(null);
+
+  // Enquiries & notifications state
   const [enquiries, setEnquiries] = useState<LandlordEnquiryRow[]>([]);
+  const [landlordNotifications, setLandlordNotifications] = useState<AdminNotificationRecord[]>([]);
 
   // Settings form state
   const [profileName, setProfileName] = useState(user?.full_name || "");
@@ -111,6 +117,21 @@ export const LandlordDashboardPage: React.FC = () => {
     };
     fetchEnquiries();
   }, [myListings.length]);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      if (!isSupabaseConfigured() || !user?.id) return;
+      const { data } = await (supabase.from("notifications") as any)
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (data) {
+        setLandlordNotifications(data as AdminNotificationRecord[]);
+      }
+    };
+    fetchNotifications();
+  }, [user?.id, myListings.length]);
 
   // Computed metrics
   const totalListings = myListings.length;
@@ -428,6 +449,22 @@ export const LandlordDashboardPage: React.FC = () => {
                           </p>
                         </div>
 
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          <span className="text-[10px] font-semibold text-gray-500">Ownership:</span>
+                          {(() => {
+                            const vStatus: OwnershipVerificationStatus = listing.ownership_verification_status || "not_submitted";
+                            const vMap: Record<OwnershipVerificationStatus, { label: string; variant: "available" | "pending" | "unavailable" | "neutral" | "brand" }> = {
+                              not_submitted: { label: "Not Submitted", variant: "neutral" },
+                              pending_verification: { label: "Pending Verification", variant: "pending" },
+                              verified: { label: "Verified", variant: "available" },
+                              rejected: { label: "Verification Rejected", variant: "unavailable" },
+                              changes_requested: { label: "Changes Requested", variant: "brand" }
+                            };
+                            const vInfo = vMap[vStatus];
+                            return <Badge variant={vInfo.variant} size="sm">{vInfo.label}</Badge>;
+                          })()}
+                        </div>
+
                         <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-100 mt-1.5">
                           <span className="text-sm font-extrabold text-brand-orange">
                             {listing.price_amount > 0
@@ -523,6 +560,14 @@ export const LandlordDashboardPage: React.FC = () => {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
+                            onClick={() => setVerifyingListing(listing)}
+                            className="p-2 text-brand-charcoal hover:text-brand-orange hover:bg-orange-50/60 rounded-lg transition-colors text-xs font-semibold flex items-center gap-1"
+                          >
+                            <ShieldCheck size={13} />
+                            <span>Verification</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => {
                               setFlowTargetListing(listing);
                               setPropertyFlowOpen(true);
@@ -611,7 +656,19 @@ export const LandlordDashboardPage: React.FC = () => {
           </div>
 
           <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
-            {myListings.length === 0 ? (
+            {landlordNotifications.length > 0 ? (
+              landlordNotifications.map((n) => (
+                <div key={n.id} className="p-3.5 flex items-start justify-between gap-3 text-xs">
+                  <div>
+                    <p className="font-bold text-brand-charcoal">{n.title}</p>
+                    <p className="text-gray-600 mt-0.5">{n.message}</p>
+                  </div>
+                  <span className="text-gray-400 shrink-0">
+                    {new Date(n.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+              ))
+            ) : myListings.length === 0 ? (
               <p className="p-4 text-xs text-gray-500">No property updates yet.</p>
             ) : (
               myListings.map((l) => (
@@ -722,6 +779,15 @@ export const LandlordDashboardPage: React.FC = () => {
           </div>
         </form>
       )}
+      <PropertyVerificationModal
+        isOpen={Boolean(verifyingListing)}
+        onClose={() => setVerifyingListing(null)}
+        listing={myListings.find((l) => l.id === verifyingListing?.id) || verifyingListing}
+        userId={user?.id || ""}
+        landlordId={landlordId}
+        relationshipType={user?.landlordProfile?.relationship_type || "owner"}
+        onUpdated={refreshListings}
+      />
     </div>
   );
 };
