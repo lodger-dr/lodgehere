@@ -122,13 +122,24 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
     const fetchCount = async () => {
       setLoadingLodgeCount(true);
       try {
-        const { data, error } = await (supabase.from("listings") as any)
+        let { data, error } = await (supabase.from("listings") as any)
           .select("id, latitude, longitude, listing_schools(school_id)")
           .eq("status", "published")
           .eq("availability", "available");
 
-        if (!active || error || !Array.isArray(data)) {
-          if (active) setLoadingLodgeCount(false);
+        if (error) {
+          const fallback = await (supabase.from("listings") as any)
+            .select("id, latitude, longitude")
+            .eq("status", "published")
+            .eq("availability", "available");
+          data = fallback.data;
+          error = fallback.error;
+        }
+
+        if (!active) return;
+        if (error || !Array.isArray(data)) {
+          setLiveLodgeCount(0);
+          setLoadingLodgeCount(false);
           return;
         }
 
@@ -514,7 +525,7 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
             </div>
 
             {chosenSchool && (
-              <div className="p-3.5 rounded-2xl border border-gray-200 bg-gray-50 flex items-center gap-3">
+              <div className="p-3.5 rounded-2xl border border-brand-orange/35 bg-brand-orange-light/60 flex items-center gap-3 shadow-sm">
                 <div className="w-9 h-9 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center shrink-0">
                   {loadingLodgeCount ? (
                     <Loader2 size={16} className="animate-spin" />
