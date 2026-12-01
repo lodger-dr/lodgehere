@@ -1,13 +1,13 @@
 {
   "name": "LodgeHere - Student Accommodation",
   "short_name": "LodgeHere",
-  "description": "Discover verified student lodges and accommodation around your campus (ABSU, UNN, MOU).",
+  "description": "Discover verified student lodges and accommodation around your campus (ABSU, UNN, MOUAU, FUTO, IMSU).",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#24272B",
-  "theme_color": "#F45B2A",
+  "background_color": "#FFFFFF",
+  "theme_color": "#24272B",
   "categories": ["lifestyle", "education", "utilities"],
   "icons": [
     {

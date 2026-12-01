@@ -24,45 +24,68 @@ export const HowItWorksSection: React.FC<{ onExploreClick: () => void }> = ({ on
   ];
 
   return (
-    <section id="how-it-works" className="py-12 sm:py-16 bg-gray-50/70 border-y border-gray-100">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+    <section id="how-it-works" className="py-12 sm:py-16 bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Editorial Column */}
+        <div className="lg:col-span-5 space-y-5">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
               How It Works
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight mt-1">
-              Three steps. Zero middlemen.
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-charcoal tracking-tight leading-[1.1] mt-1.5">
+              Three steps.{" "}
+              <span className="text-gray-400">Zero middlemen.</span>
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onExploreClick}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-charcoal hover:text-brand-orange transition-colors self-start sm:self-auto"
-          >
-            <span>Open live map</span>
-            <ArrowRight size={14} />
-          </button>
+
+          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-sm">
+            LodgeHere connects students directly to verified property owners around Nigerian campuses�no street-by-street guesswork.
+          </p>
+
+          {/* Key Metrics Row */}
+          <div className="pt-4 border-t border-gray-100 grid grid-cols-3 gap-3 max-w-sm">
+            <div>
+              <span className="block text-xl sm:text-2xl font-extrabold text-brand-charcoal">5</span>
+              <span className="text-[11px] text-gray-500 font-medium">Campuses</span>
+            </div>
+            <div>
+              <span className="block text-xl sm:text-2xl font-extrabold text-brand-charcoal">5�10 mi</span>
+              <span className="text-[11px] text-gray-500 font-medium">Gate Radius</span>
+            </div>
+            <div>
+              <span className="block text-xl sm:text-2xl font-extrabold text-brand-orange">?0</span>
+              <span className="text-[11px] text-gray-500 font-medium">Broker Fee</span>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        {/* Right Stacked Step Cards */}
+        <div className="lg:col-span-7 space-y-3">
           {steps.map((item) => (
-            <div
+            <button
               key={item.step}
-              className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/70 flex flex-col justify-between"
+              type="button"
+              onClick={onExploreClick}
+              className="w-full text-left bg-[#F5F5F5]/70 hover:bg-[#F5F5F5] border border-gray-200/70 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 transition-colors group"
             >
-              <div>
-                <span className="text-xs font-extrabold text-brand-orange tracking-widest">
+              <div className="flex items-start gap-4">
+                <span className="w-9 h-9 rounded-full bg-white border border-gray-200/80 text-xs font-extrabold text-brand-orange flex items-center justify-center shrink-0">
                   {item.step}
                 </span>
-                <h3 className="text-base sm:text-lg font-bold text-brand-charcoal mt-2">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
-                  {item.description}
-                </p>
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-brand-charcoal">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-1 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
               </div>
-            </div>
+
+              <span className="w-8 h-8 rounded-full bg-white border border-gray-200/80 flex items-center justify-center text-brand-charcoal group-hover:bg-brand-orange group-hover:text-white group-hover:border-brand-orange transition-colors shrink-0">
+                <ArrowRight size={14} />
+              </span>
+            </button>
           ))}
         </div>
       </div>

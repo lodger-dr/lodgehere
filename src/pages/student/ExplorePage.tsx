@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { useSchool } from '../../context/SchoolContext';
 import { useFilter } from '../../context/FilterContext';
 import { useListings } from '../../hooks/useListings';
@@ -29,7 +30,9 @@ interface ExplorePageProps {
 }
 
 export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initialListingId }) => {
+  const { user } = useAuth();
   const { selectedSchool } = useSchool();
+  const isSchoolLocked = Boolean(user?.role === 'student' && user?.school_id);
   const { filters, setSearchQuery, setRadiusMiles, clearFilters, activeFilterCount } = useFilter();
   const { allListings, discoveryListings, recordView } = useListings();
   const { isSaved, toggleSave } = useSavedListings(allListings);
@@ -99,16 +102,26 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
             </button>
           )}
 
-          {/* School Selector Button */}
-          <button
-            onClick={() => setSchoolModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 hover:bg-gray-100 text-brand-charcoal rounded-xl text-xs font-bold transition-colors shrink-0 border border-gray-100"
-            aria-label="Change school"
-          >
-            <div className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-            <span className="tracking-tight">{selectedSchool?.short_name || 'Select School'}</span>
-            <ChevronDown size={14} className="text-gray-400" />
-          </button>
+          {/* School Selector Button (locked once student completes onboarding) */}
+          {isSchoolLocked ? (
+            <div
+              className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 text-brand-charcoal rounded-xl text-xs font-bold shrink-0 border border-gray-100"
+              title="Campus locked to your registered profile"
+            >
+              <div className="w-2 h-2 rounded-full bg-brand-orange" />
+              <span className="tracking-tight">{selectedSchool?.short_name || 'Campus'}</span>
+            </div>
+          ) : (
+            <button
+              onClick={() => setSchoolModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 hover:bg-gray-100 text-brand-charcoal rounded-xl text-xs font-bold transition-colors shrink-0 border border-gray-100"
+              aria-label="Change school"
+            >
+              <div className="w-2 h-2 rounded-full bg-brand-orange" />
+              <span className="tracking-tight">{selectedSchool?.short_name || 'Select School'}</span>
+              <ChevronDown size={14} className="text-gray-400" />
+            </button>
+          )}
 
           {/* Search Input */}
           <div className="relative flex-1">

@@ -11,32 +11,32 @@ export const LandingCtaSection: React.FC<LandingCtaSectionProps> = ({
   onLandlordClick
 }) => {
   return (
-    <section className="py-14 sm:py-20 bg-white border-t border-gray-100">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-5">
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-charcoal leading-tight">
-          Your next lodge is{" "}
-          <span className="text-brand-orange">already on the map.</span>
-        </h2>
+    <section className="py-14 sm:py-20 bg-white border-b border-gray-200">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="max-w-xl space-y-2">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight">
+            Your next place could be closer than you think.
+          </h2>
+          <p className="text-sm sm:text-base text-gray-600">
+            Start exploring accommodation options around your school with LodgeHere.
+          </p>
+        </div>
 
-        <p className="text-xs sm:text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
-          Skip the agent fees. Inspect real locations around your campus gate and talk to the landlord directly.
-        </p>
-
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={onExploreClick}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-charcoal hover:bg-brand-orange text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-brand-orange hover:bg-brand-orange-hover text-white text-sm font-bold transition-colors duration-150"
           >
             <span>Go to App</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onLandlordClick}
-            className="w-full sm:w-auto inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-brand-charcoal font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-brand-charcoal text-sm font-bold transition-colors duration-150"
           >
-            List Your Property
+            <span>List Your Property</span>
           </button>
         </div>
       </div>

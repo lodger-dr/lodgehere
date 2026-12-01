@@ -361,7 +361,7 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
                 Which school do you attend?
               </h1>
               <p className="text-xs sm:text-sm text-gray-600">
-                We centre your lodge map on your campus gate�no device GPS required.
+                We centre your lodge map on your campus gate—no device GPS required.
               </p>
             </div>
 

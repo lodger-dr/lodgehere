@@ -1,68 +1,81 @@
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+
+const FAQS = [
+  {
+    question: "What is LodgeHere?",
+    answer:
+      "LodgeHere is a student accommodation discovery platform that helps students find lodges around their university and connect directly with landlords."
+  },
+  {
+    question: "How do I find accommodation?",
+    answer:
+      "Click Go to App, select your school, and browse available lodges by room type, price range, or distance from campus."
+  },
+  {
+    question: "Can I explore lodges around my school?",
+    answer:
+      "Yes. You select your school during setup or from the campus selector, and LodgeHere centers discovery around that school's location."
+  },
+  {
+    question: "How do I contact a landlord?",
+    answer:
+      "Open any lodge listing and use the Phone or WhatsApp contact option. You will be asked to sign in if you have not already."
+  },
+  {
+    question: "How can I list my property?",
+    answer:
+      "Select List Your Property, create a landlord account, and submit your lodge details. Submitted listings are reviewed by an administrator before going live."
+  },
+  {
+    question: "Is LodgeHere free to use?",
+    answer:
+      "Browsing and discovering student lodges on LodgeHere is free for students, with no hidden platform fees."
+  }
+];
 
 export const FaqSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const faqs = [
-    {
-      question: "Which campuses are currently supported?",
-      answer:
-        "LodgeHere currently covers ABSU, UNN, MOUAU, FUTO, and IMSU, centering the map around each campus gate with 5-mile and 10-mile radius filters."
-    },
-    {
-      question: "Do students pay any agent or inspection fee?",
-      answer:
-        "No. Searching lodges, checking exact campus distances, and contacting landlords on WhatsApp or phone are 100% free for students."
-    },
-    {
-      question: "How do I contact a landlord?",
-      answer:
-        "Open any lodge on the map and tap Phone Call or WhatsApp to message the property owner directly."
-    },
-    {
-      question: "How do landlords list vacant rooms?",
-      answer:
-        "Sign up as a Landlord, pin your lodge location on the map, add room pricing and amenities, and submit for quick verification."
-    }
-  ];
-
   return (
-    <section id="faqs" className="py-12 sm:py-16 bg-white">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <div className="mb-8">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
-            FAQs
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight mt-1">
-            Common questions
+    <section id="faqs" className="py-14 sm:py-20 bg-gray-50/70 border-b border-gray-200">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+        <div className="space-y-2">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight">
+            Frequently asked questions
           </h2>
+          <p className="text-sm sm:text-base text-gray-600">
+            Clear answers about using LodgeHere as a student or landlord.
+          </p>
         </div>
 
-        <div className="space-y-2.5">
-          {faqs.map((faq, idx) => {
+        <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white overflow-hidden">
+          {FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
+            const panelId = `faq-panel-${idx}`;
             return (
-              <div
-                key={faq.question}
-                className="rounded-2xl border border-gray-200/80 overflow-hidden bg-white"
-              >
+              <div key={item.question}>
                 <button
                   type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="w-full py-4 px-4 sm:px-5 flex items-center justify-between text-left gap-4 hover:bg-gray-50/70 transition-colors"
+                  className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-gray-50 transition-colors duration-150"
                 >
-                  <span className="text-xs sm:text-sm font-bold text-brand-charcoal">
-                    {faq.question}
+                  <span className="text-sm sm:text-base font-bold text-brand-charcoal">
+                    {item.question}
                   </span>
-                  <span className="text-gray-400 shrink-0">
-                    {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </span>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden="true"
+                    className={`text-gray-500 shrink-0 transition-transform duration-150 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
                 </button>
-
                 {isOpen && (
-                  <div className="px-4 sm:px-5 pb-4 pt-1 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100">
-                    {faq.answer}
+                  <div id={panelId} className="px-5 pb-4 text-sm text-gray-700 leading-relaxed">
+                    {item.answer}
                   </div>
                 )}
               </div>

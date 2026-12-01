@@ -5,43 +5,52 @@ interface ForLandlordsSectionProps {
   onListProperty: () => void;
 }
 
+const LANDLORD_POINTS = [
+  "Reach students actively searching around your school.",
+  "Publish room photos, pricing, and utilities clearly.",
+  "Receive direct calls and WhatsApp messages from prospective tenants.",
+  "Listings go through admin review before appearing in search."
+];
+
 export const ForLandlordsSection: React.FC<ForLandlordsSectionProps> = ({ onListProperty }) => {
-  const perks = [
-    "Students reach you directly on WhatsApp or phone",
-    "Pin your lodge once for ABSU, UNN, MOUAU, FUTO & IMSU traffic",
-    "Mark rooms unavailable in one tap when filled"
-  ];
-
   return (
-    <section id="for-landlords" className="py-12 sm:py-16 bg-gray-50/70 border-t border-gray-100">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="bg-brand-charcoal text-white rounded-3xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="max-w-xl space-y-4">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
-              For Landlords
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-              Got vacant rooms? Put them on the campus map in 3 minutes.
-            </h2>
-            <ul className="space-y-2.5 pt-1">
-              {perks.map((perk) => (
-                <li key={perk} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300">
-                  <Check size={16} className="text-brand-orange shrink-0 mt-0.5" />
-                  <span>{perk}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="shrink-0">
+    <section id="for-landlords" className="py-14 sm:py-20 bg-brand-charcoal text-white border-b border-gray-800">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="lg:col-span-6 space-y-5">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Make your property easier for students to find.
+          </h2>
+          <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
+            Put your accommodation in front of students searching around your school and manage enquiries from one landlord portal.
+          </p>
+          <ul className="space-y-2.5 text-sm text-gray-200">
+            {LANDLORD_POINTS.map((point) => (
+              <li key={point} className="flex items-start gap-2.5">
+                <Check size={16} className="text-brand-orange shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="pt-2">
             <button
               type="button"
               onClick={onListProperty}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl transition-colors shadow-lg shadow-brand-orange/25"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-brand-orange hover:bg-brand-orange-hover text-white text-sm font-bold transition-colors duration-150"
             >
               <span>List Your Property</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6">
+          <div className="rounded-xl overflow-hidden border border-white/15 bg-brand-charcoal-dark aspect-[16/10]">
+            <img
+              src="/images/landlord-property.svg"
+              alt="Modern residential building exterior suitable for student housing"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
           </div>
         </div>
       </div>

@@ -18,6 +18,7 @@ interface GetStartedScreenProps {
   onBrowsePublic: () => void;
   onOpenLandlordAuth: () => void;
   onBackToIntro?: () => void;
+  onNavigateLegal?: (path: string) => void;
 }
 
 const REGISTRATION_ROLES: { id: Exclude<UserRole, "admin">; label: string; icon: React.ReactNode }[] = [
@@ -29,7 +30,8 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
   onStartEmailOnboarding,
   onBrowsePublic,
   onOpenLandlordAuth,
-  onBackToIntro
+  onBackToIntro,
+  onNavigateLegal
 }) => {
   const { signInWithGoogle, login, signup, authError, clearAuthError } = useAuth();
   const [selectedRole, setSelectedRole] = useState<Exclude<UserRole, "admin">>("student");
@@ -40,6 +42,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [consentAgreed, setConsentAgreed] = useState(false);
 
   useEffect(() => {
     if (authError) {
@@ -64,6 +67,11 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes("@")) {
       setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (emailMode === "signup" && !consentAgreed) {
+      setError("Please agree to the Terms of Service and Privacy Policy.");
       return;
     }
 
@@ -326,6 +334,35 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                       />
                     </div>
                   </div>
+                )}
+
+                {emailMode === "signup" && (
+                  <label className="flex items-start gap-2 text-xs text-gray-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consentAgreed}
+                      onChange={(e) => setConsentAgreed(e.target.checked)}
+                      className="mt-0.5 rounded border-gray-300 text-brand-orange focus:ring-brand-orange"
+                    />
+                    <span>
+                      I agree to the{" "}
+                      <button
+                        type="button"
+                        onClick={() => onNavigateLegal?.("/terms")}
+                        className="font-semibold text-brand-orange-text underline"
+                      >
+                        Terms of Service
+                      </button>{" "}
+                      and{" "}
+                      <button
+                        type="button"
+                        onClick={() => onNavigateLegal?.("/privacy")}
+                        className="font-semibold text-brand-orange-text underline"
+                      >
+                        Privacy Policy
+                      </button>.
+                    </span>
+                  </label>
                 )}
 
                 <button

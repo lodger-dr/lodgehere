@@ -19,6 +19,8 @@ import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
 import { BottomNav, StudentNavTab } from "./components/layout/BottomNav";
 import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
+import { CookieConsentBanner, CookiePreference, getStoredCookiePreference } from "./components/common/CookieConsentBanner";
+import { LegalPage, LegalPageType } from "./pages/legal/LegalPages";
 import { Wordmark } from "./components/common/Wordmark";
 import { AccommodationType, UserRole } from "./types/models";
 import { Building2, ShieldCheck, ShieldAlert, LogOut, Loader2, ArrowRight } from "lucide-react";
@@ -46,7 +48,11 @@ const getProtectedRouteRole = (path: string): UserRole | null => {
   return null;
 };
 
-const MainApp: React.FC = () => {
+interface MainAppProps {
+  onCookiePreferenceChange: (pref: "all" | "essential") => void;
+}
+
+const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { schools, selectSchool, selectSchoolById } = useSchool();
   const { setAccommodationType } = useFilter();
@@ -55,6 +61,7 @@ const MainApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<StudentNavTab>("explore");
   const [pendingOnboardingEmail, setPendingOnboardingEmail] = useState<string>("");
 
+  const [cookieBannerForceOpen, setCookieBannerForceOpen] = useState<boolean>(false);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authModalRole, setAuthModalRole] = useState<UserRole>("student");
   const [authModalPrompt, setAuthModalPrompt] = useState<string | undefined>(undefined);
@@ -200,6 +207,32 @@ const MainApp: React.FC = () => {
     }
   };
 
+  // 1b. Legal & Data Deletion Routes ("/privacy", "/terms", "/cookies", "/data-deletion")
+  const legalRoutes: Record<string, LegalPageType> = {
+    "/privacy": "privacy",
+    "/terms": "terms",
+    "/cookies": "cookies",
+    "/data-deletion": "data-deletion"
+  };
+  const activeLegalPage = legalRoutes[route];
+  if (activeLegalPage) {
+    return (
+      <>
+        <LegalPage
+          page={activeLegalPage}
+          onNavigate={(to) => navigate(to)}
+          onBack={() => navigate("/")}
+        />
+        <CookieConsentBanner
+          forceOpen={cookieBannerForceOpen}
+          onCloseForce={() => setCookieBannerForceOpen(false)}
+          onOpenCookiePolicy={() => navigate("/cookies")}
+          onPreferenceChange={onCookiePreferenceChange}
+        />
+      </>
+    );
+  }
+
   // 2. Public Marketing Landing Page ("/")
   if (route === "/") {
     return (
@@ -213,14 +246,23 @@ const MainApp: React.FC = () => {
             )
           }
           onSignInClick={() => navigate("/app/get-started")}
+          onNavigateLegal={(path) => navigate(path)}
+          onOpenCookieSettings={() => setCookieBannerForceOpen(true)}
         />
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
           defaultRole={authModalRole}
           promptMessage={authModalPrompt}
+          onNavigateLegal={(path) => navigate(path)}
         />
         <InstallAppModal />
+        <CookieConsentBanner
+          forceOpen={cookieBannerForceOpen}
+          onCloseForce={() => setCookieBannerForceOpen(false)}
+          onOpenCookiePolicy={() => navigate("/cookies")}
+          onPreferenceChange={onCookiePreferenceChange}
+        />
       </>
     );
   }
@@ -313,12 +355,14 @@ const MainApp: React.FC = () => {
             )
           }
           onBackToIntro={() => navigate("/app")}
+          onNavigateLegal={(path) => navigate(path)}
         />
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
           defaultRole={authModalRole}
           promptMessage={authModalPrompt}
+          onNavigateLegal={(path) => navigate(path)}
         />
       </>
     );
@@ -426,12 +470,14 @@ const MainApp: React.FC = () => {
 };
 
 export default function App() {
+  const [cookiePref, setCookiePref] = useState<CookiePreference>(() => getStoredCookiePreference());
+
   return (
     <AuthProvider>
       <SchoolProvider>
         <FilterProvider>
-          <MainApp />
-          <Analytics />
+          <MainApp onCookiePreferenceChange={setCookiePref} />
+          {cookiePref === "all" && <Analytics />}
         </FilterProvider>
       </SchoolProvider>
     </AuthProvider>

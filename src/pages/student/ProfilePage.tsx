@@ -110,16 +110,21 @@ export const ProfilePage: React.FC = () => {
       {/* Active Campus Selection Card */}
       <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-            Active University Campus
+          <span className="text-xs font-semibold text-gray-500">
+            {user?.role === 'student' && user?.school_id ? 'Registered University Campus' : 'Active University Campus'}
           </span>
-          <button
-            onClick={() => setIsSchoolModalOpen(true)}
-            className="text-xs font-semibold text-brand-orange hover:underline flex items-center gap-1"
-          >
-            <span>Change</span>
-            <ChevronRight size={13} />
-          </button>
+          {!(user?.role === 'student' && user?.school_id) ? (
+            <button
+              type="button"
+              onClick={() => setIsSchoolModalOpen(true)}
+              className="text-xs font-semibold text-brand-orange-text hover:underline flex items-center gap-1"
+            >
+              <span>Change</span>
+              <ChevronRight size={13} />
+            </button>
+          ) : (
+            <span className="text-[11px] font-medium text-gray-500">Locked to profile</span>
+          )}
         </div>
         <div className="flex items-center gap-3 pt-1">
           <div className="w-10 h-10 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-bold text-xs shrink-0">

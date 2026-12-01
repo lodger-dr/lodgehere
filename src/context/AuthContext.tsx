@@ -55,50 +55,6 @@ export const sanitizePublicRole = (role?: string | null): UserRole => {
   return 'student';
 };
 
-// Demo users kept only for offline/fallback when Supabase is not configured
-const DEMO_STUDENT: UserSession = {
-  id: 'usr_student_demo_1',
-  email: 'student@unn.edu.ng',
-  full_name: 'Chidubem Okafor',
-  role: 'student',
-  phone: '+2348012345678',
-  school_id: 'school-unn',
-  onboarding_completed: true,
-  notification_status: 'default',
-  auth_provider: 'email'
-};
-
-const DEMO_LANDLORD: UserSession = {
-  id: 'usr_landlord_demo_1',
-  email: 'okey.mgbechi@gmail.com',
-  full_name: 'Chief Okey Mgbechi',
-  role: 'landlord',
-  phone: '+2348031234567',
-  onboarding_completed: true,
-  notification_status: 'default',
-  auth_provider: 'email',
-  landlordProfile: {
-    id: 'landlord-1',
-    user_id: 'usr_landlord_demo_1',
-    display_name: 'Chief Okey Mgbechi',
-    phone: '+2348031234567',
-    whatsapp_number: '+2348031234567',
-    declaration_agreed: true,
-    verification_status: 'verified'
-  }
-};
-
-const DEMO_ADMIN: UserSession = {
-  id: 'usr_admin_demo_1',
-  email: 'admin@lodgehere.ng',
-  full_name: 'LodgeHere Operations Team',
-  role: 'admin',
-  phone: '+2348000000000',
-  onboarding_completed: true,
-  notification_status: 'default',
-  auth_provider: 'email'
-};
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -341,16 +297,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
 
     if (!isSupabaseConfigured()) {
-      if (safeRole === 'landlord') {
-        setUser(DEMO_LANDLORD);
-      } else {
-        setUser({
-          ...DEMO_STUDENT,
-          auth_provider: 'google',
-          onboarding_completed: true
-        });
-      }
-      return;
+      throw new Error('Google sign-in is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
     }
 
     setIsLoading(true);
@@ -376,22 +323,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (
     email: string,
     password: string,
-    role: UserRole = 'student'
+    _role: UserRole = 'student'
   ): Promise<UserSession | null> => {
     const cleanEmail = email.trim().toLowerCase();
     setAuthError(null);
 
     if (!isSupabaseConfigured()) {
-      let sessionUser: UserSession;
-      if (role === 'admin') {
-        sessionUser = { ...DEMO_ADMIN, email: cleanEmail };
-      } else if (role === 'landlord') {
-        sessionUser = { ...DEMO_LANDLORD, email: cleanEmail };
-      } else {
-        sessionUser = { ...DEMO_STUDENT, email: cleanEmail, onboarding_completed: true };
-      }
-      setUser(sessionUser);
-      return sessionUser;
+      throw new Error('Sign-in is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -423,32 +361,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
 
     if (!isSupabaseConfigured()) {
-      const newUser: UserSession = {
-        id: 'usr_' + Math.random().toString(36).substr(2, 9),
-        email: cleanEmail,
-        full_name: cleanName,
-        role: safeRole,
-        phone: phone || '',
-        school_id: extra?.school_id ?? null,
-        onboarding_completed: extra?.onboarding_completed ?? (safeRole !== 'student'),
-        notification_status: extra?.notification_status ?? 'default',
-        auth_provider: 'email',
-        ...(safeRole === 'landlord'
-          ? {
-              landlordProfile: {
-                id: 'landlord_' + Math.random().toString(36).substr(2, 9),
-                user_id: 'usr_' + Math.random().toString(36).substr(2, 9),
-                display_name: cleanName,
-                phone: phone || '',
-                whatsapp_number: phone || null,
-                declaration_agreed: true,
-                verification_status: 'unverified'
-              }
-            }
-          : {})
-      };
-      setUser(newUser);
-      return newUser;
+      throw new Error('Account creation is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
     }
 
     const { data, error } = await supabase.auth.signUp({
@@ -543,11 +456,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('lh_pending_oauth_role');
   };
 
-  const switchRole = (role: UserRole) => {
-    if (isSupabaseConfigured()) return;
-    if (role === 'admin') setUser(DEMO_ADMIN);
-    else if (role === 'landlord') setUser(DEMO_LANDLORD);
-    else setUser(DEMO_STUDENT);
+  const switchRole = (_role: UserRole) => {
+    // Role switching is disabled; roles are strictly governed by authenticated database profiles.
   };
 
   return (

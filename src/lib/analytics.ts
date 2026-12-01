@@ -1,4 +1,4 @@
-﻿import { isSupabaseConfigured, supabase } from './supabase';
+import { isSupabaseConfigured, supabase } from './supabase';
 
 export type AnalyticsEventType =
   | 'school_selected'
@@ -14,7 +14,8 @@ export type AnalyticsEventType =
   | 'listing_reported'
   | 'listing_submitted'
   | 'listing_approved'
-  | 'listing_rejected';
+  | 'listing_rejected'
+  | 'data_deletion_requested';
 
 const getSessionId = (): string => {
   let sessionId = sessionStorage.getItem('lh_session_id');

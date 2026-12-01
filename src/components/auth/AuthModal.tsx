@@ -19,13 +19,15 @@ interface AuthModalProps {
   onClose: () => void;
   defaultRole?: UserRole;
   promptMessage?: string;
+  onNavigateLegal?: (path: string) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   defaultRole = 'student',
-  promptMessage
+  promptMessage,
+  onNavigateLegal
 }) => {
   const { login, signup, signInWithGoogle } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -35,6 +37,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [consentAgreed, setConsentAgreed] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -52,6 +55,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setPassword('');
     setFullName('');
     setPhone('');
+    setConsentAgreed(false);
     setErrorMessage('');
     setSuccessMessage('');
   };
@@ -83,6 +87,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     if (mode === 'signup' && !fullName.trim()) {
       setErrorMessage('Full name is required.');
+      return;
+    }
+    if (mode === 'signup' && !consentAgreed) {
+      setErrorMessage('Please agree to the Terms of Service and Privacy Policy.');
       return;
     }
 
@@ -301,22 +309,58 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
-            {mode === 'signup' && (
+            {mode === 'signup' && role === 'landlord' && (
               <div>
                 <label className="block text-xs font-medium text-brand-charcoal mb-1">
-                  Phone Number
+                  Contact Phone / WhatsApp *
                 </label>
                 <div className="relative">
                   <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     type="tel"
+                    required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+234 800 000 0000"
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-orange"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-orange"
                   />
                 </div>
               </div>
+            )}
+
+            {mode === 'signup' && (
+              <label className="flex items-start gap-2 text-[11px] text-gray-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={consentAgreed}
+                  onChange={(e) => setConsentAgreed(e.target.checked)}
+                  className="mt-0.5 rounded border-gray-300 text-brand-orange focus:ring-brand-orange"
+                />
+                <span>
+                  I agree to the{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onNavigateLegal?.('/terms');
+                    }}
+                    className="font-semibold text-brand-orange-text underline"
+                  >
+                    Terms of Service
+                  </button>{' '}
+                  and{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onNavigateLegal?.('/privacy');
+                    }}
+                    className="font-semibold text-brand-orange-text underline"
+                  >
+                    Privacy Policy
+                  </button>.
+                </span>
+              </label>
             )}
 
             <Button
