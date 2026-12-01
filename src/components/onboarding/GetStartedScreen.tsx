@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { UserRole } from "../../types/models";
 import { Wordmark } from "../common/Wordmark";
 import {
   Mail,
@@ -8,33 +7,23 @@ import {
   ArrowRight,
   ArrowLeft,
   AlertCircle,
-  Building2,
-  GraduationCap,
   User
 } from "lucide-react";
 
 interface GetStartedScreenProps {
-  onStartEmailOnboarding: (email: string) => void;
+  onStartEmailOnboarding?: (email: string) => void;
   onBrowsePublic: () => void;
-  onOpenLandlordAuth: () => void;
+  onOpenLandlordAuth?: () => void;
   onBackToIntro?: () => void;
   onNavigateLegal?: (path: string) => void;
 }
 
-const REGISTRATION_ROLES: { id: Exclude<UserRole, "admin">; label: string; icon: React.ReactNode }[] = [
-  { id: "student", label: "Student", icon: <GraduationCap size={15} /> },
-  { id: "landlord", label: "Landlord", icon: <Building2 size={15} /> }
-];
-
 export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
-  onStartEmailOnboarding,
   onBrowsePublic,
-  onOpenLandlordAuth,
   onBackToIntro,
   onNavigateLegal
 }) => {
   const { signInWithGoogle, login, signup, authError, clearAuthError } = useAuth();
-  const [selectedRole, setSelectedRole] = useState<Exclude<UserRole, "admin">>("student");
   const [emailPanelOpen, setEmailPanelOpen] = useState(false);
   const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
   const [fullName, setFullName] = useState("");
@@ -55,7 +44,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
     setError("");
     setLoading(true);
     try {
-      await signInWithGoogle(selectedRole);
+      await signInWithGoogle();
     } catch (err: any) {
       setLoading(false);
       setError(err?.message || "Unable to start Google sign-in. Please try again.");
@@ -70,23 +59,17 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
       return;
     }
 
-    if (emailMode === "signup" && !consentAgreed) {
-      setError("Please agree to the Terms of Service and Privacy Policy.");
-      return;
-    }
-
-    if (emailMode === "signup" && selectedRole === "student") {
-      setError("");
-      onStartEmailOnboarding(cleanEmail);
-      return;
-    }
-
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
     }
 
     if (emailMode === "signup") {
+      if (!consentAgreed) {
+        setError("Please agree to the Terms of Service and Privacy Policy.");
+        return;
+      }
+
       const cleanName = fullName.trim();
       if (cleanName.length < 2) {
         setError("Please enter your full name (at least 2 characters).");
@@ -96,7 +79,9 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
       setError("");
       setLoading(true);
       try {
-        await signup(cleanName, cleanEmail, password, selectedRole);
+        await signup(cleanName, cleanEmail, password, "student", undefined, {
+          role_confirmed: false
+        });
       } catch (err: any) {
         setLoading(false);
         const msg = err?.message || "Unable to create account.";
@@ -112,7 +97,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
     setError("");
     setLoading(true);
     try {
-      await login(cleanEmail, password, selectedRole);
+      await login(cleanEmail, password);
     } catch (err: any) {
       setLoading(false);
       const msg = err?.message || "Unable to sign in.";
@@ -160,40 +145,8 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
             Sign in or create your account.
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-            Save lodges, set your campus gate as home, and contact landlords directly.
+            Continue with Google or email to get started as a student or landlord.
           </p>
-        </div>
-
-        {/* Account Type Selector (Student, Landlord) */}
-        <div className="space-y-1.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500">
-            Account Type
-          </span>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
-            {REGISTRATION_ROLES.map((item) => {
-              const active = selectedRole === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => {
-                    setSelectedRole(item.id);
-                    setError("");
-                  }}
-                  className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    active
-                      ? "border-brand-orange bg-brand-orange-light text-brand-orange shadow-sm"
-                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {error && (
@@ -209,7 +162,7 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
             type="button"
             disabled={loading}
             onClick={handleGoogleContinue}
-            className="w-full py-3.5 px-4 rounded-2xl bg-brand-charcoal hover:bg-brand-charcoal-light text-white font-bold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors disabled:opacity-60"
+            className="w-full py-3.5 px-4 rounded-xl bg-brand-charcoal hover:bg-brand-charcoal-light text-white font-bold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors disabled:opacity-60"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -238,21 +191,21 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
               type="button"
               disabled={loading}
               onClick={() => setEmailPanelOpen(true)}
-              className="w-full py-3.5 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200/80 text-brand-charcoal font-bold text-sm flex items-center justify-center gap-2.5 transition-colors"
+              className="w-full py-3.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200/80 text-brand-charcoal font-bold text-sm flex items-center justify-center gap-2.5 transition-colors"
             >
               <Mail size={17} />
               <span>Continue with Email</span>
             </button>
           ) : (
-            <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3.5">
-              <div className="grid grid-cols-2 p-1 bg-white rounded-xl border border-gray-200/80">
+            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3.5">
+              <div className="grid grid-cols-2 p-1 bg-white rounded-lg border border-gray-200/80">
                 <button
                   type="button"
                   onClick={() => {
                     setEmailMode("signin");
                     setError("");
                   }}
-                  className={`py-2 text-xs font-bold rounded-lg transition-colors ${
+                  className={`py-2 text-xs font-bold rounded-md transition-colors ${
                     emailMode === "signin"
                       ? "bg-brand-charcoal text-white"
                       : "text-gray-500 hover:text-brand-charcoal"
@@ -266,18 +219,18 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                     setEmailMode("signup");
                     setError("");
                   }}
-                  className={`py-2 text-xs font-bold rounded-lg transition-colors ${
+                  className={`py-2 text-xs font-bold rounded-md transition-colors ${
                     emailMode === "signup"
                       ? "bg-brand-charcoal text-white"
                       : "text-gray-500 hover:text-brand-charcoal"
                   }`}
                 >
-                  New {selectedRole === "student" ? "Student" : "Landlord"}
+                  Create Account
                 </button>
               </div>
 
               <form onSubmit={handleEmailSubmit} className="space-y-3">
-                {emailMode === "signup" && selectedRole !== "student" && (
+                {emailMode === "signup" && (
                   <div>
                     <label htmlFor="get-started-name" className="block text-xs font-semibold text-brand-charcoal mb-1">
                       Full Name
@@ -290,8 +243,8 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Chief Okey Mgbechi"
-                        className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
+                        placeholder="Your full name"
+                        className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
                       />
                     </div>
                   </div>
@@ -309,32 +262,30 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@university.edu.ng"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
+                      placeholder="you@example.com"
+                      className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
                     />
                   </div>
                 </div>
 
-                {(emailMode === "signin" || selectedRole !== "student") && (
-                  <div>
-                    <label htmlFor="get-started-password" className="block text-xs font-semibold text-brand-charcoal mb-1">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="get-started-password"
-                        type="password"
-                        required
-                        minLength={6}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={emailMode === "signup" ? "Create a password (min 6 chars)" : "Enter your password"}
-                        className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
-                      />
-                    </div>
+                <div>
+                  <label htmlFor="get-started-password" className="block text-xs font-semibold text-brand-charcoal mb-1">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      id="get-started-password"
+                      type="password"
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={emailMode === "signup" ? "Create a password (min 6 chars)" : "Enter your password"}
+                      className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
+                    />
                   </div>
-                )}
+                </div>
 
                 {emailMode === "signup" && (
                   <label className="flex items-start gap-2 text-xs text-gray-600 cursor-pointer">
@@ -368,15 +319,13 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                  className="w-full py-3 rounded-lg bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
                 >
                   <span>
                     {loading
                       ? "Please wait..."
                       : emailMode === "signup"
-                      ? selectedRole === "student"
-                        ? "Continue"
-                        : "Create Account"
+                      ? "Create Account"
                       : "Sign In"}
                   </span>
                   <ArrowRight size={15} />
@@ -387,18 +336,9 @@ export const GetStartedScreen: React.FC<GetStartedScreenProps> = ({
         </div>
       </div>
 
-      {/* Landlord Separate Entry */}
-      <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
-        <span className="text-gray-500">Are you a property owner?</span>
-        <button
-          type="button"
-          onClick={onOpenLandlordAuth}
-          className="inline-flex items-center gap-1.5 font-bold text-brand-charcoal hover:text-brand-orange transition-colors"
-        >
-          <Building2 size={14} />
-          <span>List Your Property</span>
-        </button>
-      </div>
+      <p className="pt-4 border-t border-gray-100 text-[11px] text-gray-400 text-center">
+        New accounts choose whether they are a Student or Landlord right after signing in.
+      </p>
     </div>
   );
 };

@@ -8,8 +8,6 @@ import {
   User,
   Phone,
   CheckCircle,
-  GraduationCap,
-  Building2,
   Lock,
   AlertCircle
 } from 'lucide-react';
@@ -69,7 +67,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMessage('');
     setIsLoading(true);
     try {
-      await signInWithGoogle(sanitizePublicRole(role));
+      await signInWithGoogle();
     } catch (err: any) {
       setIsLoading(false);
       setErrorMessage(err?.message || 'Unable to start Google sign-in. Please try again.');
@@ -100,10 +98,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const safeRole = sanitizePublicRole(role);
       if (mode === 'signin') {
-        await login(email, password, safeRole);
+        await login(email, password);
         setSuccessMessage('Signed in successfully');
       } else {
-        await signup(fullName, email, password, safeRole, phone);
+        await signup(fullName, email, password, safeRole, phone, { role_confirmed: false });
         setSuccessMessage('Account created successfully');
       }
 
@@ -157,39 +155,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>{errorMessage}</span>
             </div>
           )}
-
-          {/* Account Role Selector (Student, Landlord) */}
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-              Account Type:
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setRole('student')}
-                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  role === 'student'
-                    ? 'border-brand-orange bg-brand-orange-light text-brand-orange font-semibold shadow-sm'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                }`}
-              >
-                <GraduationCap size={15} />
-                <span>Student</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('landlord')}
-                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  role === 'landlord'
-                    ? 'border-brand-orange bg-brand-orange-light text-brand-orange font-semibold shadow-sm'
-                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                }`}
-              >
-                <Building2 size={15} />
-                <span>Landlord</span>
-              </button>
-            </div>
-          </div>
 
           {/* Primary Option: Continue with Google */}
           <button

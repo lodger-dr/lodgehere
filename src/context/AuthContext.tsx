@@ -28,6 +28,7 @@ export interface StudentProfileUpdate {
   full_name?: string;
   avatar_url?: string;
   school_id?: string | null;
+  role_confirmed?: boolean;
   onboarding_completed?: boolean;
   notification_status?: NotificationStatus;
 }
@@ -446,7 +447,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       options: {
         data: {
           full_name: cleanName,
-          role: safeRole,
+          ...(extra?.role_confirmed === false ? {} : { role: safeRole }),
           phone: phone || '',
           school_id: extra?.school_id ?? null
         }
@@ -463,7 +464,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: cleanEmail,
         full_name: cleanName,
         role: safeRole,
-        role_confirmed: true,
+        role_confirmed: extra?.role_confirmed ?? true,
         phone: phone || null,
         school_id: extra?.school_id ?? null,
         onboarding_completed: extra?.onboarding_completed ?? false,

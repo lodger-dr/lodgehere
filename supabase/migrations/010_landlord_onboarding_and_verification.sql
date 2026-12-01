@@ -242,6 +242,8 @@ BEGIN
     RETURN v_current_role;
   END IF;
 
+  PERFORM set_config('lodgehere.allow_initial_role_confirm', 'true', true);
+
   UPDATE public.users
   SET
     role = selected_role,
@@ -256,5 +258,26 @@ BEGIN
   END IF;
 
   RETURN selected_role;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 9. Allow initial role confirmation ONLY via confirm_initial_account_role()
+CREATE OR REPLACE FUNCTION public.prevent_role_self_escalation()
+RETURNS trigger AS $$
+BEGIN
+  IF NEW.role IS DISTINCT FROM OLD.role THEN
+    IF current_setting('lodgehere.allow_initial_role_confirm', true) = 'true'
+       AND OLD.role_confirmed = false
+       AND OLD.onboarding_completed = false
+       AND NEW.role_confirmed = true
+       AND NEW.role IN ('student', 'landlord') THEN
+      RETURN NEW;
+    END IF;
+
+    IF auth.uid() IS NOT NULL AND NOT public.is_admin() THEN
+      RAISE EXCEPTION 'Role changes are not permitted';
+    END IF;
+  END IF;
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
