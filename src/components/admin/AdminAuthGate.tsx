@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { logAdminSecurityEvent } from '../../lib/adminApi';
@@ -63,6 +63,10 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
       const verifiedTotp = (factorsData?.totp || []).find((f: any) => f.status === 'verified');
 
       if (!verifiedTotp) {
+        const unverified = (factorsData?.totp || []).filter((f: any) => f.status === 'unverified');
+        for (const f of unverified) {
+          await supabase.auth.mfa.unenroll({ factorId: f.id });
+        }
         // Admin must enroll in TOTP MFA before accessing the dashboard
         const { data: enrollData, error: enrollErr } = await supabase.auth.mfa.enroll({
           factorType: 'totp',
@@ -101,6 +105,21 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
     }
   }, [isLoading, isAuthenticated, user, checkMfaAssurance]);
 
+  const handleGoogleAdminSignIn = async () => {
+    setLocalError(null);
+    clearAuthError();
+    if (!isSupabaseConfigured()) {
+      setLocalError('Supabase is not configured.');
+      return;
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + '/oluwaferanmitheadmin'
+      }
+    });
+    if (error) setLocalError(error.message);
+  };
   const handleAdminSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
@@ -243,6 +262,22 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
             >
               {signingIn ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
               <span>{signingIn ? 'Signing in...' : 'Sign In to Admin Console'}</span>
+            </button>
+            <div className="relative my-2">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-[11px] uppercase">
+                <span className="bg-white px-2 text-gray-400 font-semibold">or</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleAdminSignIn}
+              className="w-full py-2.5 px-4 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-brand-charcoal font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>Continue with Google</span>
             </button>
           </form>
         </div>
@@ -388,6 +423,22 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
             >
               {mfaBusy && <Loader2 size={16} className="animate-spin" />}
               <span>{mfaState === 'needs_enroll' ? 'Verify & Complete Enrollment' : 'Verify & Enter Console'}</span>
+            </button>
+            <div className="relative my-2">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-[11px] uppercase">
+                <span className="bg-white px-2 text-gray-400 font-semibold">or</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleAdminSignIn}
+              className="w-full py-2.5 px-4 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-brand-charcoal font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>Continue with Google</span>
             </button>
           </form>
         </div>
