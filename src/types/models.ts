@@ -1,9 +1,22 @@
-
 export type UserRole = 'student' | 'landlord' | 'admin';
-export type ListingStatus = 'draft' | 'pending_review' | 'published' | 'rejected' | 'paused' | 'archived';
+export type AccountStatus = 'active' | 'suspended';
+export type AdminRole = 'super_admin' | 'admin' | 'moderator';
+export type ListingStatus =
+  | 'draft'
+  | 'pending_review'
+  | 'published'
+  | 'rejected'
+  | 'changes_requested'
+  | 'paused'
+  | 'suspended'
+  | 'archived';
 export type AvailabilityStatus = 'available' | 'unavailable' | 'unknown';
 export type PricePeriod = 'per_year' | 'per_semester' | 'per_month';
 export type AccommodationType = 'single_room' | 'self_contain' | 'one_bedroom' | 'two_bedroom' | 'shared_apartment';
+export type LandlordRelationship = 'owner' | 'caretaker' | 'agent';
+export type PhotoCategory = 'exterior' | 'room' | 'facilities' | 'other';
+export type VerificationDocumentType = 'government_id' | 'ownership_proof' | 'management_authorisation' | 'property_evidence';
+export type LandlordOnboardingStep = 'profile' | 'property' | 'location' | 'details' | 'photos' | 'verification' | 'review' | 'notifications';
 
 export interface School {
   id: string;
@@ -26,6 +39,14 @@ export interface LandlordProfile {
   whatsapp_number: string | null;
   declaration_agreed: boolean;
   verification_status: 'unverified' | 'verified' | 'suspended';
+  verification_notes?: string | null;
+  verification_doc_path?: string | null;
+  verified_at?: string | null;
+  relationship_type?: LandlordRelationship;
+  business_name?: string | null;
+  owner_name?: string | null;
+  authorisation_confirmed?: boolean;
+  profile_completed?: boolean;
 }
 
 export interface ListingPhoto {
@@ -34,6 +55,8 @@ export interface ListingPhoto {
   storage_path: string;
   sort_order: number;
   alt_text?: string | null;
+  category?: string | null;
+  is_cover?: boolean;
 }
 
 export interface ListingFeature {
@@ -54,7 +77,17 @@ export interface Listing {
   availability: AvailabilityStatus;
   status: ListingStatus;
   rejection_reason?: string | null;
+  review_feedback?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  review_version?: number;
+  available_rooms?: number;
   address: string;
+  city?: string | null;
+  neighbourhood?: string | null;
+  rules?: string | null;
+  onboarding_step?: string | null;
+  verification_documents?: PropertyVerificationDocument[];
   latitude: number;
   longitude: number;
   views_count: number;
@@ -103,8 +136,118 @@ export interface ListingReport {
   reason: 'inaccurate_pricing' | 'already_taken' | 'fake_photos' | 'unresponsive_landlord' | 'scam_suspicion' | 'other';
   details?: string | null;
   status: 'pending' | 'investigating' | 'resolved' | 'dismissed';
+  resolution_notes?: string | null;
+  action_taken?: string | null;
   reviewed_by?: string | null;
   reviewed_at?: string | null;
   created_at: string;
   listing_title?: string;
+}
+
+export interface AdminUserRecord {
+  id: string;
+  email: string;
+  full_name: string | null;
+  phone: string | null;
+  role: UserRole;
+  account_status: AccountStatus;
+  school_id?: string | null;
+  avatar_url?: string | null;
+  suspended_at?: string | null;
+  suspended_reason?: string | null;
+  created_at: string;
+  updated_at: string;
+  saved_count?: number;
+  enquiries_count?: number;
+}
+
+export interface AdminLandlordRecord {
+  id: string;
+  user_id: string;
+  display_name: string;
+  phone: string;
+  whatsapp_number: string | null;
+  verification_status: 'unverified' | 'verified' | 'suspended';
+  verification_notes?: string | null;
+  verification_doc_path?: string | null;
+  verified_at?: string | null;
+  created_at: string;
+  user?: AdminUserRecord;
+}
+
+export interface PropertyReviewRecord {
+  id: string;
+  listing_id: string;
+  admin_id: string;
+  decision: 'approved' | 'rejected' | 'changes_requested' | 'suspended' | 'republished';
+  reason?: string | null;
+  feedback?: string | null;
+  reviewed_version: number;
+  snapshot?: Record<string, unknown>;
+  created_at: string;
+  admin_name?: string;
+}
+
+export interface AdminNotificationRecord {
+  id: string;
+  user_id?: string | null;
+  audience: 'admin' | 'landlord' | 'student';
+  type: string;
+  title: string;
+  message: string;
+  entity_type?: string | null;
+  entity_id?: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface AdminActivityLogRecord {
+  id: string;
+  admin_id: string;
+  actor_role?: string | null;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  reason?: string | null;
+  previous_values?: Record<string, unknown> | null;
+  new_values?: Record<string, unknown> | null;
+  created_at: string;
+  admin_email?: string;
+  admin_name?: string;
+}
+
+export interface AdminSecurityEventRecord {
+  id: string;
+  actor_id?: string | null;
+  event_type: string;
+  severity: 'info' | 'warning' | 'critical';
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface AdminPermissionRecord {
+  user_id: string;
+  admin_role: AdminRole;
+  is_active: boolean;
+  granted_by?: string | null;
+  created_at: string;
+  user?: {
+    email: string;
+    full_name: string | null;
+    account_status: AccountStatus;
+  };
+}
+
+
+export interface PropertyVerificationDocument {
+  id: string;
+  listing_id: string;
+  landlord_id?: string;
+  document_type: VerificationDocumentType;
+  doc_type?: string;
+  storage_path: string;
+  file_name?: string;
+  mime_type?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+  created_at?: string;
 }

@@ -10,12 +10,18 @@ import { LandingPage } from "./pages/landing/LandingPage";
 import { IntroSlides } from "./components/onboarding/IntroSlides";
 import { GetStartedScreen } from "./components/onboarding/GetStartedScreen";
 import { StudentOnboardingFlow, OnboardingStep } from "./components/onboarding/StudentOnboardingFlow";
+import { LandlordOnboardingFlow } from "./components/onboarding/LandlordOnboardingFlow";
+import { AccountRoleScreen } from "./components/onboarding/AccountRoleScreen";
+import { AccountConflictScreen } from "./components/onboarding/AccountConflictScreen";
+import { LandlordOnboardingStep } from "./types/models";
 import { ExplorePage } from "./pages/student/ExplorePage";
 import { SavedPage } from "./pages/student/SavedPage";
 import { EnquiriesPage } from "./pages/student/EnquiriesPage";
 import { ProfilePage } from "./pages/student/ProfilePage";
 import { LandlordDashboardPage } from "./pages/landlord/LandlordDashboardPage";
-import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
+import { AdminAuthGate } from "./components/admin/AdminAuthGate";
+const AdminDashboardPage = React.lazy(() => import("./pages/admin/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage })));
+
 import { BottomNav, StudentNavTab } from "./components/layout/BottomNav";
 import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
@@ -23,7 +29,7 @@ import { CookieConsentBanner, CookiePreference, getStoredCookiePreference } from
 import { LegalPage, LegalPageType } from "./pages/legal/LegalPages";
 import { Wordmark } from "./components/common/Wordmark";
 import { AccommodationType, UserRole } from "./types/models";
-import { Building2, ShieldCheck, ShieldAlert, LogOut, Loader2, ArrowRight } from "lucide-react";
+import { Building2, ShieldAlert, LogOut, Loader2, ArrowRight } from "lucide-react";
 
 const normalizePath = (p: string): string => {
   if (!p || p === "/") return "/";
@@ -53,7 +59,7 @@ interface MainAppProps {
 }
 
 const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, roleConflict, clearRoleConflict, logout } = useAuth();
   const { schools, selectSchool, selectSchoolById } = useSchool();
   const { setAccommodationType } = useFilter();
 
@@ -66,7 +72,7 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
   const [authModalRole, setAuthModalRole] = useState<UserRole>("student");
   const [authModalPrompt, setAuthModalPrompt] = useState<string | undefined>(undefined);
 
-  const { allListings } = useListings();
+  const { allListings, addListing, updateListing } = useListings();
   const { userSavedListings } = useSavedListings(allListings);
   const { userEnquiries } = useEnquiries(allListings);
 
@@ -104,6 +110,12 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
       (!user.onboarding_completed || !user.full_name?.trim() || !user.school_id)
   );
 
+  const isLandlordIncomplete = Boolean(
+    isAuthenticated &&
+      user?.role === "landlord" &&
+      !user.onboarding_completed
+  );
+
   // Automatic routing after session restoration, OAuth callback, login, or logout
   const prevAuthRef = useRef<boolean>(isAuthenticated);
   useEffect(() => {
@@ -130,9 +142,34 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
       setAuthModalOpen(false);
       setPendingOnboardingEmail("");
 
-      if (user.role === "admin" || user.role === "landlord") {
-        if (isEntryRoute || route.startsWith("/app/onboarding")) {
-          navigate(getDashboardRoute(user.role), true);
+      if (roleConflict) {
+        if (route !== "/app/account-conflict") {
+          navigate("/app/account-conflict", true);
+        }
+        return;
+      }
+
+      if (!user.role_confirmed && user.role !== "admin") {
+        if (route !== "/app/onboarding/role") {
+          navigate("/app/onboarding/role", true);
+        }
+        return;
+      }
+
+      if (user.role === "admin") {
+        if (isEntryRoute || route.startsWith("/app/onboarding") || route === "/app/account-conflict") {
+          navigate("/app/admin", true);
+        }
+        return;
+      }
+
+      if (user.role === "landlord") {
+        if (isLandlordIncomplete) {
+          if (!route.startsWith("/app/onboarding/landlord")) {
+            navigate("/app/onboarding/landlord/profile", true);
+          }
+        } else if (isEntryRoute || route.startsWith("/app/onboarding") || route === "/app/account-conflict") {
+          navigate("/app/landlord", true);
         }
         return;
       }
@@ -156,7 +193,18 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
         navigate("/app/get-started", true);
       }
     }
-  }, [isLoading, isAuthenticated, user, isStudentIncomplete, route, navigate]);
+  }, [isLoading, isAuthenticated, user, roleConflict, isStudentIncomplete, isLandlordIncomplete, route, navigate]);
+
+  // 0. Dedicated Protected Admin Route (/oluwaferanmitheadmin)
+  if (route === "/oluwaferanmitheadmin" || route.startsWith("/oluwaferanmitheadmin/")) {
+    return (
+      <AdminAuthGate onNavigateOwnDashboard={(role) => navigate(getDashboardRoute(role), true)}>
+        <React.Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center text-xs text-gray-500">Loading Admin Console...</div>}>
+          <AdminDashboardPage />
+        </React.Suspense>
+      </AdminAuthGate>
+    );
+  }
 
   // 1. Loading Gate: prevent landing page flash during session check or OAuth callback
   if (isLoading || route === "/app/auth/callback") {
@@ -302,6 +350,83 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
     }
   }
 
+  // 3b. Account-Role Conflict Route ("/app/account-conflict")
+  if (isAuthenticated && user && roleConflict) {
+    return (
+      <AccountConflictScreen
+        email={user.email}
+        conflict={roleConflict}
+        onContinueToDashboard={(role) => {
+          clearRoleConflict();
+          navigate(getDashboardRoute(role), true);
+        }}
+        onSignOut={async () => {
+          await logout();
+          navigate("/app/get-started", true);
+        }}
+      />
+    );
+  }
+
+  // 3c. Choose Account Type ("/app/onboarding/role")
+  if (isAuthenticated && user && !user.role_confirmed && user.role !== "admin") {
+    return (
+      <AccountRoleScreen
+        onRoleConfirmed={(role) => {
+          if (role === "landlord") {
+            navigate("/app/onboarding/landlord/profile", true);
+          } else {
+            navigate("/app/onboarding/name", true);
+          }
+        }}
+      />
+    );
+  }
+
+  // 3d. Landlord Progressive Onboarding Routes ("/app/onboarding/landlord/*")
+  if (route.startsWith("/app/onboarding/landlord")) {
+    if (!isAuthenticated || !user) {
+      return null;
+    }
+    if (user.role !== "landlord") {
+      navigate(getDashboardRoute(user.role), true);
+      return null;
+    }
+
+    const landlordId = user.landlordProfile?.id || user.id;
+    const myLandlordListings = allListings.filter(
+      (l) => l.landlord_id === landlordId || l.landlord?.user_id === user.id
+    );
+    const validSteps: LandlordOnboardingStep[] = [
+      "profile",
+      "property",
+      "location",
+      "details",
+      "photos",
+      "verification",
+      "review",
+      "notifications"
+    ];
+    const lastSeg = route.split("/").pop() as LandlordOnboardingStep | undefined;
+    const stepFromRoute = lastSeg && validSteps.includes(lastSeg) ? lastSeg : undefined;
+
+    return (
+      <LandlordOnboardingFlow
+        mode="onboarding"
+        initialStep={stepFromRoute}
+        myListings={myLandlordListings}
+        addListing={addListing}
+        updateListing={updateListing}
+        onStepChange={(step) => {
+          navigate(`/app/onboarding/landlord/${step}`, true);
+        }}
+        onComplete={() => {
+          navigate("/app/landlord", true);
+        }}
+      />
+    );
+  }
+
   // 4. Student Progressive Onboarding Routes ("/app/onboarding/*") - Students / New Signups only
   if (route.startsWith("/app/onboarding")) {
     if (isAuthenticated && user && user.role !== "student") {
@@ -386,28 +511,8 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
 
   // 7. Role-Isolated Dashboards (Admin / Landlord / Lecturer)
   if (isAuthenticated && user?.role === "admin") {
-    return (
-      <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-        <div className="bg-brand-charcoal text-white px-4 py-2.5 flex items-center justify-between text-xs z-40 border-b border-white/10">
-          <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck size={16} className="text-brand-orange shrink-0" />
-            <span className="font-semibold truncate">Administrator Console</span>
-            <span className="text-gray-400 hidden sm:inline truncate">({user.email})</span>
-          </div>
-          <button
-            onClick={logout}
-            className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
-            title="Sign out"
-            aria-label="Sign out"
-          >
-            <LogOut size={14} />
-            <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
-          </button>
-        </div>
-        <AdminDashboardPage />
-        <InstallAppModal />
-      </div>
-    );
+    navigate("/oluwaferanmitheadmin", true);
+    return null;
   }
 
   if (isAuthenticated && user?.role === "landlord") {
@@ -443,7 +548,6 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
       {activeTab === "explore" && (
         <ExplorePage
-          onBackToLanding={() => navigate("/")}
           initialListingId={initialListingId}
           onRequireAuth={() => openSignInModal("student", "Sign in or create an account to explore more lodges and contact landlords.")}
         />

@@ -14,7 +14,6 @@ import { SchoolSelectorModal } from '../../components/student/SchoolSelectorModa
 import { ReportModal } from '../../components/listing/ReportModal';
 import { EmptyState } from '../../components/common/EmptyState';
 import {
-  ArrowLeft,
   Search,
   SlidersHorizontal,
   ChevronDown,
@@ -25,12 +24,11 @@ import {
 } from 'lucide-react';
 
 interface ExplorePageProps {
-  onBackToLanding?: () => void;
   initialListingId?: string;
   onRequireAuth?: () => void;
 }
 
-export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initialListingId, onRequireAuth }) => {
+export const ExplorePage: React.FC<ExplorePageProps> = ({ initialListingId, onRequireAuth }) => {
   const { user } = useAuth();
   const { selectedSchool } = useSchool();
   const { filters, setSearchQuery, setRadiusMiles, clearFilters, activeFilterCount } = useFilter();
@@ -102,18 +100,6 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding, initi
       <div className="absolute top-3 inset-x-3 sm:inset-x-6 z-30 flex flex-col gap-2 max-w-lg mx-auto pointer-events-none">
         {/* Main Search & School Pill */}
         <div className="pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-gray-100 p-2 flex items-center gap-2">
-          {/* Back to Home Button */}
-          {onBackToLanding && (
-            <button
-              type="button"
-              onClick={onBackToLanding}
-              className="flex items-center gap-1 px-2.5 py-2 bg-gray-50 hover:bg-gray-100 text-brand-charcoal rounded-xl text-xs font-bold transition-colors shrink-0 border border-gray-100"
-              title="Return to Landing Page"
-            >
-              <ArrowLeft size={14} className="text-brand-orange" />
-              <span className="hidden sm:inline">Home</span>
-            </button>
-          )}
 
           {/* Campus Indicator (non-switchable on Explore homepage) */}
           <div className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 text-brand-charcoal rounded-xl text-xs font-bold shrink-0 border border-gray-100">

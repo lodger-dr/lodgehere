@@ -1,14 +1,20 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { UserRole, LandlordProfile } from '../types/models';
+import { UserRole, LandlordProfile, LandlordRelationship } from '../types/models';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 export type NotificationStatus = 'default' | 'granted' | 'denied' | 'dismissed';
+
+export interface RoleConflict {
+  existingRole: UserRole;
+  attemptedRole: UserRole;
+}
 
 export interface UserSession {
   id: string;
   email: string;
   full_name: string;
   role: UserRole;
+  role_confirmed: boolean;
   phone?: string;
   avatar_url?: string;
   school_id?: string | null;
@@ -26,12 +32,28 @@ export interface StudentProfileUpdate {
   notification_status?: NotificationStatus;
 }
 
+export interface LandlordProfileUpdate {
+  full_name?: string;
+  phone?: string;
+  whatsapp_number?: string | null;
+  relationship_type?: LandlordRelationship;
+  business_name?: string | null;
+  owner_name?: string | null;
+  authorisation_confirmed?: boolean;
+  profile_completed?: boolean;
+  declaration_agreed?: boolean;
+  onboarding_completed?: boolean;
+  notification_status?: NotificationStatus;
+}
+
 interface AuthContextType {
   user: UserSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   authError: string | null;
+  roleConflict: RoleConflict | null;
   clearAuthError: () => void;
+  clearRoleConflict: () => void;
   login: (email: string, password: string, role?: UserRole) => Promise<UserSession | null>;
   signup: (
     fullName: string,
@@ -41,8 +63,10 @@ interface AuthContextType {
     phone?: string,
     extra?: StudentProfileUpdate
   ) => Promise<UserSession | null>;
-  signInWithGoogle: (role?: UserRole) => Promise<void>;
+  signInWithGoogle: (role?: UserRole | null) => Promise<void>;
+  confirmInitialRole: (role: 'student' | 'landlord') => Promise<UserSession | null>;
   updateStudentProfile: (updates: StudentProfileUpdate) => Promise<void>;
+  updateLandlordProfile: (updates: LandlordProfileUpdate) => Promise<void>;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
 }
@@ -62,23 +86,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<UserSession | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [roleConflict, setRoleConflict] = useState<RoleConflict | null>(null);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
+  const clearRoleConflict = useCallback(() => setRoleConflict(null), []);
 
   const syncSupabaseUser = useCallback(
-    async (sbUser: any, isExplicitSignIn = false): Promise<UserSession | null> => {
+    async (sbUser: any, isExplicitSignIn = false, attemptedRole?: UserRole | null): Promise<UserSession | null> => {
       try {
-        const pendingRole = localStorage.getItem('lh_pending_oauth_role');
+        const pendingRoleRaw = attemptedRole ?? localStorage.getItem('lh_pending_oauth_role');
+        const hasPendingRole = Boolean(pendingRoleRaw && (PUBLIC_SIGNUP_ROLES as string[]).includes(pendingRoleRaw));
+        const pendingRole = hasPendingRole ? (pendingRoleRaw as UserRole) : null;
 
         const { data: profile } = await (supabase.from('users') as any)
           .select('*')
           .eq('id', sbUser.id)
           .maybeSingle();
 
+        if (profile?.account_status === 'suspended') {
+          await supabase.auth.signOut();
+          setAuthError('Your account has been suspended. Please contact LodgeHere support.');
+          return null;
+        }
+
+        // Check for account-role conflict: existing confirmed user attempting to sign in under a different role
+        if (profile && pendingRole && profile.role_confirmed !== false && profile.role !== pendingRole) {
+          setRoleConflict({
+            existingRole: profile.role as UserRole,
+            attemptedRole: pendingRole
+          });
+        }
+
         // Authoritative DB role takes precedence; new signups can only receive public roles
         const userRole: UserRole = profile?.role
           ? (profile.role as UserRole)
           : sanitizePublicRole(pendingRole || sbUser.user_metadata?.role);
+
+        const roleConfirmed: boolean =
+          profile?.role_confirmed !== undefined
+            ? Boolean(profile.role_confirmed)
+            : Boolean(pendingRole || sbUser.user_metadata?.role);
 
         const fullName: string =
           profile?.full_name ||
@@ -102,14 +149,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           sbUser.user_metadata?.school_id ??
           (isExplicitSignIn && savedLocalSchoolId ? savedLocalSchoolId : null);
 
-        // Returning users who already have a completed profile, both name+school,
-        // or explicitly signed in should never be forced to repeat signup/onboarding
-        const hasCoreProfile = Boolean(fullName.trim() && schoolId);
-        const onboardingCompleted: boolean =
-          userRole !== 'student' ||
-          profile?.onboarding_completed === true ||
-          hasCoreProfile ||
-          (isExplicitSignIn && Boolean(profile));
+        // Determine onboarding completion per role
+        const hasStudentCoreProfile = Boolean(fullName.trim() && schoolId);
+        let onboardingCompleted: boolean;
+        if (userRole === 'admin') {
+          onboardingCompleted = true;
+        } else if (userRole === 'landlord') {
+          onboardingCompleted = profile?.onboarding_completed === true;
+        } else {
+          onboardingCompleted =
+            profile?.onboarding_completed === true ||
+            hasStudentCoreProfile ||
+            (isExplicitSignIn && Boolean(profile));
+        }
 
         const notificationStatus: NotificationStatus =
           (profile?.notification_status as NotificationStatus) || 'default';
@@ -126,12 +178,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             full_name: fullName || sbUser.email?.split('@')[0] || 'User',
             avatar_url: avatarUrl,
             role: safeInsertRole,
+            role_confirmed: roleConfirmed,
             school_id: schoolId,
             onboarding_completed: onboardingCompleted,
             notification_status: notificationStatus
           });
-        } else if (onboardingCompleted && profile.onboarding_completed === false) {
-          // Backfill onboarding_completed for existing returning users
+        } else if (
+          userRole === 'student' &&
+          onboardingCompleted &&
+          profile.onboarding_completed === false
+        ) {
           await (supabase.from('users') as any)
             .update({
               onboarding_completed: true,
@@ -155,7 +211,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               phone: lp.phone,
               whatsapp_number: lp.whatsapp_number,
               declaration_agreed: lp.declaration_agreed,
-              verification_status: lp.verification_status as any
+              verification_status: lp.verification_status as any,
+              relationship_type: lp.relationship_type || 'owner',
+              business_name: lp.business_name || null,
+              owner_name: lp.owner_name || null,
+              authorisation_confirmed: Boolean(lp.authorisation_confirmed),
+              profile_completed: Boolean(lp.profile_completed)
             };
           } else {
             const { data: newLp } = await (supabase.from('landlord_profiles') as any)
@@ -164,7 +225,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 display_name: fullName || 'Landlord',
                 phone: phone || '',
                 declaration_agreed: true,
-                verification_status: 'unverified'
+                verification_status: 'unverified',
+                relationship_type: 'owner',
+                profile_completed: false
               })
               .select()
               .maybeSingle();
@@ -177,7 +240,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 phone: newLp.phone,
                 whatsapp_number: newLp.whatsapp_number,
                 declaration_agreed: newLp.declaration_agreed,
-                verification_status: newLp.verification_status as any
+                verification_status: newLp.verification_status as any,
+                relationship_type: newLp.relationship_type || 'owner',
+                business_name: newLp.business_name || null,
+                owner_name: newLp.owner_name || null,
+                authorisation_confirmed: Boolean(newLp.authorisation_confirmed),
+                profile_completed: Boolean(newLp.profile_completed)
               };
             }
           }
@@ -190,7 +258,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           email: sbUser.email || '',
           full_name: fullName,
           role: userRole,
-          phone,
+          role_confirmed: roleConfirmed,
+          phone: phone || landlordProfile?.phone || undefined,
           avatar_url: avatarUrl,
           school_id: schoolId,
           onboarding_completed: onboardingCompleted,
@@ -225,7 +294,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (isMounted) setAuthError(decodeURIComponent(oauthError.replace(/\+/g, ' ')));
         }
 
-        // Explicitly complete PKCE code exchange if redirected back from Google OAuth
         const authCode = params.get('code');
         if (authCode && window.location.pathname.startsWith('/app/auth/callback')) {
           const { data: existing } = await supabase.auth.getSession();
@@ -275,6 +343,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (isMounted) setIsLoading(false);
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
+        setRoleConflict(null);
         localStorage.removeItem('lh_auth_user');
       }
     });
@@ -293,16 +362,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  const signInWithGoogle = async (role: UserRole = 'student') => {
-    const safeRole = sanitizePublicRole(role);
+  const signInWithGoogle = async (role?: UserRole | null) => {
     setAuthError(null);
+    setRoleConflict(null);
 
     if (!isSupabaseConfigured()) {
       throw new Error('Google sign-in is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
     }
 
     setIsLoading(true);
-    localStorage.setItem('lh_pending_oauth_role', safeRole);
+    if (role && (PUBLIC_SIGNUP_ROLES as string[]).includes(role)) {
+      localStorage.setItem('lh_pending_oauth_role', role);
+    } else {
+      localStorage.removeItem('lh_pending_oauth_role');
+    }
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -324,10 +397,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (
     email: string,
     password: string,
-    _role: UserRole = 'student'
+    intendedRole?: UserRole
   ): Promise<UserSession | null> => {
     const cleanEmail = email.trim().toLowerCase();
     setAuthError(null);
+    setRoleConflict(null);
 
     if (!isSupabaseConfigured()) {
       throw new Error('Sign-in is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
@@ -343,7 +417,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data.user) {
-      return await syncSupabaseUser(data.user, true);
+      return await syncSupabaseUser(data.user, true, intendedRole);
     }
     return null;
   };
@@ -360,6 +434,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanName = fullName.trim();
     const safeRole = sanitizePublicRole(role);
     setAuthError(null);
+    setRoleConflict(null);
 
     if (!isSupabaseConfigured()) {
       throw new Error('Account creation is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
@@ -383,25 +458,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data.user) {
-      if (
-        extra &&
-        (extra.school_id !== undefined ||
-          extra.onboarding_completed !== undefined ||
-          extra.notification_status !== undefined)
-      ) {
-        await (supabase.from('users') as any).upsert({
-          id: data.user.id,
-          email: cleanEmail,
-          full_name: cleanName,
-          role: safeRole,
-          school_id: extra.school_id ?? null,
-          onboarding_completed: extra.onboarding_completed ?? false,
-          notification_status: extra.notification_status ?? 'default'
-        });
-      }
+      await (supabase.from('users') as any).upsert({
+        id: data.user.id,
+        email: cleanEmail,
+        full_name: cleanName,
+        role: safeRole,
+        role_confirmed: true,
+        phone: phone || null,
+        school_id: extra?.school_id ?? null,
+        onboarding_completed: extra?.onboarding_completed ?? false,
+        notification_status: extra?.notification_status ?? 'default'
+      });
       return await syncSupabaseUser(data.user);
     }
     return null;
+  };
+
+  const confirmInitialRole = async (role: 'student' | 'landlord'): Promise<UserSession | null> => {
+    if (!user) return null;
+    const safeRole = sanitizePublicRole(role);
+    if (safeRole !== 'student' && safeRole !== 'landlord') {
+      throw new Error('Invalid account role.');
+    }
+
+    if (isSupabaseConfigured()) {
+      const { error } = await (supabase as any).rpc('confirm_initial_account_role', {
+        selected_role: safeRole
+      });
+      if (error) {
+        throw new Error(error.message || 'Unable to confirm account type.');
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData.session?.user) {
+        return await syncSupabaseUser(sessionData.session.user);
+      }
+    }
+
+    const updated: UserSession = {
+      ...user,
+      role: safeRole,
+      role_confirmed: true
+    };
+    setUser(updated);
+    return updated;
   };
 
   const updateStudentProfile = async (updates: StudentProfileUpdate) => {
@@ -433,7 +533,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ? {
             ...prev,
             ...(updates.full_name !== undefined ? { full_name: updates.full_name.trim() } : {}),
-          ...(updates.avatar_url !== undefined ? { avatar_url: updates.avatar_url } : {}),
+            ...(updates.avatar_url !== undefined ? { avatar_url: updates.avatar_url } : {}),
             ...(updates.school_id !== undefined ? { school_id: updates.school_id } : {}),
             ...(updates.onboarding_completed !== undefined
               ? { onboarding_completed: updates.onboarding_completed }
@@ -441,6 +541,136 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...(updates.notification_status !== undefined
               ? { notification_status: updates.notification_status }
               : {})
+          }
+        : null
+    );
+  };
+
+  const updateLandlordProfile = async (updates: LandlordProfileUpdate) => {
+    if (!user) return;
+
+    const cleanName = updates.full_name?.trim();
+    const cleanPhone = updates.phone?.trim();
+
+    if (isSupabaseConfigured()) {
+      const userUpdates: Record<string, any> = { updated_at: new Date().toISOString() };
+      if (cleanName !== undefined) userUpdates.full_name = cleanName;
+      if (cleanPhone !== undefined) userUpdates.phone = cleanPhone;
+      if (updates.onboarding_completed !== undefined) {
+        userUpdates.onboarding_completed = updates.onboarding_completed;
+      }
+      if (updates.notification_status !== undefined) {
+        userUpdates.notification_status = updates.notification_status;
+      }
+
+      const { error: userErr } = await (supabase.from('users') as any)
+        .update(userUpdates)
+        .eq('id', user.id);
+      if (userErr) {
+        console.warn('Failed to update user record:', userErr.message);
+      }
+
+      const lpPayload: Record<string, any> = {
+        user_id: user.id,
+        display_name: cleanName ?? user.landlordProfile?.display_name ?? (user.full_name || 'Landlord'),
+        phone: cleanPhone ?? user.landlordProfile?.phone ?? user.phone ?? '',
+        updated_at: new Date().toISOString()
+      };
+      if (updates.whatsapp_number !== undefined) lpPayload.whatsapp_number = updates.whatsapp_number;
+      if (updates.relationship_type !== undefined) lpPayload.relationship_type = updates.relationship_type;
+      if (updates.business_name !== undefined) lpPayload.business_name = updates.business_name;
+      if (updates.owner_name !== undefined) lpPayload.owner_name = updates.owner_name;
+      if (updates.authorisation_confirmed !== undefined) {
+        lpPayload.authorisation_confirmed = updates.authorisation_confirmed;
+      }
+      if (updates.profile_completed !== undefined) lpPayload.profile_completed = updates.profile_completed;
+      if (updates.declaration_agreed !== undefined) lpPayload.declaration_agreed = updates.declaration_agreed;
+
+      const { data: upsertedLp, error: lpErr } = await (supabase.from('landlord_profiles') as any)
+        .upsert(lpPayload, { onConflict: 'user_id' })
+        .select()
+        .maybeSingle();
+
+      if (lpErr) {
+        console.warn('Failed to update landlord_profiles:', lpErr.message);
+      }
+
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...(cleanName !== undefined ? { full_name: cleanName } : {}),
+              ...(cleanPhone !== undefined ? { phone: cleanPhone } : {}),
+              ...(updates.onboarding_completed !== undefined
+                ? { onboarding_completed: updates.onboarding_completed }
+                : {}),
+              ...(updates.notification_status !== undefined
+                ? { notification_status: updates.notification_status }
+                : {}),
+              landlordProfile: upsertedLp
+                ? {
+                    id: upsertedLp.id,
+                    user_id: upsertedLp.user_id,
+                    display_name: upsertedLp.display_name,
+                    phone: upsertedLp.phone,
+                    whatsapp_number: upsertedLp.whatsapp_number,
+                    declaration_agreed: upsertedLp.declaration_agreed,
+                    verification_status: upsertedLp.verification_status,
+                    relationship_type: upsertedLp.relationship_type || 'owner',
+                    business_name: upsertedLp.business_name || null,
+                    owner_name: upsertedLp.owner_name || null,
+                    authorisation_confirmed: Boolean(upsertedLp.authorisation_confirmed),
+                    profile_completed: Boolean(upsertedLp.profile_completed)
+                  }
+                : prev.landlordProfile
+            }
+          : null
+      );
+      return;
+    }
+
+    // Local fallback when Supabase is not configured
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            ...(cleanName !== undefined ? { full_name: cleanName } : {}),
+            ...(cleanPhone !== undefined ? { phone: cleanPhone } : {}),
+            ...(updates.onboarding_completed !== undefined
+              ? { onboarding_completed: updates.onboarding_completed }
+              : {}),
+            ...(updates.notification_status !== undefined
+              ? { notification_status: updates.notification_status }
+              : {}),
+            landlordProfile: {
+              id: prev.landlordProfile?.id || `lp-${prev.id}`,
+              user_id: prev.id,
+              display_name: cleanName ?? prev.landlordProfile?.display_name ?? prev.full_name,
+              phone: cleanPhone ?? prev.landlordProfile?.phone ?? prev.phone ?? '',
+              whatsapp_number:
+                updates.whatsapp_number !== undefined
+                  ? updates.whatsapp_number
+                  : prev.landlordProfile?.whatsapp_number ?? null,
+              declaration_agreed:
+                updates.declaration_agreed ?? prev.landlordProfile?.declaration_agreed ?? true,
+              verification_status: prev.landlordProfile?.verification_status ?? 'unverified',
+              relationship_type:
+                updates.relationship_type ?? prev.landlordProfile?.relationship_type ?? 'owner',
+              business_name:
+                updates.business_name !== undefined
+                  ? updates.business_name
+                  : prev.landlordProfile?.business_name ?? null,
+              owner_name:
+                updates.owner_name !== undefined
+                  ? updates.owner_name
+                  : prev.landlordProfile?.owner_name ?? null,
+              authorisation_confirmed:
+                updates.authorisation_confirmed ??
+                prev.landlordProfile?.authorisation_confirmed ??
+                false,
+              profile_completed:
+                updates.profile_completed ?? prev.landlordProfile?.profile_completed ?? false
+            }
           }
         : null
     );
@@ -455,6 +685,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
     setUser(null);
+    setRoleConflict(null);
     localStorage.removeItem('lh_auth_user');
     localStorage.removeItem('lh_pending_oauth_role');
   };
@@ -470,11 +701,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: !!user,
         isLoading,
         authError,
+        roleConflict,
         clearAuthError,
+        clearRoleConflict,
         login,
         signup,
         signInWithGoogle,
+        confirmInitialRole,
         updateStudentProfile,
+        updateLandlordProfile,
         logout,
         switchRole
       }}

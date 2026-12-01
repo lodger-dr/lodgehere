@@ -1,5 +1,10 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { Listing, ListingStatus, AvailabilityStatus } from "../types/models";
+﻿import { useState, useEffect, useMemo, useCallback } from "react";
+import {
+  Listing,
+  ListingStatus,
+  AvailabilityStatus,
+  PropertyVerificationDocument
+} from "../types/models";
 import { INITIAL_LISTINGS } from "../lib/demoData";
 import { useSchool } from "../context/SchoolContext";
 import { useFilter } from "../context/FilterContext";
@@ -22,8 +27,11 @@ function purgeMockListings(items: Listing[]): Listing[] {
   );
 }
 
+const isUuid = (val: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+
 export function useListings() {
-  const { selectedSchool } = useSchool();
+  const { selectedSchool, schools } = useSchool();
   const { filters } = useFilter();
 
   const [allListings, setAllListings] = useState<Listing[]>(() => {
@@ -41,131 +49,177 @@ export function useListings() {
     return INITIAL_LISTINGS;
   });
 
-  // If Supabase is connected, fetch real uploaded listings from PostgreSQL
-  useEffect(() => {
+  const [isLoadingListings, setIsLoadingListings] = useState<boolean>(false);
+
+  const fetchRemoteListings = useCallback(async () => {
     if (!isSupabaseConfigured()) return;
+    setIsLoadingListings(true);
+    try {
+      const { data, error } = await (supabase.from("listings") as any).select(`
+        id,
+        title,
+        description,
+        accommodation_type,
+        price_amount,
+        price_period,
+        address,
+        city,
+        neighbourhood,
+        available_rooms,
+        rules,
+        onboarding_step,
+        latitude,
+        longitude,
+        status,
+        availability,
+        views_count,
+        contact_clicks_count,
+        rejection_reason,
+        landlord_id,
+        created_at,
+        updated_at,
+        listing_photos (
+          id,
+          listing_id,
+          storage_path,
+          sort_order,
+          alt_text,
+          category,
+          is_cover
+        ),
+        listing_features (
+          id,
+          listing_id,
+          feature_key,
+          feature_label
+        ),
+        listing_schools (
+          school_id
+        ),
+        property_verification_documents (
+          id,
+          listing_id,
+          landlord_id,
+          document_type,
+          storage_path,
+          file_name,
+          status,
+          reviewer_note,
+          created_at,
+          updated_at
+        ),
+        landlord_profiles:landlord_id (
+          id,
+          user_id,
+          display_name,
+          phone,
+          whatsapp_number,
+          declaration_agreed,
+          verification_status,
+          relationship_type,
+          business_name,
+          owner_name,
+          authorisation_confirmed,
+          profile_completed
+        )
+      `);
 
-    let isMounted = true;
-    async function fetchRemoteListings() {
-      try {
-        const { data, error } = await supabase
-          .from("listings")
-          .select(`
-            id,
-            title,
-            description,
-            accommodation_type,
-            price_amount,
-            price_period,
-            address,
-            latitude,
-            longitude,
-            status,
-            availability,
-            views_count,
-            contact_clicks_count,
-            rejection_reason,
-            landlord_id,
-            created_at,
-            updated_at,
-            listing_photos (
-              id,
-              storage_path,
-              display_order,
-              is_cover
-            ),
-            listing_features (
-              id,
-              feature_key,
-              is_custom,
-              label
-            ),
-            listing_schools (
-              school_id
-            ),
-            landlord_profiles:landlord_id (
-              id,
-              business_name,
-              contact_phone,
-              whatsapp_number,
-              is_verified
-            )
-          `);
-
-        if (error) {
-          console.warn("[LodgeHere] Remote listings fetch error:", error.message);
-          return;
-        }
-
-        if (data && isMounted) {
-          const mapped: Listing[] = data.map((item: any) => ({
-            id: item.id,
-            landlord_id: item.landlord_id,
-            title: item.title,
-            description: item.description,
-            accommodation_type: item.accommodation_type,
-            price_amount: Number(item.price_amount),
-            price_period: item.price_period,
-            address: item.address,
-            latitude: Number(item.latitude),
-            longitude: Number(item.longitude),
-            status: item.status,
-            availability: item.availability,
-            rejection_reason: item.rejection_reason || null,
-            views_count: item.views_count || 0,
-            contact_clicks_count: item.contact_clicks_count || 0,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
-            photos: (item.listing_photos || []).sort(
-              (a: any, b: any) => (a.display_order || 0) - (b.display_order || 0)
-            ),
-            features: item.listing_features || [],
-            school_ids: (item.listing_schools || []).map((s: any) => s.school_id),
-            landlord: item.landlord_profiles
-              ? {
-                  id: item.landlord_profiles.id,
-                  user_id: item.landlord_id,
-                  business_name: item.landlord_profiles.business_name || null,
-                  display_name: item.landlord_profiles.business_name || "Landlord",
-                  phone: item.landlord_profiles.contact_phone,
-                  whatsapp_number: item.landlord_profiles.whatsapp_number || null,
-                  is_verified: Boolean(item.landlord_profiles.is_verified),
-                  verification_status: item.landlord_profiles.is_verified ? "verified" : "unverified",
-                  declaration_agreed: true
-                }
-              : undefined
-          }));
-
-          setAllListings((prev) => {
-            const existingIds = new Set(mapped.map((m) => m.id));
-            const localOnly = prev.filter(
-              (p) =>
-                !existingIds.has(p.id) &&
-                !p.id.startsWith("listing-unn-") &&
-                !p.id.startsWith("listing-absu-") &&
-                !p.id.startsWith("listing-mou-")
-            );
-            const combined = [...mapped, ...localOnly];
-            localStorage.setItem("lh_listings", JSON.stringify(combined));
-            return combined;
-          });
-        }
-      } catch (err) {
-        console.warn("[LodgeHere] Could not reach Supabase listings:", err);
+      if (error) {
+        console.warn("[LodgeHere] Remote listings fetch error:", error.message);
+        return;
       }
-    }
 
-    fetchRemoteListings();
-    return () => {
-      isMounted = false;
-    };
+      if (data) {
+        const mapped: Listing[] = data.map((item: any) => ({
+          id: item.id,
+          landlord_id: item.landlord_id,
+          title: item.title,
+          description: item.description,
+          accommodation_type: item.accommodation_type,
+          price_amount: Number(item.price_amount),
+          price_period: item.price_period,
+          address: item.address,
+          city: item.city || null,
+          neighbourhood: item.neighbourhood || null,
+          available_rooms: item.available_rooms ?? null,
+          rules: item.rules || null,
+          onboarding_step: item.onboarding_step || "done",
+          latitude: Number(item.latitude),
+          longitude: Number(item.longitude),
+          status: item.status,
+          availability: item.availability,
+          rejection_reason: item.rejection_reason || null,
+          views_count: item.views_count || 0,
+          contact_clicks_count: item.contact_clicks_count || 0,
+          created_at: item.created_at,
+          updated_at: item.updated_at,
+          photos: (item.listing_photos || [])
+            .map((p: any) => ({
+              id: p.id,
+              listing_id: p.listing_id || item.id,
+              storage_path: p.storage_path,
+              sort_order: p.sort_order ?? 0,
+              alt_text: p.alt_text || null,
+              category: p.category || "other",
+              is_cover: Boolean(p.is_cover)
+            }))
+            .sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0)),
+          features: (item.listing_features || []).map((f: any) => ({
+            id: f.id,
+            listing_id: f.listing_id || item.id,
+            feature_key: f.feature_key,
+            feature_label: f.feature_label
+          })),
+          school_ids: (item.listing_schools || []).map((s: any) => s.school_id),
+          verification_documents: (item.property_verification_documents || []) as PropertyVerificationDocument[],
+          landlord: item.landlord_profiles
+            ? {
+                id: item.landlord_profiles.id,
+                user_id: item.landlord_profiles.user_id,
+                display_name: item.landlord_profiles.display_name || "Landlord",
+                phone: item.landlord_profiles.phone || "",
+                whatsapp_number: item.landlord_profiles.whatsapp_number || null,
+                declaration_agreed: Boolean(item.landlord_profiles.declaration_agreed),
+                verification_status: item.landlord_profiles.verification_status || "unverified",
+                relationship_type: item.landlord_profiles.relationship_type || "owner",
+                business_name: item.landlord_profiles.business_name || null,
+                owner_name: item.landlord_profiles.owner_name || null,
+                authorisation_confirmed: Boolean(item.landlord_profiles.authorisation_confirmed),
+                profile_completed: Boolean(item.landlord_profiles.profile_completed)
+              }
+            : undefined
+        }));
+
+        setAllListings((prev) => {
+          const existingIds = new Set(mapped.map((m) => m.id));
+          const localOnly = prev.filter(
+            (p) =>
+              !existingIds.has(p.id) &&
+              !isUuid(p.id) &&
+              !p.id.startsWith("listing-unn-") &&
+              !p.id.startsWith("listing-absu-") &&
+              !p.id.startsWith("listing-mou-")
+          );
+          const combined = [...mapped, ...localOnly];
+          localStorage.setItem("lh_listings", JSON.stringify(combined));
+          return combined;
+        });
+      }
+    } catch (err) {
+      console.warn("[LodgeHere] Could not reach Supabase listings:", err);
+    } finally {
+      setIsLoadingListings(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchRemoteListings();
+  }, [fetchRemoteListings]);
 
   useEffect(() => {
     localStorage.setItem("lh_listings", JSON.stringify(allListings));
   }, [allListings]);
 
-  // Compute listings with distance relative to selected school
   const listingsWithDistance = useMemo(() => {
     if (!selectedSchool) return [];
 
@@ -183,7 +237,6 @@ export function useListings() {
     });
   }, [allListings, selectedSchool]);
 
-  // Filtered listings for student discovery (published & available within radius)
   const discoveryListings = useMemo(() => {
     if (!selectedSchool) return [];
 
@@ -244,66 +297,210 @@ export function useListings() {
       });
   }, [listingsWithDistance, selectedSchool, filters]);
 
-  // Action: Add new listing (Landlord submission)
+  const syncListingRelationsInSupabase = useCallback(
+    async (
+      listingId: string,
+      listingLat: number,
+      listingLng: number,
+      data: Partial<Listing>
+    ) => {
+      if (!isSupabaseConfigured() || !isUuid(listingId)) return;
+
+      if (data.school_ids !== undefined) {
+        await (supabase.from("listing_schools") as any).delete().eq("listing_id", listingId);
+        if (data.school_ids.length > 0) {
+          const schoolRows = data.school_ids.map((sid) => {
+            const sch = schools.find((s) => s.id === sid);
+            const dist = sch
+              ? Number(
+                  calculateDistanceMiles(
+                    sch.campus_latitude,
+                    sch.campus_longitude,
+                    listingLat,
+                    listingLng
+                  ).toFixed(2)
+                )
+              : 0;
+            return {
+              listing_id: listingId,
+              school_id: sid,
+              distance_miles: dist
+            };
+          });
+          await (supabase.from("listing_schools") as any).insert(schoolRows);
+        }
+      }
+
+      if (data.photos !== undefined) {
+        await (supabase.from("listing_photos") as any).delete().eq("listing_id", listingId);
+        if (data.photos.length > 0) {
+          const photoRows = data.photos.map((p, idx) => ({
+            listing_id: listingId,
+            storage_path: p.storage_path,
+            sort_order: p.sort_order ?? idx,
+            alt_text: p.alt_text || null,
+            category: p.category || "other",
+            is_cover: idx === 0 ? true : Boolean(p.is_cover)
+          }));
+          await (supabase.from("listing_photos") as any).insert(photoRows);
+        }
+      }
+
+      if (data.features !== undefined) {
+        await (supabase.from("listing_features") as any).delete().eq("listing_id", listingId);
+        if (data.features.length > 0) {
+          const featRows = data.features.map((f) => ({
+            listing_id: listingId,
+            feature_key: f.feature_key,
+            feature_label: f.feature_label
+          }));
+          await (supabase.from("listing_features") as any).insert(featRows);
+        }
+      }
+    },
+    [schools]
+  );
+
+  // Action: Add new listing (supports both draft creation and full submission)
   const addListing = useCallback(
-    (
+    async (
       newListing: Omit<
         Listing,
         "id" | "created_at" | "updated_at" | "views_count" | "contact_clicks_count"
       >
-    ) => {
+    ): Promise<Listing> => {
+      const now = new Date().toISOString();
+      let createdId = "listing-" + Math.random().toString(36).substr(2, 9);
+
+      if (isSupabaseConfigured() && isUuid(newListing.landlord_id)) {
+        const { data: inserted, error } = await (supabase.from("listings") as any)
+          .insert({
+            landlord_id: newListing.landlord_id,
+            title: newListing.title,
+            description: newListing.description || "",
+            price_amount: newListing.price_amount ?? 0,
+            price_period: newListing.price_period || "per_year",
+            accommodation_type: newListing.accommodation_type || "self_contain",
+            availability: newListing.availability || "available",
+            status: newListing.status || "draft",
+            address: newListing.address || "",
+            city: newListing.city || null,
+            neighbourhood: newListing.neighbourhood || null,
+            available_rooms: newListing.available_rooms ?? null,
+            rules: newListing.rules || null,
+            onboarding_step: newListing.onboarding_step || "done",
+            latitude: newListing.latitude ?? 0,
+            longitude: newListing.longitude ?? 0
+          })
+          .select()
+          .single();
+
+        if (!error && inserted?.id) {
+          createdId = inserted.id;
+          await syncListingRelationsInSupabase(
+            createdId,
+            Number(inserted.latitude),
+            Number(inserted.longitude),
+            newListing
+          );
+        } else if (error) {
+          console.warn("[LodgeHere] Supabase insert listing error:", error.message);
+        }
+      }
+
       const listing: Listing = {
         ...newListing,
-        id: "listing-" + Math.random().toString(36).substr(2, 9),
+        id: createdId,
         views_count: 0,
         contact_clicks_count: 0,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        created_at: now,
+        updated_at: now
       };
+
       setAllListings((prev) => [listing, ...prev]);
-      trackEvent("listing_submitted", { listing_id: listing.id, title: listing.title });
+      if (listing.status === "pending_review") {
+        trackEvent("listing_submitted", { listing_id: listing.id, title: listing.title });
+      }
       return listing;
     },
-    []
+    [syncListingRelationsInSupabase]
   );
 
-  // Action: Update listing
-  const updateListing = useCallback((id: string, updates: Partial<Listing>) => {
-    setAllListings((prev) =>
-      prev.map((l) => (l.id === id ? { ...l, ...updates, updated_at: new Date().toISOString() } : l))
-    );
-  }, []);
+  // Action: Update listing (persists to Supabase + local state)
+  const updateListing = useCallback(
+    async (id: string, updates: Partial<Listing>) => {
+      const now = new Date().toISOString();
+
+      if (isSupabaseConfigured() && isUuid(id)) {
+        const dbUpdates: Record<string, any> = { updated_at: now };
+        const scalarKeys = [
+          "title",
+          "description",
+          "price_amount",
+          "price_period",
+          "accommodation_type",
+          "availability",
+          "status",
+          "rejection_reason",
+          "address",
+          "city",
+          "neighbourhood",
+          "available_rooms",
+          "rules",
+          "onboarding_step",
+          "latitude",
+          "longitude"
+        ] as const;
+
+        for (const k of scalarKeys) {
+          if (updates[k] !== undefined) {
+            dbUpdates[k] = updates[k];
+          }
+        }
+
+        const { error } = await (supabase.from("listings") as any)
+          .update(dbUpdates)
+          .eq("id", id);
+
+        if (error) {
+          console.warn("[LodgeHere] Supabase update listing error:", error.message);
+        }
+
+        const existing = allListings.find((l) => l.id === id);
+        const lat = updates.latitude ?? existing?.latitude ?? 0;
+        const lng = updates.longitude ?? existing?.longitude ?? 0;
+        await syncListingRelationsInSupabase(id, lat, lng, updates);
+      }
+
+      setAllListings((prev) =>
+        prev.map((l) => (l.id === id ? { ...l, ...updates, updated_at: now } : l))
+      );
+    },
+    [allListings, syncListingRelationsInSupabase]
+  );
 
   // Action: Update status (Admin approval/rejection/pause)
   const updateListingStatus = useCallback(
-    (id: string, status: ListingStatus, rejectionReason?: string) => {
-      setAllListings((prev) =>
-        prev.map((l) =>
-          l.id === id
-            ? {
-                ...l,
-                status,
-                rejection_reason: rejectionReason || null,
-                updated_at: new Date().toISOString()
-              }
-            : l
-        )
-      );
+    async (id: string, status: ListingStatus, rejectionReason?: string) => {
+      await updateListing(id, {
+        status,
+        rejection_reason: rejectionReason || null
+      });
       if (status === "published") trackEvent("listing_approved", { listing_id: id });
-      if (status === "rejected")
+      if (status === "rejected") {
         trackEvent("listing_rejected", { listing_id: id, reason: rejectionReason });
+      }
     },
-    []
+    [updateListing]
   );
 
   // Action: Update availability
-  const updateAvailability = useCallback((id: string, availability: AvailabilityStatus) => {
-    setAllListings((prev) =>
-      prev.map((l) =>
-        l.id === id ? { ...l, availability, updated_at: new Date().toISOString() } : l
-      )
-    );
-  }, []);
+  const updateAvailability = useCallback(
+    async (id: string, availability: AvailabilityStatus) => {
+      await updateListing(id, { availability });
+    },
+    [updateListing]
+  );
 
   // Action: Increment view count
   const recordView = useCallback((id: string) => {
@@ -313,13 +510,18 @@ export function useListings() {
   }, []);
 
   // Action: Delete listing
-  const deleteListing = useCallback((id: string) => {
+  const deleteListing = useCallback(async (id: string) => {
+    if (isSupabaseConfigured() && isUuid(id)) {
+      await (supabase.from("listings") as any).delete().eq("id", id);
+    }
     setAllListings((prev) => prev.filter((l) => l.id !== id));
   }, []);
 
   return {
     allListings,
     discoveryListings,
+    isLoadingListings,
+    refreshListings: fetchRemoteListings,
     addListing,
     updateListing,
     updateListingStatus,
