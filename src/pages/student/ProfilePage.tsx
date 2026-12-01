@@ -14,11 +14,28 @@ import {
   Shield,
   ChevronRight,
   User as UserIcon,
-  LogIn
+  LogIn,
+  Bell
 } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, updateStudentProfile } = useAuth();
+  const [browserPermission, setBrowserPermission] = useState<string>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'unsupported'
+  );
+
+  const handleEnableNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const res = await window.Notification.requestPermission();
+      setBrowserPermission(res);
+      if (user) {
+        await updateStudentProfile({ notification_status: res === 'granted' ? 'granted' : 'denied' });
+      }
+    } catch {
+      // ignore
+    }
+  };
   const { selectedSchool } = useSchool();
   const [isSchoolModalOpen, setIsSchoolModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -114,6 +131,54 @@ export const ProfilePage: React.FC = () => {
             <div className="text-xs text-gray-400">{selectedSchool?.city_state}</div>
           </div>
         </div>
+      </div>
+
+
+      {/* Notifications Settings Card */}
+      <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-semibold text-brand-charcoal">
+            <Bell size={16} className="text-brand-orange" />
+            <span>Notifications</span>
+          </div>
+          <span className="text-[11px] font-semibold text-gray-500">
+            {browserPermission === 'granted'
+              ? 'Enabled'
+              : browserPermission === 'denied'
+              ? 'Blocked in browser'
+              : browserPermission === 'unsupported'
+              ? 'Unavailable'
+              : 'Off'}
+          </span>
+        </div>
+
+        {browserPermission === 'granted' ? (
+          <p className="text-xs text-gray-500 leading-relaxed">
+            You will receive accommodation updates, landlord replies, and account alerts.
+          </p>
+        ) : browserPermission === 'denied' ? (
+          <p className="text-xs text-gray-500 leading-relaxed">
+            Notifications are currently blocked by your browser. To turn them on, open your browser site settings for LodgeHere and allow Notifications.
+          </p>
+        ) : browserPermission === 'unsupported' ? (
+          <p className="text-xs text-gray-500 leading-relaxed">
+            Browser push notifications are not supported on this device.
+          </p>
+        ) : (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Turn on alerts for accommodation updates and landlord replies.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleEnableNotifications}
+              className="shrink-0"
+            >
+              Enable
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Trust & Safety Checklist */}

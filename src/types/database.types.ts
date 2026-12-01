@@ -17,6 +17,9 @@ export interface Database {
           full_name: string | null
           role: 'student' | 'landlord' | 'admin'
           avatar_url: string | null
+          school_id: string | null
+          onboarding_completed: boolean
+          notification_status: 'default' | 'granted' | 'denied' | 'dismissed'
           created_at: string
           updated_at: string
         }
@@ -27,6 +30,9 @@ export interface Database {
           full_name?: string | null
           role?: 'student' | 'landlord' | 'admin'
           avatar_url?: string | null
+          school_id?: string | null
+          onboarding_completed?: boolean
+          notification_status?: 'default' | 'granted' | 'denied' | 'dismissed'
           created_at?: string
           updated_at?: string
         }
@@ -37,6 +43,9 @@ export interface Database {
           full_name?: string | null
           role?: 'student' | 'landlord' | 'admin'
           avatar_url?: string | null
+          school_id?: string | null
+          onboarding_completed?: boolean
+          notification_status?: 'default' | 'granted' | 'denied' | 'dismissed'
           created_at?: string
           updated_at?: string
         }

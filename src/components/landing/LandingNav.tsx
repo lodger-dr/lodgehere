@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Compass, Menu, X, User, Home } from "lucide-react";
-import { Button } from "../common/Button";
+import React, { useState } from "react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 
 interface LandingNavProps {
   onExploreClick: () => void;
@@ -13,16 +12,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({
   onLandlordClick,
   onSignInClick
 }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -33,175 +23,152 @@ export const LandingNav: React.FC<LandingNavProps> = ({
   };
 
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100 py-3"
-          : "bg-transparent py-4 sm:py-5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+    <header className="fixed top-2 sm:top-3 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
+      <div className="max-w-5xl mx-auto pointer-events-auto">
+        <div className="bg-white/65 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.04] rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between transition-all">
           {/* Brand Logo */}
-          <div
+          <button
+            type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-2.5 cursor-pointer group select-none"
+            className="flex items-center gap-2 cursor-pointer select-none text-left"
           >
-            <div className="w-9 h-9 rounded-xl bg-brand-charcoal flex items-center justify-center p-1 shadow-md shadow-brand-charcoal/20 group-hover:scale-105 transition-transform">
-              <Home size={20} className="text-brand-orange" strokeWidth={2.25} />
+            <div className="w-8 h-8 rounded-xl bg-brand-charcoal flex items-center justify-center p-1 shadow-sm">
+              <svg width="20" height="20" viewBox="0 0 512 512" aria-hidden="true">
+                <path
+                  d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
+                  fill="#F45B2A"
+                />
+                <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
+              </svg>
             </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-lg text-brand-charcoal tracking-tight leading-tight flex items-center gap-1">
-                LodgeHere
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
-              </span>
-              <span className="text-[10px] uppercase tracking-wider text-gray-500 font-semibold -mt-0.5">
-                Student Accommodation
-              </span>
-            </div>
-          </div>
+            <span className="font-extrabold text-base sm:text-lg text-brand-charcoal tracking-tight">
+              LodgeHere<span className="text-brand-orange">.</span>
+            </span>
+          </button>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden md:flex items-center gap-6" aria-label="Primary">
             <button
+              type="button"
               onClick={() => scrollToSection("how-it-works")}
-              className="text-xs font-semibold text-gray-600 hover:text-brand-orange transition-colors"
+              className="text-xs font-semibold text-gray-600 hover:text-brand-charcoal transition-colors"
             >
               How It Works
             </button>
             <button
-              onClick={() => scrollToSection("discover")}
-              className="text-xs font-semibold text-gray-600 hover:text-brand-orange transition-colors"
+              type="button"
+              onClick={() => scrollToSection("why-lodgehere")}
+              className="text-xs font-semibold text-gray-600 hover:text-brand-charcoal transition-colors"
             >
-              Find Accommodation
+              Why Us
             </button>
             <button
-              onClick={() => scrollToSection("map-discovery")}
-              className="text-xs font-semibold text-gray-600 hover:text-brand-orange transition-colors"
-            >
-              Map Discovery
-            </button>
-            <button
+              type="button"
               onClick={() => scrollToSection("for-landlords")}
-              className="text-xs font-semibold text-gray-600 hover:text-brand-orange transition-colors"
+              className="text-xs font-semibold text-gray-600 hover:text-brand-charcoal transition-colors"
             >
-              For Landlords
+              Landlords
             </button>
             <button
+              type="button"
               onClick={() => scrollToSection("faqs")}
-              className="text-xs font-semibold text-gray-600 hover:text-brand-orange transition-colors"
+              className="text-xs font-semibold text-gray-600 hover:text-brand-charcoal transition-colors"
             >
               FAQs
             </button>
           </nav>
 
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Actions */}
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={onSignInClick}
-              className="text-xs font-bold text-brand-charcoal hover:text-brand-orange transition-colors px-3 py-2"
+              className="text-xs font-semibold text-brand-charcoal hover:text-brand-orange transition-colors px-2.5 py-1.5"
             >
               Sign In
             </button>
-            <Button
-              variant="primary"
-              size="sm"
+
+            <button
+              type="button"
               onClick={onExploreClick}
-              className="shadow-md shadow-brand-orange/25 font-bold"
-              icon={<Compass size={14} />}
+              className="hidden sm:inline-flex items-center gap-1.5 bg-brand-charcoal hover:bg-brand-orange text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors shadow-sm"
             >
-              Explore Lodges
-            </Button>
+              <span>Go to App</span>
+              <ArrowUpRight size={14} />
+            </button>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-1.5 rounded-xl text-brand-charcoal hover:bg-black/5 transition-colors"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
-
-          {/* Mobile Menu Hamburger Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-brand-charcoal hover:bg-gray-100 transition-colors"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
-      </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-white/98 backdrop-blur-xl border-b border-gray-100 shadow-xl px-4 py-5 animate-fade-in space-y-4">
-          <nav className="flex flex-col space-y-3">
-            <button
-              onClick={() => scrollToSection("how-it-works")}
-              className="text-left text-sm font-semibold text-gray-700 py-1.5 hover:text-brand-orange transition-colors"
-            >
-              How It Works
-            </button>
-            <button
-              onClick={() => scrollToSection("discover")}
-              className="text-left text-sm font-semibold text-gray-700 py-1.5 hover:text-brand-orange transition-colors"
-            >
-              Find Accommodation
-            </button>
-            <button
-              onClick={() => scrollToSection("map-discovery")}
-              className="text-left text-sm font-semibold text-gray-700 py-1.5 hover:text-brand-orange transition-colors"
-            >
-              Map Discovery
-            </button>
-            <button
-              onClick={() => scrollToSection("for-landlords")}
-              className="text-left text-sm font-semibold text-gray-700 py-1.5 hover:text-brand-orange transition-colors"
-            >
-              For Landlords
-            </button>
-            <button
-              onClick={() => scrollToSection("faqs")}
-              className="text-left text-sm font-semibold text-gray-700 py-1.5 hover:text-brand-orange transition-colors"
-            >
-              Frequently Asked Questions
-            </button>
-          </nav>
+        {/* Mobile Glassmorphic Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden mt-2 bg-white/85 backdrop-blur-xl border border-white/60 ring-1 ring-black/[0.05] rounded-2xl shadow-xl p-4 space-y-3">
+            <nav className="flex flex-col space-y-1">
+              <button
+                type="button"
+                onClick={() => scrollToSection("how-it-works")}
+                className="text-left text-sm font-semibold text-gray-700 py-2 px-2 rounded-xl hover:bg-black/5"
+              >
+                How It Works
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("why-lodgehere")}
+                className="text-left text-sm font-semibold text-gray-700 py-2 px-2 rounded-xl hover:bg-black/5"
+              >
+                Why LodgeHere
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("for-landlords")}
+                className="text-left text-sm font-semibold text-gray-700 py-2 px-2 rounded-xl hover:bg-black/5"
+              >
+                For Landlords
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("faqs")}
+                className="text-left text-sm font-semibold text-gray-700 py-2 px-2 rounded-xl hover:bg-black/5"
+              >
+                FAQs
+              </button>
+            </nav>
 
-          <div className="pt-3 border-t border-gray-100 flex flex-col gap-2.5">
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onExploreClick();
-              }}
-              className="w-full justify-center shadow-lg shadow-brand-orange/25 font-bold"
-              icon={<Compass size={16} />}
-            >
-              Explore Accommodation
-            </Button>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
+            <div className="pt-2 border-t border-gray-200/70 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onExploreClick();
+                }}
+                className="w-full py-2.5 rounded-xl bg-brand-orange text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <span>Go to App</span>
+                <ArrowUpRight size={14} />
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onLandlordClick();
                 }}
-                className="flex-1 justify-center text-xs"
+                className="w-full py-2.5 rounded-xl bg-gray-100 text-brand-charcoal text-xs font-semibold"
               >
-                List Property
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onSignInClick();
-                }}
-                className="flex-1 justify-center text-xs"
-                icon={<User size={14} />}
-              >
-                Sign In
-              </Button>
+                List a Property
+              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 };

@@ -1,18 +1,33 @@
-﻿import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { School } from '../types/models';
 import { INITIAL_SCHOOLS } from '../lib/demoData';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { trackEvent } from '../lib/analytics';
 
 interface SchoolContextType {
   schools: School[];
   selectedSchool: School | null;
   selectSchool: (school: School) => void;
+  selectSchoolById: (schoolId: string) => School | null;
   updateSchool: (school: School) => void;
   addSchool: (school: Omit<School, 'id' | 'created_at' | 'updated_at'>) => void;
   hasSelectedSchool: boolean;
+  isSchoolLocationValid: (school: School | null | undefined) => boolean;
 }
 
 const SchoolContext = createContext<SchoolContextType | undefined>(undefined);
+
+export const isValidSchoolCoordinates = (school: School | null | undefined): boolean => {
+  if (!school) return false;
+  return (
+    typeof school.campus_latitude === 'number' &&
+    typeof school.campus_longitude === 'number' &&
+    Number.isFinite(school.campus_latitude) &&
+    Number.isFinite(school.campus_longitude) &&
+    school.campus_latitude !== 0 &&
+    school.campus_longitude !== 0
+  );
+};
 
 export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [schools, setSchools] = useState<School[]>(() => {
@@ -20,8 +35,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!saved) return INITIAL_SCHOOLS;
     try {
       const parsed: School[] = JSON.parse(saved);
-      const existingIds = new Set(parsed.map((s) => s.id));
-      const missingDefaults = INITIAL_SCHOOLS.filter((s) => !existingIds.has(s.id));
+      const existingSlugs = new Set(parsed.map((s) => s.slug));
+      const missingDefaults = INITIAL_SCHOOLS.filter((s) => !existingSlugs.has(s.slug));
       return missingDefaults.length > 0 ? [...parsed, ...missingDefaults] : parsed;
     } catch {
       return INITIAL_SCHOOLS;
@@ -31,10 +46,9 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [selectedSchool, setSelectedSchool] = useState<School | null>(() => {
     const savedId = localStorage.getItem('lh_selected_school_id');
     if (savedId) {
-      const found = schools.find((s) => s.id === savedId);
+      const found = schools.find((s) => s.id === savedId || s.slug === savedId);
       if (found) return found;
     }
-    // Default to UNN if not set
     return schools[1] || schools[0] || null;
   });
 
@@ -42,17 +56,66 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return !!localStorage.getItem('lh_has_selected_school');
   });
 
+  // Fetch canonical schools from Supabase when configured
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    let active = true;
+    (supabase.from('schools') as any)
+      .select('*')
+      .eq('is_active', true)
+      .order('name', { ascending: true })
+      .then(({ data, error }: { data: School[] | null; error: any }) => {
+        if (!active || error || !data || data.length === 0) return;
+
+        setSchools(data);
+        localStorage.setItem('lh_schools', JSON.stringify(data));
+
+        setSelectedSchool((prev) => {
+          if (prev) {
+            const match = data.find(
+              (s) => s.id === prev.id || s.slug === prev.slug || s.short_name === prev.short_name
+            );
+            if (match) {
+              localStorage.setItem('lh_selected_school_id', match.id);
+              return match;
+            }
+          }
+          return data.find((s) => s.slug === 'unn') || data[0];
+        });
+      })
+      .catch(() => {
+        // Keep local fallback schools
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     localStorage.setItem('lh_schools', JSON.stringify(schools));
   }, [schools]);
 
-  const selectSchool = (school: School) => {
+  const selectSchool = useCallback((school: School) => {
     setSelectedSchool(school);
     setHasSelectedSchool(true);
     localStorage.setItem('lh_selected_school_id', school.id);
     localStorage.setItem('lh_has_selected_school', 'true');
     trackEvent('school_selected', { school_id: school.id, school_name: school.name });
-  };
+  }, []);
+
+  const selectSchoolById = useCallback(
+    (schoolId: string): School | null => {
+      const found = schools.find((s) => s.id === schoolId || s.slug === schoolId);
+      if (found) {
+        selectSchool(found);
+        return found;
+      }
+      return null;
+    },
+    [schools, selectSchool]
+  );
 
   const updateSchool = (updated: School) => {
     setSchools((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
@@ -77,9 +140,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         schools,
         selectedSchool,
         selectSchool,
+        selectSchoolById,
         updateSchool,
         addSchool,
-        hasSelectedSchool
+        hasSelectedSchool,
+        isSchoolLocationValid: isValidSchoolCoordinates
       }}
     >
       {children}

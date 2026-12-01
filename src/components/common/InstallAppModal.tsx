@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Download, X, Smartphone, Share2, PlusSquare, Zap, Home } from "lucide-react";
+import { Download, X, Smartphone, Share2, PlusSquare, Home } from "lucide-react";
 import { Button } from "./Button";
 
 export const InstallAppModal: React.FC = () => {
@@ -110,7 +110,7 @@ export const InstallAppModal: React.FC = () => {
                 Install App on Your Phone
               </h3>
               <span className="bg-brand-orange-light text-brand-orange text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                <Zap size={10} /> Fast
+                PWA
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">

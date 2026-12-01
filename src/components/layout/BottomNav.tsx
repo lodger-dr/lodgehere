@@ -46,10 +46,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   return (
     <nav
-      className="fixed bottom-3 inset-x-0 mx-auto w-fit z-40 pointer-events-none px-2 select-none"
+      className="fixed bottom-3 inset-x-0 mx-auto max-w-md px-4 z-40 pointer-events-none select-none"
       aria-label="Student Navigation"
     >
-      <div className="bg-brand-charcoal/95 backdrop-blur-xl text-white rounded-full p-1 shadow-2xl shadow-brand-charcoal/30 border border-white/10 flex items-center gap-0.5 sm:gap-1 pointer-events-auto">
+      <div className="bg-brand-charcoal/95 backdrop-blur-xl text-white rounded-full p-1 shadow-2xl shadow-brand-charcoal/30 border border-white/10 flex items-center justify-between pointer-events-auto">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -58,14 +58,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button
               key={tab.id}
               onClick={() => onChangeTab(tab.id)}
-              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all duration-200 ${
+              className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 ${
                 isActive
                   ? "bg-brand-orange text-white font-semibold shadow-md shadow-brand-orange/30"
                   : "text-gray-300 hover:text-white hover:bg-white/5"
               }`}
             >
               <div className="relative flex items-center justify-center">
-                <Icon size={17} strokeWidth={isActive ? 2.4 : 1.8} />
+                <Icon size={18} strokeWidth={isActive ? 2.4 : 1.8} />
                 {tab.badge && !isActive && (
                   <span className="absolute -top-1.5 -right-2 bg-brand-orange text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center border border-brand-charcoal">
                     {tab.badge}

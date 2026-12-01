@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { UserRole, LandlordProfile } from '../types/models';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
+export type NotificationStatus = 'default' | 'granted' | 'denied' | 'dismissed';
+
 export interface UserSession {
   id: string;
   email: string;
@@ -9,16 +11,35 @@ export interface UserSession {
   role: UserRole;
   phone?: string;
   avatar_url?: string;
+  school_id?: string | null;
+  onboarding_completed: boolean;
+  notification_status: NotificationStatus;
+  auth_provider?: 'google' | 'email';
   landlordProfile?: LandlordProfile;
+}
+
+export interface StudentProfileUpdate {
+  full_name?: string;
+  school_id?: string | null;
+  onboarding_completed?: boolean;
+  notification_status?: NotificationStatus;
 }
 
 interface AuthContextType {
   user: UserSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string, role?: UserRole) => Promise<void>;
-  signup: (fullName: string, email: string, password: string, role: UserRole, phone?: string) => Promise<void>;
+  login: (email: string, password: string, role?: UserRole) => Promise<UserSession | null>;
+  signup: (
+    fullName: string,
+    email: string,
+    password: string,
+    role: UserRole,
+    phone?: string,
+    extra?: StudentProfileUpdate
+  ) => Promise<UserSession | null>;
   signInWithGoogle: (role?: UserRole) => Promise<void>;
+  updateStudentProfile: (updates: StudentProfileUpdate) => Promise<void>;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
 }
@@ -29,7 +50,11 @@ const DEMO_STUDENT: UserSession = {
   email: 'student@unn.edu.ng',
   full_name: 'Chidubem Okafor',
   role: 'student',
-  phone: '+2348012345678'
+  phone: '+2348012345678',
+  school_id: 'school-unn',
+  onboarding_completed: true,
+  notification_status: 'default',
+  auth_provider: 'email'
 };
 
 const DEMO_LANDLORD: UserSession = {
@@ -38,6 +63,9 @@ const DEMO_LANDLORD: UserSession = {
   full_name: 'Chief Okey Mgbechi',
   role: 'landlord',
   phone: '+2348031234567',
+  onboarding_completed: true,
+  notification_status: 'default',
+  auth_provider: 'email',
   landlordProfile: {
     id: 'landlord-1',
     user_id: 'usr_landlord_demo_1',
@@ -54,17 +82,18 @@ const DEMO_ADMIN: UserSession = {
   email: 'admin@lodgehere.ng',
   full_name: 'LodgeHere Operations Team',
   role: 'admin',
-  phone: '+2348000000000'
+  phone: '+2348000000000',
+  onboarding_completed: true,
+  notification_status: 'default',
+  auth_provider: 'email'
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Start with null � no user is assumed until session resolves
   const [user, setUser] = useState<UserSession | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Sync Supabase Auth user to local state + public.users profile
   const syncSupabaseUser = useCallback(async (sbUser: any): Promise<UserSession | null> => {
     try {
       const pendingRole = (localStorage.getItem('lh_pending_oauth_role') as UserRole) || null;
@@ -84,8 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profile?.full_name ||
         sbUser.user_metadata?.full_name ||
         sbUser.user_metadata?.name ||
-        sbUser.email?.split('@')[0] ||
-        'User';
+        '';
 
       const avatarUrl: string =
         profile?.avatar_url ||
@@ -96,18 +124,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const phone: string | undefined =
         profile?.phone || sbUser.user_metadata?.phone || undefined;
 
-      // Upsert public.users row if missing
+      const schoolId: string | null =
+        profile?.school_id ?? sbUser.user_metadata?.school_id ?? null;
+
+      const onboardingCompleted: boolean =
+        typeof profile?.onboarding_completed === 'boolean'
+          ? profile.onboarding_completed
+          : Boolean(userRole !== 'student' || (fullName && schoolId));
+
+      const notificationStatus: NotificationStatus =
+        (profile?.notification_status as NotificationStatus) || 'default';
+
+      const providerRaw = sbUser.app_metadata?.provider;
+      const authProvider: 'google' | 'email' =
+        providerRaw === 'google' ? 'google' : 'email';
+
       if (!profile) {
         await (supabase.from('users') as any).upsert({
           id: sbUser.id,
           email: sbUser.email,
-          full_name: fullName,
+          full_name: fullName || sbUser.email?.split('@')[0] || 'User',
           avatar_url: avatarUrl,
-          role: userRole
+          role: userRole,
+          school_id: schoolId,
+          onboarding_completed: onboardingCompleted,
+          notification_status: notificationStatus
         });
       }
 
-      // Landlord profile sync
       let landlordProfile: LandlordProfile | undefined = undefined;
       if (userRole === 'landlord') {
         const { data: lp } = await (supabase.from('landlord_profiles') as any)
@@ -129,7 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const { data: newLp } = await (supabase.from('landlord_profiles') as any)
             .insert({
               user_id: sbUser.id,
-              display_name: fullName,
+              display_name: fullName || 'Landlord',
               phone: phone || '',
               declaration_agreed: true,
               verification_status: 'unverified'
@@ -160,6 +204,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role: userRole,
         phone,
         avatar_url: avatarUrl,
+        school_id: schoolId,
+        onboarding_completed: onboardingCompleted,
+        notification_status: notificationStatus,
+        auth_provider: authProvider,
         landlordProfile
       };
 
@@ -171,10 +219,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // Bootstrap: restore session from Supabase on mount
   useEffect(() => {
     if (!isSupabaseConfigured()) {
-      // Offline / placeholder mode � stay as null (unauthenticated)
       setIsLoading(false);
       return;
     }
@@ -190,7 +236,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (isMounted) setIsLoading(false);
           });
         } else {
-          // No session � user is unauthenticated
           setUser(null);
           localStorage.removeItem('lh_auth_user');
           setIsLoading(false);
@@ -221,7 +266,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [syncSupabaseUser]);
 
-  // Persist user to localStorage for instant hydration hint (not for auth)
   useEffect(() => {
     if (user) {
       localStorage.setItem('lh_auth_user', JSON.stringify(user));
@@ -230,12 +274,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  // ---- Auth Actions ----
-
   const signInWithGoogle = async (role: UserRole = 'student') => {
     if (!isSupabaseConfigured()) {
-      // Offline fallback
-      setUser(role === 'landlord' ? DEMO_LANDLORD : DEMO_STUDENT);
+      setUser(role === 'landlord' ? DEMO_LANDLORD : {
+        ...DEMO_STUDENT,
+        auth_provider: 'google',
+        onboarding_completed: false,
+        school_id: null
+      });
       return;
     }
 
@@ -245,7 +291,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin,
+        redirectTo: window.location.origin + '/app/auth/callback',
         queryParams: {
           access_type: 'offline',
           prompt: 'select_account',
@@ -260,11 +306,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const login = async (email: string, password: string, role: UserRole = 'student') => {
+  const login = async (
+    email: string,
+    password: string,
+    role: UserRole = 'student'
+  ): Promise<UserSession | null> => {
     const cleanEmail = email.trim().toLowerCase();
 
     if (!isSupabaseConfigured()) {
-      // Offline fallback using demo accounts
       let sessionUser: UserSession;
       if (role === 'admin') {
         sessionUser = { ...DEMO_ADMIN, email: cleanEmail };
@@ -274,7 +323,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sessionUser = { ...DEMO_STUDENT, email: cleanEmail };
       }
       setUser(sessionUser);
-      return;
+      return sessionUser;
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -286,11 +335,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw error;
     }
 
-    // onAuthStateChange will fire SIGNED_IN and call syncSupabaseUser
-    // But we also sync immediately for a snappy UX
     if (data.user) {
-      await syncSupabaseUser(data.user);
+      return await syncSupabaseUser(data.user);
     }
+    return null;
   };
 
   const signup = async (
@@ -298,19 +346,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     password: string,
     role: UserRole,
-    phone?: string
-  ) => {
+    phone?: string,
+    extra?: StudentProfileUpdate
+  ): Promise<UserSession | null> => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = fullName.trim();
 
     if (!isSupabaseConfigured()) {
-      // Offline fallback
       const newUser: UserSession = {
         id: 'usr_' + Math.random().toString(36).substr(2, 9),
         email: cleanEmail,
         full_name: cleanName,
         role,
         phone: phone || '',
+        school_id: extra?.school_id ?? null,
+        onboarding_completed: extra?.onboarding_completed ?? (role !== 'student'),
+        notification_status: extra?.notification_status ?? 'default',
+        auth_provider: 'email',
         ...(role === 'landlord'
           ? {
               landlordProfile: {
@@ -326,14 +378,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : {})
       };
       setUser(newUser);
-      return;
+      return newUser;
     }
 
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password,
       options: {
-        data: { full_name: cleanName, role, phone: phone || '' }
+        data: {
+          full_name: cleanName,
+          role,
+          phone: phone || '',
+          school_id: extra?.school_id ?? null
+        }
       }
     });
 
@@ -341,11 +398,61 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw error;
     }
 
-    // The auth trigger will create public.users + landlord_profiles rows
-    // onAuthStateChange fires SIGNED_IN; also sync immediately
     if (data.user) {
-      await syncSupabaseUser(data.user);
+      if (extra && (extra.school_id !== undefined || extra.onboarding_completed !== undefined || extra.notification_status !== undefined)) {
+        await (supabase.from('users') as any).upsert({
+          id: data.user.id,
+          email: cleanEmail,
+          full_name: cleanName,
+          role,
+          school_id: extra.school_id ?? null,
+          onboarding_completed: extra.onboarding_completed ?? false,
+          notification_status: extra.notification_status ?? 'default'
+        });
+      }
+      return await syncSupabaseUser(data.user);
     }
+    return null;
+  };
+
+  const updateStudentProfile = async (updates: StudentProfileUpdate) => {
+    if (!user) return;
+
+    if (isSupabaseConfigured()) {
+      const { error } = await (supabase.from('users') as any)
+        .update({
+          ...(updates.full_name !== undefined ? { full_name: updates.full_name.trim() } : {}),
+          ...(updates.school_id !== undefined ? { school_id: updates.school_id } : {}),
+          ...(updates.onboarding_completed !== undefined
+            ? { onboarding_completed: updates.onboarding_completed }
+            : {}),
+          ...(updates.notification_status !== undefined
+            ? { notification_status: updates.notification_status }
+            : {}),
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        console.warn('Failed to update profile in Supabase:', error.message);
+      }
+    }
+
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            ...(updates.full_name !== undefined ? { full_name: updates.full_name.trim() } : {}),
+            ...(updates.school_id !== undefined ? { school_id: updates.school_id } : {}),
+            ...(updates.onboarding_completed !== undefined
+              ? { onboarding_completed: updates.onboarding_completed }
+              : {}),
+            ...(updates.notification_status !== undefined
+              ? { notification_status: updates.notification_status }
+              : {})
+          }
+        : null
+    );
   };
 
   const logout = async () => {
@@ -353,7 +460,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         await supabase.auth.signOut();
       } catch {
-        // ignore signout errors
+        // ignore
       }
     }
     setUser(null);
@@ -376,6 +483,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         signup,
         signInWithGoogle,
+        updateStudentProfile,
         logout,
         switchRole
       }}
