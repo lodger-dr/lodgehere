@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useAuth, NotificationStatus } from "../../context/AuthContext";
 import { useSchool } from "../../context/SchoolContext";
+import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { calculateDistanceMiles } from "../../lib/mapUtils";
 import { School } from "../../types/models";
 import {
   ArrowLeft,
@@ -13,7 +15,9 @@ import {
   MapPin,
   Search,
   User,
-  AlertCircle
+  AlertCircle,
+  Building2,
+  Loader2
 } from "lucide-react";
 
 export type OnboardingStep = "name" | "email" | "school" | "password" | "notifications";
@@ -65,6 +69,8 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [saving, setSaving] = useState<boolean>(false);
+  const [liveLodgeCount, setLiveLodgeCount] = useState<number | null>(null);
+  const [loadingLodgeCount, setLoadingLodgeCount] = useState<boolean>(false);
 
   // Sync URL route when step changes
   useEffect(() => {
@@ -99,6 +105,77 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
     () => schools.find((s) => s.id === chosenSchoolId) || null,
     [schools, chosenSchoolId]
   );
+
+  // Fetch & subscribe to realtime lodge count in the selected school area
+  useEffect(() => {
+    if (!chosenSchool || !isSchoolLocationValid(chosenSchool)) {
+      setLiveLodgeCount(null);
+      return;
+    }
+    if (!isSupabaseConfigured()) {
+      setLiveLodgeCount(0);
+      return;
+    }
+
+    let active = true;
+
+    const fetchCount = async () => {
+      setLoadingLodgeCount(true);
+      try {
+        const { data, error } = await (supabase.from("listings") as any)
+          .select("id, latitude, longitude, listing_schools(school_id)")
+          .eq("status", "published")
+          .eq("availability", "available");
+
+        if (!active || error || !Array.isArray(data)) {
+          if (active) setLoadingLodgeCount(false);
+          return;
+        }
+
+        const count = data.filter((item: any) => {
+          const linkedToSchool = Array.isArray(item.listing_schools)
+            ? item.listing_schools.some((s: any) => s.school_id === chosenSchool.id)
+            : false;
+          if (linkedToSchool) return true;
+          if (typeof item.latitude === "number" && typeof item.longitude === "number") {
+            const dist = calculateDistanceMiles(
+              chosenSchool.campus_latitude,
+              chosenSchool.campus_longitude,
+              item.latitude,
+              item.longitude
+            );
+            return dist <= 10;
+          }
+          return false;
+        }).length;
+
+        if (active) {
+          setLiveLodgeCount(count);
+          setLoadingLodgeCount(false);
+        }
+      } catch {
+        if (active) setLoadingLodgeCount(false);
+      }
+    };
+
+    fetchCount();
+
+    const channel = supabase
+      .channel(`school-lodge-count-${chosenSchool.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "listings" },
+        () => {
+          fetchCount();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [chosenSchool, isSchoolLocationValid]);
 
   const handleBack = () => {
     setError("");
@@ -436,6 +513,29 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
               )}
             </div>
 
+            {chosenSchool && (
+              <div className="p-3.5 rounded-2xl border border-gray-200 bg-gray-50 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center shrink-0">
+                  {loadingLodgeCount ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Building2 size={16} />
+                  )}
+                </div>
+                <div className="text-xs text-brand-charcoal">
+                  {loadingLodgeCount ? (
+                    <span>Checking available lodges near {chosenSchool.short_name}...</span>
+                  ) : liveLodgeCount !== null ? (
+                    <span>
+                      <strong>{liveLodgeCount}</strong>{" "}
+                      {liveLodgeCount === 1 ? "lodge" : "lodges"} currently available in the{" "}
+                      <strong>{chosenSchool.short_name}</strong> area right now.
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={saving || !chosenSchool}
@@ -450,6 +550,16 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
         {/* STEP 4: PASSWORD (EMAIL SIGNUP ONLY) */}
         {currentStep === "password" && (
           <form onSubmit={handlePasswordContinue} className="space-y-5 animate-fade-in">
+            {chosenSchool && liveLodgeCount !== null && (
+              <div className="p-3 rounded-xl bg-brand-orange-light/60 border border-brand-orange/25 text-xs text-brand-charcoal flex items-center gap-2">
+                <Building2 size={15} className="text-brand-orange shrink-0" />
+                <span>
+                  <strong>{liveLodgeCount}</strong>{" "}
+                  {liveLodgeCount === 1 ? "lodge" : "lodges"} available around{" "}
+                  <strong>{chosenSchool.short_name}</strong> right now.
+                </span>
+              </div>
+            )}
             <div className="space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                 Account Security
@@ -517,6 +627,16 @@ export const StudentOnboardingFlow: React.FC<StudentOnboardingFlowProps> = ({
         {/* STEP 5: NOTIFICATION PERMISSION */}
         {currentStep === "notifications" && (
           <div className="space-y-6 text-center animate-fade-in">
+            {chosenSchool && liveLodgeCount !== null && (
+              <div className="p-3 rounded-xl bg-brand-orange-light/60 border border-brand-orange/25 text-xs text-brand-charcoal flex items-center justify-center gap-2 text-left">
+                <Building2 size={15} className="text-brand-orange shrink-0" />
+                <span>
+                  <strong>{liveLodgeCount}</strong>{" "}
+                  {liveLodgeCount === 1 ? "lodge" : "lodges"} available around{" "}
+                  <strong>{chosenSchool.short_name}</strong> right now.
+                </span>
+              </div>
+            )}
             <div className="w-16 h-16 rounded-3xl bg-brand-orange-light text-brand-orange flex items-center justify-center mx-auto">
               <Bell size={28} />
             </div>
