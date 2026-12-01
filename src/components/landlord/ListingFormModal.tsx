@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { Listing, AccommodationType, PricePeriod } from '../../types/models';
 import { useSchool } from '../../context/SchoolContext';
 import { useAuth } from '../../context/AuthContext';
@@ -9,7 +10,10 @@ import {
   Check,
   Trash2,
   Eye,
-  CheckCircle2
+  CheckCircle2,
+  Upload,
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 
 interface ListingFormModalProps {
@@ -53,7 +57,9 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(['running_water', 'tiled_floor']);
   const [photos, setPhotos] = useState<string[]>([]);
-  const [photoInput, setPhotoInput] = useState('');
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [declarationAgreed, setDeclarationAgreed] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -107,10 +113,67 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
     );
   };
 
-  const handleAddPhoto = () => {
-    if (photoInput.trim() && !photos.includes(photoInput.trim())) {
-      setPhotos((prev) => [...prev, photoInput.trim()]);
-      setPhotoInput('');
+  const handleFileUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setPhotoError('');
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const maxBytes = 5 * 1024 * 1024;
+    const maxPhotos = 8;
+
+    const remainingSlots = maxPhotos - photos.length;
+    if (remainingSlots <= 0) {
+      setPhotoError(`Maximum of ${maxPhotos} photos allowed per lodge.`);
+      return;
+    }
+
+    const selectedFiles = Array.from(files).slice(0, remainingSlots);
+    for (const file of selectedFiles) {
+      if (!allowedTypes.includes(file.type)) {
+        setPhotoError('Only JPG, PNG, and WebP images are supported.');
+        return;
+      }
+      if (file.size > maxBytes) {
+        setPhotoError(`"${file.name}" exceeds the 5 MB file size limit.`);
+        return;
+      }
+    }
+
+    if (!isSupabaseConfigured() || !user?.id) {
+      setPhotoError('Photo upload requires an active Supabase session.');
+      return;
+    }
+
+    setUploadingPhotos(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of selectedFiles) {
+        const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+        const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from('listing-photos')
+          .upload(filePath, file, { contentType: file.type, upsert: false });
+
+        if (uploadError) {
+          throw uploadError;
+        }
+
+        const { data: urlData } = supabase.storage
+          .from('listing-photos')
+          .getPublicUrl(filePath);
+
+        if (urlData?.publicUrl) {
+          uploadedUrls.push(urlData.publicUrl);
+        }
+      }
+      setPhotos((prev) => [...prev, ...uploadedUrls]);
+    } catch (err: any) {
+      setPhotoError(err?.message || 'Failed to upload one or more images. Please try again.');
+    } finally {
+      setUploadingPhotos(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -209,7 +272,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
 
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
             <img
-              src={photos[0] || "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"}
+              src={photos[0] || "/images/sample-self-contain.svg"}
               alt={title}
               className="w-full aspect-[16/9] object-cover"
             />
@@ -437,26 +500,55 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
 
           {/* 5. Photos */}
           <div className="space-y-3 pt-2 border-t border-gray-100">
-            <h4 className="text-xs font-semibold text-brand-charcoal uppercase tracking-wider">
-              5. Property Photos ({photos.length})
-            </h4>
-
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={photoInput}
-                onChange={(e) => setPhotoInput(e.target.value)}
-                placeholder="Paste photo image URL..."
-                className="flex-1 px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-orange"
-              />
-              <Button type="button" variant="outline" size="sm" onClick={handleAddPhoto}>
-                Add URL
-              </Button>
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-brand-charcoal uppercase tracking-wider">
+                5. Property Photos ({photos.length}/8)
+              </h4>
+              <span className="text-[11px] text-gray-500">JPG, PNG, WebP (max 5 MB)</span>
             </div>
 
-            {photos.length === 0 && (
-              <div className="p-3 bg-gray-50 rounded-xl text-xs text-gray-500 text-center border border-dashed border-gray-200">
-                No property photos attached. Enter direct image URLs above to showcase the lodge to students.
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={(e) => handleFileUpload(e.target.files)}
+              className="hidden"
+              id="landlord-photo-upload"
+            />
+
+            <label
+              htmlFor="landlord-photo-upload"
+              className={`flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed transition-colors cursor-pointer ${
+                uploadingPhotos
+                  ? 'border-brand-orange bg-brand-orange-light/40'
+                  : 'border-gray-300 bg-gray-50 hover:border-brand-orange hover:bg-gray-100/70'
+              }`}
+            >
+              {uploadingPhotos ? (
+                <>
+                  <Loader2 size={20} className="animate-spin text-brand-orange" />
+                  <span className="text-xs font-semibold text-brand-charcoal">
+                    Uploading photos...
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Upload size={20} className="text-brand-orange" />
+                  <span className="text-xs font-bold text-brand-charcoal">
+                    Click to upload lodge photos
+                  </span>
+                  <span className="text-[11px] text-gray-500">
+                    Select one or more images from your device
+                  </span>
+                </>
+              )}
+            </label>
+
+            {photoError && (
+              <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2">
+                <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                <span>{photoError}</span>
               </div>
             )}
 
@@ -465,11 +557,12 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {photos.map((p, idx) => (
                   <div key={idx} className="relative aspect-[4/3] rounded-xl overflow-hidden group border border-gray-200">
-                    <img src={p} alt="Thumbnail" className="w-full h-full object-cover" />
+                    <img src={p} alt={`Lodge photo ${idx + 1}`} className="w-full h-full object-cover" />
                     <button
                       type="button"
+                      aria-label={`Remove photo ${idx + 1}`}
                       onClick={() => handleRemovePhoto(idx)}
-                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity"
+                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center opacity-85 hover:opacity-100 transition-opacity"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -551,7 +644,7 @@ export const ListingFormModal: React.FC<ListingFormModalProps> = ({
                 type="submit"
                 variant="primary"
                 size="sm"
-                disabled={!declarationAgreed || photos.length === 0}
+                disabled={!declarationAgreed || photos.length === 0 || uploadingPhotos}
               >
                 {initialListing ? 'Save Changes' : 'Submit for Review'}
               </Button>
