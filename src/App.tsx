@@ -29,7 +29,7 @@ import { CookieConsentBanner, CookiePreference, getStoredCookiePreference } from
 import { LegalPage, LegalPageType } from "./pages/legal/LegalPages";
 import { Wordmark } from "./components/common/Wordmark";
 import { AccommodationType, UserRole } from "./types/models";
-import { Building2, ShieldAlert, LogOut, Loader2, ArrowRight } from "lucide-react";
+import { ShieldAlert, Loader2, ArrowRight } from "lucide-react";
 
 const normalizePath = (p: string): string => {
   if (!p || p === "/") return "/";
@@ -517,26 +517,10 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
 
   if (isAuthenticated && user?.role === "landlord") {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-        <div className="bg-brand-charcoal text-white px-4 py-2.5 flex items-center justify-between text-xs z-40 border-b border-white/10">
-          <div className="flex items-center gap-2 min-w-0">
-            <Building2 size={15} className="text-brand-orange shrink-0" />
-            <span className="font-semibold truncate">Landlord Portal</span>
-            <span className="text-gray-400 hidden sm:inline truncate">({user.email})</span>
-          </div>
-          <button
-            onClick={logout}
-            className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1"
-            title="Sign out"
-            aria-label="Sign out"
-          >
-            <LogOut size={14} />
-            <span className="hidden sm:inline text-[11px] font-semibold">Sign Out</span>
-          </button>
-        </div>
+      <>
         <LandlordDashboardPage />
         <InstallAppModal />
-      </div>
+      </>
     );
   }
 

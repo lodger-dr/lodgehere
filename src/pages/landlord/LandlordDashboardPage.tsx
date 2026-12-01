@@ -227,6 +227,33 @@ export const LandlordDashboardPage: React.FC = () => {
       />
     );
   }
+  const renderStatusFilterPills = () => (
+    <div className="flex items-center gap-1.5 p-1 bg-gray-100 rounded-xl overflow-x-auto">
+      {(
+        [
+          { id: "all", label: `All (${totalListings})` },
+          { id: "draft", label: `Draft (${draftCount})` },
+          { id: "pending_review", label: `Pending (${pendingCount})` },
+          { id: "published", label: `Approved (${publishedCount})` },
+          { id: "rejected", label: `Rejected (${rejectedCount})` },
+          { id: "paused", label: `Paused (${pausedCount})` }
+        ] as const
+      ).map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => setActiveFilterTab(tab.id)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            activeFilterTab === tab.id
+              ? "bg-white text-brand-charcoal shadow-sm"
+              : "text-gray-500 hover:text-gray-800"
+          }`}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200/80">
@@ -290,6 +317,8 @@ export const LandlordDashboardPage: React.FC = () => {
                 </span>
               </div>
             )}
+
+            {renderStatusFilterPills()}
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3.5 bg-white border border-gray-200 rounded-xl shadow-sm">
@@ -393,6 +422,49 @@ export const LandlordDashboardPage: React.FC = () => {
                 >
                   Open
                 </Button>
+              </div>
+            )}
+
+            {activeFilterTab !== "all" && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-brand-charcoal capitalize">
+                    {activeFilterTab.replace("_", " ")} Properties ({filteredListings.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("properties")}
+                    className="text-xs font-semibold text-brand-orange hover:underline"
+                  >
+                    Open in My Properties
+                  </button>
+                </div>
+                {filteredListings.length === 0 ? (
+                  <p className="text-xs text-gray-500 bg-white border border-gray-200 rounded-xl p-4 text-center">
+                    No properties in this status.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {filteredListings.map((l) => (
+                      <div
+                        key={l.id}
+                        className="p-3 bg-white border border-gray-200 rounded-xl flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-brand-charcoal truncate">{l.title || "Untitled Property"}</p>
+                          <p className="text-[11px] text-gray-500 truncate">{l.address || "Address not set"}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("properties")}
+                          className="text-xs font-semibold text-brand-orange shrink-0 hover:underline"
+                        >
+                          Manage
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -744,3 +816,226 @@ export const LandlordDashboardPage: React.FC = () => {
             )}
           </div>
         )}
+        {activeTab === "profile" && (
+          <div className="space-y-4">
+            <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-extrabold text-brand-charcoal truncate">
+                    {user?.full_name || "Landlord"}
+                  </h1>
+                  <Badge variant="brand" size="sm">
+                    {user?.landlordProfile?.relationship_type === "agent" ? "MANAGER" : "OWNER"}
+                  </Badge>
+                </div>
+                <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                {user?.landlordProfile?.business_name && (
+                  <p className="text-xs font-semibold text-gray-700 mt-1">
+                    {user.landlordProfile.business_name}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleSaveSettings}
+              className="bg-white border border-gray-200 rounded-xl p-5 space-y-4 shadow-sm"
+            >
+              <div className="flex items-center gap-2">
+                <Settings size={16} className="text-brand-orange" />
+                <h2 className="text-base font-bold text-brand-charcoal">Settings</h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-brand-charcoal mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-charcoal mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={user?.email || ""}
+                    disabled
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-charcoal mb-1">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={profilePhone}
+                    onChange={(e) => setProfilePhone(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-charcoal mb-1">
+                    WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={profileWhatsapp}
+                    onChange={(e) => setProfileWhatsapp(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-charcoal mb-1">
+                    Relationship
+                  </label>
+                  <select
+                    value={profileRel}
+                    onChange={(e) => setProfileRel(e.target.value as LandlordRelationship)}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white"
+                  >
+                    <option value="owner">Property Owner</option>
+                    <option value="agent">Agent / Property Manager</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-charcoal mb-1">
+                    Business / Management Name
+                  </label>
+                  <input
+                    type="text"
+                    value={profileBusiness}
+                    onChange={(e) => setProfileBusiness(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                {settingsSaved ? (
+                  <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                    <CheckCircle2 size={14} /> Settings saved
+                  </span>
+                ) : (
+                  <span className="text-xs text-gray-400">
+                    Updates apply to your landlord account
+                  </span>
+                )}
+                <Button type="submit" variant="primary" size="sm">
+                  Save Changes
+                </Button>
+              </div>
+            </form>
+
+            <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center justify-between gap-3 shadow-sm">
+              <div>
+                <p className="text-sm font-bold text-brand-charcoal">Browser Notifications</p>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Status:{" "}
+                  <strong className="capitalize">{user?.notification_status || "default"}</strong>
+                </p>
+              </div>
+              {user?.notification_status !== "granted" && (
+                <Button variant="secondary" size="sm" onClick={handleEnableBrowserNotifications}>
+                  Enable
+                </Button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full py-3 px-4 rounded-xl bg-white border border-gray-200 hover:bg-red-50 hover:border-red-200 text-red-600 font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+            >
+              <LogOut size={16} />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        )}
+      </main>
+      <LandlordBottomNav
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        enquiriesCount={enquiries.length}
+        propertiesCount={totalListings}
+      />
+
+      <Modal
+        isOpen={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        title="Notifications"
+        maxWidth="md"
+      >
+        <div className="space-y-4">
+          <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold text-brand-charcoal">Browser Alerts</p>
+              <p className="text-[11px] text-gray-500">
+                Status:{" "}
+                <strong className="capitalize">{user?.notification_status || "default"}</strong>
+              </p>
+            </div>
+            {user?.notification_status !== "granted" && (
+              <Button variant="primary" size="sm" onClick={handleEnableBrowserNotifications}>
+                Enable Notifications
+              </Button>
+            )}
+          </div>
+
+          <div className="divide-y divide-gray-100 max-h-80 overflow-y-auto">
+            {landlordNotifications.length > 0 ? (
+              landlordNotifications.map((n) => (
+                <div key={n.id} className="py-3 flex items-start justify-between gap-3 text-xs">
+                  <div>
+                    <p className="font-bold text-brand-charcoal">{n.title}</p>
+                    <p className="text-gray-600 mt-0.5">{n.message}</p>
+                  </div>
+                  <span className="text-gray-400 shrink-0">
+                    {new Date(n.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+              ))
+            ) : myListings.length > 0 ? (
+              myListings.map((l) => (
+                <div key={l.id} className="py-3 flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <p className="font-bold text-brand-charcoal">{l.title}</p>
+                    <p className="text-gray-500 mt-0.5">
+                      Status: <strong className="capitalize">{l.status.replace("_", " ")}</strong>
+                    </p>
+                  </div>
+                  <span className="text-gray-400">
+                    {new Date(l.updated_at).toLocaleDateString()}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="py-6 text-center text-xs text-gray-500">No notifications yet.</p>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      <PropertyVerificationModal
+        isOpen={Boolean(verifyingListing)}
+        onClose={() => setVerifyingListing(null)}
+        listing={myListings.find((l) => l.id === verifyingListing?.id) || verifyingListing}
+        userId={user?.id || ""}
+        landlordId={landlordId}
+        relationshipType={user?.landlordProfile?.relationship_type || "owner"}
+        onUpdated={refreshListings}
+      />
+    </div>
+  );
+};
