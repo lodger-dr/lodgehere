@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { UserRole } from '../../types/models';
-import { Mail, User, Phone, CheckCircle, GraduationCap, Building2 } from 'lucide-react';
+import { Mail, User, Phone, CheckCircle, GraduationCap, Building2, Lock, AlertCircle } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -23,32 +23,82 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [role, setRole] = useState<UserRole>(defaultRole);
 
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setRole(defaultRole);
+      setErrorMessage('');
+      setSuccessMessage('');
+    }
+  }, [isOpen, defaultRole]);
+
+  const resetForm = () => {
+    setEmail('');
+    setPassword('');
+    setFullName('');
+    setPhone('');
+    setErrorMessage('');
+    setSuccessMessage('');
+  };
+
+  const handleModeSwitch = (newMode: 'signin' | 'signup') => {
+    setMode(newMode);
+    setErrorMessage('');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !password.trim()) return;
+
+    // Basic client-side validation
+    if (password.length < 6) {
+      setErrorMessage('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (mode === 'signup' && !fullName.trim()) {
+      setErrorMessage('Full name is required.');
+      return;
+    }
 
     setIsLoading(true);
+    setErrorMessage('');
+
     try {
       if (mode === 'signin') {
-        await login(email, role);
+        await login(email, password, role);
         setSuccessMessage('Signed in successfully');
       } else {
-        await signup(fullName, email, role, phone);
+        await signup(fullName, email, password, role, phone);
         setSuccessMessage('Account created successfully');
       }
 
       setTimeout(() => {
-        setSuccessMessage('');
+        resetForm();
         setIsLoading(false);
         onClose();
       }, 700);
-    } catch {
+    } catch (err: any) {
       setIsLoading(false);
+      const msg = err?.message || 'An error occurred. Please try again.';
+      // Friendly error messages
+      if (msg.includes('Invalid login credentials')) {
+        setErrorMessage('Incorrect email or password. Please try again.');
+      } else if (msg.includes('User already registered')) {
+        setErrorMessage('An account with this email already exists. Try signing in instead.');
+      } else if (msg.includes('Email address') && msg.includes('invalid')) {
+        setErrorMessage('Please enter a valid email address.');
+      } else if (msg.includes('Password should be at least')) {
+        setErrorMessage('Password must be at least 6 characters.');
+      } else {
+        setErrorMessage(msg);
+      }
     }
   };
 
@@ -74,11 +124,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
+          {/* Error Banner */}
+          {errorMessage && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2">
+              <AlertCircle size={14} className="shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           {/* Tab Selector: Sign In vs Sign Up */}
           <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-xl">
             <button
               type="button"
-              onClick={() => setMode('signin')}
+              onClick={() => handleModeSwitch('signin')}
               className={`py-2 text-xs font-semibold rounded-lg transition-all ${
                 mode === 'signin'
                   ? 'bg-white text-brand-charcoal shadow-sm'
@@ -89,7 +147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setMode('signup')}
+              onClick={() => handleModeSwitch('signup')}
               className={`py-2 text-xs font-semibold rounded-lg transition-all ${
                 mode === 'signup'
                   ? 'bg-white text-brand-charcoal shadow-sm'
@@ -171,6 +229,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
+            <div>
+              <label className="block text-xs font-medium text-brand-charcoal mb-1">
+                Password *
+              </label>
+              <div className="relative">
+                <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'signup' ? 'Create a password (min 6 chars)' : 'Enter your password'}
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-orange"
+                />
+              </div>
+            </div>
+
             {mode === 'signup' && (
               <div>
                 <label className="block text-xs font-medium text-brand-charcoal mb-1">
@@ -194,7 +270,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               variant="primary"
               size="md"
               fullWidth
-              disabled={isLoading || !email.trim()}
+              disabled={isLoading || !email.trim() || !password.trim()}
               className="mt-2"
             >
               {isLoading ? 'Processing...' : mode === 'signin' ? 'Sign In' : 'Create Account'}

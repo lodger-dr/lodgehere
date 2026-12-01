@@ -11,7 +11,6 @@ import {
   Bookmark,
   ShieldAlert,
   Clock,
-  Sparkles,
   Flag,
   Share2,
   CheckCircle2
@@ -250,7 +249,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                       key={feature.id || feature.feature_key}
                       className="flex items-center gap-2 p-2.5 bg-white border border-gray-100 rounded-xl text-xs text-brand-charcoal"
                     >
-                      <Sparkles size={14} className="text-brand-orange shrink-0" />
+                      <CheckCircle2 size={14} className="text-brand-orange shrink-0" />
                       <span className="font-medium">{feature.feature_label}</span>
                     </div>
                   ))}

@@ -3,7 +3,7 @@ import { AccommodationType } from '../../types/models';
 import { useFilter } from '../../context/FilterContext';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Check } from 'lucide-react';
 
 interface FilterDrawerProps {
   isOpen: boolean;
@@ -200,7 +200,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({ isOpen, onClose }) =
                         : 'border-gray-300 bg-white'
                     }`}
                   >
-                    {checked && '✓'}
+                    {checked && <Check size={12} strokeWidth={3} />}
                   </div>
                   <span className="text-xs">{feat.label}</span>
                 </button>

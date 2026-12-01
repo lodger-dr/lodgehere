@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Compass, Menu, X, User } from "lucide-react";
+import { Compass, Menu, X, User, Home } from "lucide-react";
 import { Button } from "../common/Button";
 
 interface LandingNavProps {
@@ -48,13 +48,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({
             className="flex items-center gap-2.5 cursor-pointer group select-none"
           >
             <div className="w-9 h-9 rounded-xl bg-brand-charcoal flex items-center justify-center p-1 shadow-md shadow-brand-charcoal/20 group-hover:scale-105 transition-transform">
-              <svg width="22" height="22" viewBox="0 0 512 512">
-                <path
-                  d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                  fill="#F45B2A"
-                />
-                <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-              </svg>
+              <Home size={20} className="text-brand-orange" strokeWidth={2.25} />
             </div>
             <div className="flex flex-col">
               <span className="font-extrabold text-lg text-brand-charcoal tracking-tight leading-tight flex items-center gap-1">

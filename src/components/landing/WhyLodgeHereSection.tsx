@@ -75,7 +75,7 @@ export const WhyLodgeHereSection: React.FC = () => {
                   {item.feature}
                 </div>
                 <div className="col-span-6 sm:col-span-4 text-gray-500 flex items-start gap-2 pr-2">
-                  <span className="text-red-400 mt-0.5 shrink-0">&times;</span>
+                  <X size={14} className="text-red-400 mt-0.5 shrink-0" />
                   <span>{item.traditional}</span>
                 </div>
                 <div className="col-span-6 sm:col-span-5 text-brand-charcoal font-medium flex items-start gap-2 bg-brand-orange-light/20 p-2 sm:p-2.5 rounded-xl border border-brand-orange/20">

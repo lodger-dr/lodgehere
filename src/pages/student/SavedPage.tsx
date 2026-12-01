@@ -8,7 +8,7 @@ import { ListingDetailModal } from '../../components/listing/ListingDetailModal'
 import { EmptyState } from '../../components/common/EmptyState';
 import { AuthModal } from '../../components/auth/AuthModal';
 import { Listing } from '../../types/models';
-import { Bookmark, Sparkles, Scale, AlertCircle } from 'lucide-react';
+import { Bookmark, Cloud, Scale, AlertCircle } from 'lucide-react';
 import { formatPrice } from '../../lib/mapUtils';
 
 interface SavedPageProps {
@@ -60,7 +60,7 @@ export const SavedPage: React.FC<SavedPageProps> = ({ onExploreClick }) => {
       {!user && (
         <div className="p-3.5 bg-brand-orange-light/50 border border-brand-orange/30 rounded-2xl flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 text-brand-charcoal">
-            <Sparkles size={16} className="text-brand-orange shrink-0" />
+            <Cloud size={16} className="text-brand-orange shrink-0" />
             <span>Sign in to sync your saved lodges across your phone & laptop.</span>
           </div>
           <button

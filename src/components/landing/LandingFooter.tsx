@@ -1,4 +1,5 @@
 import React from "react";
+import { Home } from "lucide-react";
 
 interface LandingFooterProps {
   onExploreClick: () => void;
@@ -22,13 +23,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-brand-charcoal flex items-center justify-center p-1 border border-white/15">
-                <svg width="20" height="20" viewBox="0 0 512 512">
-                  <path
-                    d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                    fill="#F45B2A"
-                  />
-                  <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-                </svg>
+                <Home size={18} className="text-brand-orange" strokeWidth={2.25} />
               </div>
               <span className="font-extrabold text-lg text-white tracking-tight">
                 LodgeHere<span className="text-brand-orange">.</span>

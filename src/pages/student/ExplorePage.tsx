@@ -19,7 +19,8 @@ import {
   ChevronDown,
   ChevronUp,
   MapPin,
-  Sparkles
+  GraduationCap,
+  X
 } from 'lucide-react';
 
 interface ExplorePageProps {
@@ -117,7 +118,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding }) => 
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs px-1"
               >
-                ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+                <X size={14} />
               </button>
             )}
           </div>
@@ -172,7 +173,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({ onBackToLanding }) => 
 
           {/* School Name Indicator */}
           <div className="bg-white/90 backdrop-blur-md px-3 py-1 rounded-full border border-gray-100 text-[11px] text-gray-600 shadow-sm font-medium hidden sm:flex items-center gap-1">
-            <Sparkles size={12} className="text-brand-orange" />
+            <GraduationCap size={12} className="text-brand-orange" />
             <span>Centred on {selectedSchool?.name}</span>
           </div>
         </div>

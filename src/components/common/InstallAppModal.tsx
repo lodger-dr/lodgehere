@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Download, X, Smartphone, Share2, PlusSquare, Sparkles } from "lucide-react";
+import { Download, X, Smartphone, Share2, PlusSquare, Zap, Home } from "lucide-react";
 import { Button } from "./Button";
 
 export const InstallAppModal: React.FC = () => {
@@ -69,7 +69,7 @@ export const InstallAppModal: React.FC = () => {
       // Keep modal open to show steps
     } else {
       // Browser instructions
-      alert("To install on this device: tap the menu button (â‹® or share) in your browser address bar and select \"Install App\" or \"Add to Home screen\".");
+      alert("To install on this device: tap the menu or share button in your browser address bar and select \"Install App\" or \"Add to Home screen\".");
       setIsOpen(false);
     }
   };
@@ -102,13 +102,7 @@ export const InstallAppModal: React.FC = () => {
         {/* Header with App Icon */}
         <div className="flex items-center gap-3 pt-1">
           <div className="w-12 h-12 rounded-2xl bg-brand-charcoal flex items-center justify-center shadow-md p-1 border border-gray-800 shrink-0">
-            <svg width="28" height="28" viewBox="0 0 512 512">
-              <path
-                d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                fill="#F45B2A"
-              />
-              <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-            </svg>
+            <Home size={24} className="text-brand-orange" strokeWidth={2.25} />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -116,7 +110,7 @@ export const InstallAppModal: React.FC = () => {
                 Install App on Your Phone
               </h3>
               <span className="bg-brand-orange-light text-brand-orange text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                <Sparkles size={10} /> Fast
+                <Zap size={10} /> Fast
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">

@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserRole, LandlordProfile } from '../types/models';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -16,13 +16,14 @@ interface AuthContextType {
   user: UserSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, role?: UserRole) => Promise<void>;
-  signup: (fullName: string, email: string, role: UserRole, phone?: string) => Promise<void>;
+  login: (email: string, password: string, role?: UserRole) => Promise<void>;
+  signup: (fullName: string, email: string, password: string, role: UserRole, phone?: string) => Promise<void>;
   signInWithGoogle: (role?: UserRole) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
 }
 
+// Demo users kept only for offline/fallback and switchRole preview
 const DEMO_STUDENT: UserSession = {
   id: 'usr_student_demo_1',
   email: 'student@unn.edu.ng',
@@ -59,19 +60,12 @@ const DEMO_ADMIN: UserSession = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserSession | null>(() => {
-    try {
-      const saved = localStorage.getItem('lh_auth_user');
-      return saved ? JSON.parse(saved) : DEMO_STUDENT;
-    } catch {
-      return DEMO_STUDENT;
-    }
-  });
-
+  // Start with null � no user is assumed until session resolves
+  const [user, setUser] = useState<UserSession | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Sync Supabase Auth User with public profile and local state
-  const syncSupabaseUser = async (sbUser: any) => {
+  // Sync Supabase Auth user to local state + public.users profile
+  const syncSupabaseUser = useCallback(async (sbUser: any): Promise<UserSession | null> => {
     try {
       const pendingRole = (localStorage.getItem('lh_pending_oauth_role') as UserRole) || null;
 
@@ -102,6 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const phone: string | undefined =
         profile?.phone || sbUser.user_metadata?.phone || undefined;
 
+      // Upsert public.users row if missing
       if (!profile) {
         await (supabase.from('users') as any).upsert({
           id: sbUser.id,
@@ -112,6 +107,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
 
+      // Landlord profile sync
       let landlordProfile: LandlordProfile | undefined = undefined;
       if (userRole === 'landlord') {
         const { data: lp } = await (supabase.from('landlord_profiles') as any)
@@ -168,34 +164,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       setUser(sessionUser);
+      return sessionUser;
     } catch (err) {
       console.warn('Error syncing Supabase user:', err);
+      return null;
     }
-  };
+  }, []);
 
+  // Bootstrap: restore session from Supabase on mount
   useEffect(() => {
     if (!isSupabaseConfigured()) {
+      // Offline / placeholder mode � stay as null (unauthenticated)
       setIsLoading(false);
       return;
     }
 
+    let isMounted = true;
+
     supabase.auth
       .getSession()
       .then(({ data: { session } }) => {
+        if (!isMounted) return;
         if (session?.user) {
-          syncSupabaseUser(session.user).finally(() => setIsLoading(false));
+          syncSupabaseUser(session.user).finally(() => {
+            if (isMounted) setIsLoading(false);
+          });
         } else {
+          // No session � user is unauthenticated
+          setUser(null);
+          localStorage.removeItem('lh_auth_user');
           setIsLoading(false);
         }
       })
       .catch(() => {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       });
 
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session?.user) {
+      if (!isMounted) return;
+      if (
+        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') &&
+        session?.user
+      ) {
         await syncSupabaseUser(session.user);
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
@@ -204,10 +216,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => {
+      isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [syncSupabaseUser]);
 
+  // Persist user to localStorage for instant hydration hint (not for auth)
   useEffect(() => {
     if (user) {
       localStorage.setItem('lh_auth_user', JSON.stringify(user));
@@ -216,9 +230,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
+  // ---- Auth Actions ----
+
   const signInWithGoogle = async (role: UserRole = 'student') => {
     if (!isSupabaseConfigured()) {
-      await login('google.user@gmail.com', role);
+      // Offline fallback
+      setUser(role === 'landlord' ? DEMO_LANDLORD : DEMO_STUDENT);
       return;
     }
 
@@ -243,72 +260,92 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const login = async (email: string, role: UserRole = 'student') => {
+  const login = async (email: string, password: string, role: UserRole = 'student') => {
     const cleanEmail = email.trim().toLowerCase();
-    
-    if (isSupabaseConfigured()) {
-      try {
-        const { error } = await supabase.auth.signInWithOtp({
-          email: cleanEmail
-        });
-        if (error) console.warn('Supabase signInWithOtp note:', error.message);
-      } catch (err) {
-        console.warn('Supabase auth catch:', err);
+
+    if (!isSupabaseConfigured()) {
+      // Offline fallback using demo accounts
+      let sessionUser: UserSession;
+      if (role === 'admin') {
+        sessionUser = { ...DEMO_ADMIN, email: cleanEmail };
+      } else if (role === 'landlord') {
+        sessionUser = { ...DEMO_LANDLORD, email: cleanEmail };
+      } else {
+        sessionUser = { ...DEMO_STUDENT, email: cleanEmail };
       }
+      setUser(sessionUser);
+      return;
     }
 
-    let sessionUser: UserSession;
-    if (role === 'admin') {
-      sessionUser = { ...DEMO_ADMIN, email: cleanEmail };
-    } else if (role === 'landlord') {
-      sessionUser = { ...DEMO_LANDLORD, email: cleanEmail };
-    } else {
-      sessionUser = { ...DEMO_STUDENT, email: cleanEmail };
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password
+    });
+
+    if (error) {
+      throw error;
     }
 
-    setUser(sessionUser);
+    // onAuthStateChange will fire SIGNED_IN and call syncSupabaseUser
+    // But we also sync immediately for a snappy UX
+    if (data.user) {
+      await syncSupabaseUser(data.user);
+    }
   };
 
-  const signup = async (fullName: string, email: string, role: UserRole, phone?: string) => {
+  const signup = async (
+    fullName: string,
+    email: string,
+    password: string,
+    role: UserRole,
+    phone?: string
+  ) => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = fullName.trim();
 
-    if (isSupabaseConfigured()) {
-      try {
-        await supabase.auth.signUp({
-          email: cleanEmail,
-          password: 'temp_' + Math.random().toString(36),
-          options: {
-            data: { full_name: cleanName, role, phone: phone || '' }
-          }
-        });
-      } catch (err) {
-        console.warn('Supabase signup catch:', err);
-      }
+    if (!isSupabaseConfigured()) {
+      // Offline fallback
+      const newUser: UserSession = {
+        id: 'usr_' + Math.random().toString(36).substr(2, 9),
+        email: cleanEmail,
+        full_name: cleanName,
+        role,
+        phone: phone || '',
+        ...(role === 'landlord'
+          ? {
+              landlordProfile: {
+                id: 'landlord_' + Math.random().toString(36).substr(2, 9),
+                user_id: 'usr_' + Math.random().toString(36).substr(2, 9),
+                display_name: cleanName,
+                phone: phone || '',
+                whatsapp_number: phone || null,
+                declaration_agreed: true,
+                verification_status: 'unverified'
+              }
+            }
+          : {})
+      };
+      setUser(newUser);
+      return;
     }
 
-    const newUser: UserSession = {
-      id: 'usr_' + Math.random().toString(36).substr(2, 9),
+    const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
-      full_name: cleanName,
-      role,
-      phone: phone || '',
-      ...(role === 'landlord'
-        ? {
-            landlordProfile: {
-              id: 'landlord_' + Math.random().toString(36).substr(2, 9),
-              user_id: 'usr_' + Math.random().toString(36).substr(2, 9),
-              display_name: cleanName,
-              phone: phone || '',
-              whatsapp_number: phone || null,
-              declaration_agreed: true,
-              verification_status: 'unverified'
-            }
-          }
-        : {})
-    };
+      password,
+      options: {
+        data: { full_name: cleanName, role, phone: phone || '' }
+      }
+    });
 
-    setUser(newUser);
+    if (error) {
+      throw error;
+    }
+
+    // The auth trigger will create public.users + landlord_profiles rows
+    // onAuthStateChange fires SIGNED_IN; also sync immediately
+    if (data.user) {
+      await syncSupabaseUser(data.user);
+    }
   };
 
   const logout = async () => {
@@ -316,7 +353,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         await supabase.auth.signOut();
       } catch {
-        // ignore
+        // ignore signout errors
       }
     }
     setUser(null);

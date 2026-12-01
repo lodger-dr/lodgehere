@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GraduationCap } from "lucide-react";
 import { Map, setWorkerUrl, Marker, NavigationControl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -168,10 +170,7 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
     schoolEl.className = "custom-pin-container cursor-pointer select-none";
     schoolEl.innerHTML = `
       <div class="custom-school-pin">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-        </svg>
+        ${renderToStaticMarkup(<GraduationCap size={14} strokeWidth={2.5} />)}
         <span>${school.short_name}</span>
       </div>
     `;

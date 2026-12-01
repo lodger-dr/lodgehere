@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Compass, MapPin, Building, ShieldCheck, Sparkles, ChevronRight } from "lucide-react";
+import { Compass, MapPin, Building, ShieldCheck, Tag, ChevronRight } from "lucide-react";
 import { Button } from "../common/Button";
 import { useSchool } from "../../context/SchoolContext";
 import { AccommodationType } from "../../types/models";
@@ -48,11 +48,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold text-brand-charcoal tracking-tight leading-[1.12]">
               Find a place to call home,{" "}
-              <span className="text-brand-orange relative inline-block">
+              <span className="text-brand-orange underline decoration-brand-orange/60 decoration-4 underline-offset-4">
                 closer to campus.
-                <svg className="absolute -bottom-1.5 left-0 w-full" height="8" viewBox="0 0 200 8" fill="none">
-                  <path d="M1 5.5C40 2.5 160 2.5 199 5.5" stroke="#F45B2A" strokeWidth="3" strokeLinecap="round" />
-                </svg>
               </span>
             </h1>
 
@@ -201,7 +198,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
             {/* Floating Price Pill */}
             <div className="absolute bottom-6 left-6 bg-brand-orange text-white px-3.5 py-1.5 rounded-full shadow-lg font-bold text-xs flex items-center gap-1.5">
-              <Sparkles size={13} />
+              <Tag size={13} />
               <span>₦250k /year Standard</span>
             </div>
           </div>
