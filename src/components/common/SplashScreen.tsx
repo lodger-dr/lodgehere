@@ -1,108 +1,93 @@
 ﻿import React, { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 
 interface SplashScreenProps {
   /** Whether app initialization/session check has finished */
   isReady: boolean;
   /** Called once the slide-out animation completes */
   onComplete: () => void;
-  /** Minimum time (ms) the splash remains visible so slide-in + hold can play */
+  /** Minimum time (ms) the splash remains visible so entrance + hold complete */
   minDisplayMs?: number;
-  /** Optional status text shown only if loading takes longer than the intro */
-  statusMessage?: string;
 }
+
+const WORDMARK_LETTERS = [
+  { char: "L", colorClass: "text-brand-orange" },
+  { char: "o", colorClass: "text-brand-orange" },
+  { char: "d", colorClass: "text-brand-orange" },
+  { char: "g", colorClass: "text-brand-orange" },
+  { char: "e", colorClass: "text-brand-orange" },
+  { char: "H", colorClass: "text-brand-charcoal" },
+  { char: "e", colorClass: "text-brand-charcoal" },
+  { char: "r", colorClass: "text-brand-charcoal" },
+  { char: "e", colorClass: "text-brand-charcoal" }
+] as const;
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({
   isReady,
   onComplete,
-  minDisplayMs = 1350,
-  statusMessage = "Restoring your session..."
+  minDisplayMs = 1350
 }) => {
   const [minElapsed, setMinElapsed] = useState(false);
-  const [showStatus, setShowStatus] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
-  // Ensure the slide-in + brief hold completes before allowing slide-out
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+  // Stage 2 + 3: Ensure sequential entrance and brief hold finish before exiting
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    const minDelay = prefersReduced ? 350 : minDisplayMs;
+    const minDelay = prefersReducedMotion ? 350 : minDisplayMs;
     const minTimer = window.setTimeout(() => setMinElapsed(true), minDelay);
-    const statusTimer = window.setTimeout(() => setShowStatus(true), 950);
+    return () => window.clearTimeout(minTimer);
+  }, [minDisplayMs, prefersReducedMotion]);
 
-    return () => {
-      window.clearTimeout(minTimer);
-      window.clearTimeout(statusTimer);
-    };
-  }, [minDisplayMs]);
-
-  // Trigger slide-out once both min duration elapsed and app is ready
+  // Stage 4: Trigger sequential exit once hold completes and app is ready
   useEffect(() => {
     if (!minElapsed || !isReady || isExiting) return;
     setIsExiting(true);
   }, [minElapsed, isReady, isExiting]);
 
-  // Notify parent once slide-out finishes
+  // Stage 5: Reveal application immediately after exit animation finishes
   useEffect(() => {
     if (!isExiting) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    const exitDuration = prefersReduced ? 220 : 500;
+    const exitDuration = prefersReducedMotion ? 220 : 760;
     const doneTimer = window.setTimeout(onComplete, exitDuration);
     return () => window.clearTimeout(doneTimer);
-  }, [isExiting, onComplete]);
+  }, [isExiting, onComplete, prefersReducedMotion]);
 
   return (
     <div
-      className={`fixed inset-0 z-[100] bg-white grainy-surface flex flex-col items-center justify-center p-6 select-none overflow-hidden ${
+      className={`fixed inset-0 z-[100] w-full h-[100dvh] bg-white flex items-center justify-center p-6 select-none overflow-hidden ${
         isExiting ? "splash-backdrop-out pointer-events-none" : ""
       }`}
       role="status"
       aria-live="polite"
-      aria-label="Loading LodgeHere"
+      aria-label="LodgeHere"
     >
-      <div className="relative flex flex-col items-center">
-        {/* Kinetic Wordmark */}
-        <h1 className="inline-flex items-baseline font-display font-extrabold tracking-tight leading-none text-4xl sm:text-5xl md:text-6xl">
-          <span
-            className={`inline-block text-brand-charcoal will-change-transform ${
-              isExiting ? "splash-lodge-out" : "splash-lodge-in"
-            }`}
-          >
-            Lodge
-          </span>
-          <span
-            className={`inline-block text-brand-orange will-change-transform ${
-              isExiting ? "splash-here-out" : "splash-here-in"
-            }`}
-          >
-            Here
-          </span>
-        </h1>
-
-        {/* Grounding accent bar */}
-        <div
-          aria-hidden="true"
-          className={`mt-3 h-1 w-24 sm:w-28 rounded-sm bg-gradient-to-r from-brand-charcoal via-brand-orange to-brand-orange will-change-transform ${
-            isExiting ? "splash-ground-out" : "splash-ground-in"
-          }`}
-        />
-      </div>
-
-      {/* Quiet status indicator only if auth/session is still loading after intro */}
-      <div
-        className={`mt-6 h-5 flex items-center gap-2 text-xs text-gray-500 transition-opacity duration-200 ${
-          showStatus && !isReady && !isExiting ? "opacity-100" : "opacity-0"
-        }`}
+      <h1
+        className="inline-flex items-baseline font-display font-extrabold tracking-tight leading-none text-4xl sm:text-5xl md:text-6xl"
+        aria-label="LodgeHere"
       >
-        <Loader2 size={14} className="animate-spin text-brand-orange" />
-        <span>{statusMessage}</span>
-      </div>
+        {WORDMARK_LETTERS.map((item, idx) => {
+          const delayMs = prefersReducedMotion
+            ? 0
+            : isExiting
+            ? idx * 45
+            : idx * 55;
+
+          return (
+            <span
+              key={idx}
+              aria-hidden="true"
+              style={{ animationDelay: `${delayMs}ms` }}
+              className={`inline-block will-change-transform ${item.colorClass} ${
+                isExiting ? "splash-letter-out" : "splash-letter-in"
+              }`}
+            >
+              {item.char}
+            </span>
+          );
+        })}
+      </h1>
     </div>
   );
 };

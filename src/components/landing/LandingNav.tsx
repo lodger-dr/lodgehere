@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-import { BrandIcon } from "../common/BrandIcon";
 
 interface LandingNavProps {
   onExploreClick: () => void;
@@ -32,11 +31,12 @@ export const LandingNav: React.FC<LandingNavProps> = ({
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="flex items-center gap-2.5 text-left"
+          className="inline-flex items-baseline text-left select-none"
+          aria-label="LodgeHere"
         >
-          <BrandIcon className="w-8 h-8 shrink-0" />
-          <span className="font-display font-extrabold text-lg text-brand-charcoal tracking-tight">
-            LodgeHere
+          <span className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-none whitespace-nowrap">
+            <span className="text-brand-orange">Lodge</span>
+            <span className="text-brand-charcoal">Here</span>
           </span>
         </a>
 
