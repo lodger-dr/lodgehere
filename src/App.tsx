@@ -30,6 +30,7 @@ import { LegalPage, LegalPageType } from "./pages/legal/LegalPages";
 import { SplashScreen } from "./components/common/SplashScreen";
 import { AccommodationType, UserRole } from "./types/models";
 import { applyRouteSeo } from "./lib/seo";
+import { getDashboardRoute, getProtectedRouteRole, getAuthenticatedRedirectRoute } from "./lib/authRouting";
 import { recordSessionAttribution, trackEvent } from "./lib/analytics";
 import { ShieldAlert, ArrowRight } from "lucide-react";
 
@@ -38,23 +39,7 @@ const normalizePath = (p: string): string => {
   return p.replace(/\/+$/, "") || "/";
 };
 
-const getDashboardRoute = (role: UserRole): string => {
-  switch (role) {
-    case "admin":
-      return "/app/admin";
-    case "landlord":
-      return "/app/landlord";
-    default:
-      return "/app/explore";
-  }
-};
 
-const getProtectedRouteRole = (path: string): UserRole | null => {
-  if (path === "/app/admin" || path.startsWith("/app/admin/")) return "admin";
-  if (path === "/app/landlord" || path.startsWith("/app/landlord/")) return "landlord";
-  if (path === "/app/student" || path.startsWith("/app/student/")) return "student";
-  return null;
-};
 
 interface MainAppProps {
   onCookiePreferenceChange: (pref: "all" | "essential") => void;
@@ -139,6 +124,17 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
       !user.onboarding_completed
   );
 
+  const authenticatedRedirect =
+    !isLoading && isAuthenticated && user
+      ? getAuthenticatedRedirectRoute({
+          route,
+          user,
+          roleConflict,
+          isStudentIncomplete,
+          isLandlordIncomplete
+        })
+      : null;
+
   // Automatic routing after session restoration, OAuth callback, login, or logout
   const prevAuthRef = useRef<boolean>(isAuthenticated);
   useEffect(() => {
@@ -155,60 +151,12 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
       return;
     }
 
-    const isEntryRoute =
-      route === "/" ||
-      route === "/app" ||
-      route.startsWith("/app/get-started") ||
-      route.startsWith("/app/auth");
-
     if (isAuthenticated && user) {
       setAuthModalOpen(false);
       setPendingOnboardingEmail("");
 
-      if (roleConflict) {
-        if (route !== "/app/account-conflict") {
-          navigate("/app/account-conflict", true);
-        }
-        return;
-      }
-
-      if (!user.role_confirmed && user.role !== "admin") {
-        if (route !== "/app/onboarding/role") {
-          navigate("/app/onboarding/role", true);
-        }
-        return;
-      }
-
-      if (user.role === "admin") {
-        if (isEntryRoute || route.startsWith("/app/onboarding") || route === "/app/account-conflict") {
-          navigate("/app/admin", true);
-        }
-        return;
-      }
-
-      if (user.role === "landlord") {
-        if (isLandlordIncomplete) {
-          if (!route.startsWith("/app/onboarding/landlord")) {
-            navigate("/app/onboarding/landlord/profile", true);
-          }
-        } else if (isEntryRoute || route.startsWith("/app/onboarding") || route === "/app/account-conflict") {
-          navigate("/app/landlord", true);
-        }
-        return;
-      }
-
-      // Student role
-      if (isStudentIncomplete) {
-        if (!route.startsWith("/app/onboarding")) {
-          const nextStep = !user.full_name?.trim()
-            ? "/app/onboarding/name"
-            : !user.school_id
-            ? "/app/onboarding/school"
-            : "/app/onboarding/notifications";
-          navigate(nextStep, true);
-        }
-      } else if (isEntryRoute || route.startsWith("/app/onboarding")) {
-        navigate("/app/explore", true);
+      if (authenticatedRedirect) {
+        navigate(authenticatedRedirect, true);
       }
     } else {
       // Unauthenticated user on callback or protected dashboard routes -> send to Get Started
@@ -216,9 +164,9 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
         navigate("/app/get-started", true);
       }
     }
-  }, [isLoading, isAuthenticated, user, roleConflict, isStudentIncomplete, isLandlordIncomplete, route, navigate]);
+  }, [isLoading, isAuthenticated, user, authenticatedRedirect, route, navigate]);
 
-  const isAuthBusy = isLoading || route === "/app/auth/callback";
+  const isAuthBusy = isLoading || route === "/app/auth/callback" || authenticatedRedirect !== null;
 
   const renderRouteContent = () => {
     // 0. Dedicated Protected Admin Route (/oluwaferanmitheadmin)
@@ -286,7 +234,7 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
         <LegalPage
           page={activeLegalPage}
           onNavigate={(to) => navigate(to)}
-          onBack={() => navigate("/")}
+          onBack={() => navigate(isAuthenticated && user ? getDashboardRoute(user.role) : "/")}
         />
         <CookieConsentBanner
           forceOpen={cookieBannerForceOpen}

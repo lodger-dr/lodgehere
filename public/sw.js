@@ -1,4 +1,4 @@
-const CACHE_NAME = "lodgehere-v1";
+const CACHE_NAME = "lodgehere-v2";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -29,8 +29,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Let network requests flow normally, fallback to cache if offline
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  // Never intercept cross-origin requests (e.g. Supabase auth/DB) or auth callback routes
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/app/auth")) {
+    return;
+  }
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );

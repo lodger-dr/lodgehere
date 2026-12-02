@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { UserRole, LandlordProfile, LandlordRelationship } from '../types/models';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -81,10 +81,25 @@ export const sanitizePublicRole = (role?: string | null): UserRole => {
   return 'student';
 };
 
+const getCachedUserSession = (userId: string): UserSession | null => {
+  try {
+    const raw = localStorage.getItem('lh_auth_user');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserSession;
+    if (parsed && parsed.id === userId) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserSession | null>(null);
+  const syncInFlightRef = useRef<Map<string, Promise<UserSession | null>>>(new Map());
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [roleConflict, setRoleConflict] = useState<RoleConflict | null>(null);
@@ -94,15 +109,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const syncSupabaseUser = useCallback(
     async (sbUser: any, isExplicitSignIn = false, attemptedRole?: UserRole | null): Promise<UserSession | null> => {
+      const existingSync = syncInFlightRef.current.get(sbUser.id);
+      if (existingSync && !isExplicitSignIn && !attemptedRole) {
+        return existingSync;
+      }
+
+      const runSync = async (): Promise<UserSession | null> => {
       try {
         const pendingRoleRaw = attemptedRole ?? localStorage.getItem('lh_pending_oauth_role');
         const hasPendingRole = Boolean(pendingRoleRaw && (PUBLIC_SIGNUP_ROLES as string[]).includes(pendingRoleRaw));
         const pendingRole = hasPendingRole ? (pendingRoleRaw as UserRole) : null;
 
-        const { data: profile } = await (supabase.from('users') as any)
+        const { data: profile, error: profileError } = await (supabase.from('users') as any)
           .select('*')
           .eq('id', sbUser.id)
           .maybeSingle();
+
+        if (profileError) {
+          const cached = getCachedUserSession(sbUser.id);
+          if (cached) {
+            setUser(cached);
+            return cached;
+          }
+          throw profileError;
+        }
 
         if (profile?.account_status === 'suspended') {
           await supabase.auth.signOut();
@@ -199,10 +229,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         let landlordProfile: LandlordProfile | undefined = undefined;
         if (userRole === 'landlord') {
-          const { data: lp } = await (supabase.from('landlord_profiles') as any)
+          const { data: lp, error: lpError } = await (supabase.from('landlord_profiles') as any)
             .select('*')
             .eq('user_id', sbUser.id)
             .maybeSingle();
+
+          if (lpError) {
+            const cached = getCachedUserSession(sbUser.id);
+            if (cached?.landlordProfile) {
+              landlordProfile = cached.landlordProfile;
+            }
+          } else
 
           if (lp) {
             landlordProfile = {
@@ -273,8 +310,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return sessionUser;
       } catch (err) {
         console.warn('Error syncing Supabase user:', err);
+        const cached = getCachedUserSession(sbUser.id);
+        if (cached) {
+          setUser(cached);
+          return cached;
+        }
         return null;
       }
+      };
+
+      const promise = runSync().finally(() => {
+        if (syncInFlightRef.current.get(sbUser.id) === promise) {
+          syncInFlightRef.current.delete(sbUser.id);
+        }
+      });
+      syncInFlightRef.current.set(sbUser.id, promise);
+      return promise;
     },
     []
   );
@@ -312,10 +363,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        const {
+        let {
           data: { session }
         } = await supabase.auth.getSession();
         if (!isMounted) return;
+
+        if (session?.expires_at && session.expires_at * 1000 <= Date.now() + 60_000) {
+          const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+          if (!isMounted) return;
+          if (!refreshErr && refreshed?.session) {
+            session = refreshed.session;
+          }
+        }
 
         if (session?.user) {
           await syncSupabaseUser(session.user);
