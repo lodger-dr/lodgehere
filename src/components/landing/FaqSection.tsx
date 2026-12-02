@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { trackEvent } from "../../lib/analytics";
 
 const FAQS = [
   {
@@ -52,14 +53,22 @@ export const FaqSection: React.FC = () => {
         <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white overflow-hidden">
           {FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
+            const buttonId = `faq-button-${idx}`;
             const panelId = `faq-panel-${idx}`;
             return (
               <div key={item.question}>
                 <button
+                  id={buttonId}
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  onClick={() => {
+                    const nextOpen = !isOpen;
+                    setOpenIndex(nextOpen ? idx : null);
+                    if (nextOpen) {
+                      void trackEvent("faq_expanded", { question: item.question, index: idx });
+                    }
+                  }}
                   className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-gray-50 transition-colors duration-150"
                 >
                   <span className="text-sm sm:text-base font-bold text-brand-charcoal">
@@ -74,7 +83,7 @@ export const FaqSection: React.FC = () => {
                   />
                 </button>
                 {isOpen && (
-                  <div id={panelId} className="px-5 pb-4 text-sm text-gray-700 leading-relaxed">
+                  <div id={panelId} role="region" aria-labelledby={buttonId} className="px-5 pb-4 text-sm text-gray-700 leading-relaxed">
                     {item.answer}
                   </div>
                 )}

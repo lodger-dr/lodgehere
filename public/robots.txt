@@ -1,0 +1,29 @@
+User-agent: *
+Allow: /
+Allow: /app/explore
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
+Allow: /data-deletion
+Disallow: /app/admin
+Disallow: /app/landlord
+Disallow: /app/onboarding
+Disallow: /app/account-conflict
+Disallow: /oluwaferanmitheadmin
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://lodgehere.vercel.app/sitemap.xml

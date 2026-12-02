@@ -2,19 +2,133 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icon-192.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#24272B" />
+    <title>LodgeHere | Student Accommodation Discovery Around Campus</title>
+    <meta
+      name="description"
+      content="Discover verified student lodges near ABSU, UNN, MOUAU, FUTO, and IMSU. Browse by room type, price, and distance from campus, and contact landlords directly with zero agent fees."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://lodgehere.vercel.app/" />
+
+    <!-- Icons & PWA -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#121417" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="LodgeHere" />
-    <title>LodgeHere | Student Accommodation Discovery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LodgeHere" />
+    <meta property="og:url" content="https://lodgehere.vercel.app/" />
+    <meta property="og:title" content="LodgeHere | Student Accommodation Discovery Around Campus" />
+    <meta
+      property="og:description"
+      content="See real student lodges mapped to your exact campus gate (ABSU, UNN, MOUAU, FUTO, IMSU). Contact landlords directly via Phone or WhatsApp with zero agent fees."
+    />
+    <meta property="og:image" content="https://lodgehere.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LodgeHere | Student Accommodation Discovery Around Campus" />
+    <meta
+      name="twitter:description"
+      content="See real student lodges mapped to your exact campus gate. Contact landlords directly with zero agent fees."
+    />
+    <meta name="twitter:image" content="https://lodgehere.vercel.app/og-image.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://lodgehere.vercel.app/#website",
+            "url": "https://lodgehere.vercel.app/",
+            "name": "LodgeHere",
+            "description": "Student accommodation discovery platform connecting university students and landlords around campus."
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://lodgehere.vercel.app/#organization",
+            "name": "LodgeHere",
+            "url": "https://lodgehere.vercel.app/",
+            "logo": "https://lodgehere.vercel.app/icon-512.png",
+            "email": "support@lodgehere.ng"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://lodgehere.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is LodgeHere?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "LodgeHere is a student accommodation discovery platform that helps students find lodges around their university and connect directly with landlords."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I find accommodation?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Click Go to App, select your school, and browse available lodges by room type, price range, or distance from campus."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I explore lodges around my school?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. You select your school during setup or from the campus selector, and LodgeHere centers discovery around that school's location."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I contact a landlord?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Open any lodge listing and use the Phone or WhatsApp contact option. You will be asked to sign in if you have not already."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can I list my property?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Select List Your Property, create a landlord account, and submit your lodge details. Submitted listings are reviewed by an administrator before going live."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is LodgeHere free to use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Browsing and discovering student lodges on LodgeHere is free for students, with no hidden platform fees."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="bg-white text-brand-charcoal antialiased selection:bg-brand-orange selection:text-white">
     <div id="root"></div>

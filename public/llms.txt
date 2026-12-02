@@ -1,0 +1,24 @@
+# LodgeHere
+
+> Student accommodation discovery platform connecting university students in Nigeria with verified off-campus lodges and direct landlord contact — zero agent or inspection fees.
+
+## Canonical Domain
+- Home: https://lodgehere.vercel.app/
+- Explore Lodges: https://lodgehere.vercel.app/app/explore
+- Privacy Policy: https://lodgehere.vercel.app/privacy
+- Terms of Service: https://lodgehere.vercel.app/terms
+- Cookie Policy: https://lodgehere.vercel.app/cookies
+- Data Deletion: https://lodgehere.vercel.app/data-deletion
+
+## Supported Campuses
+- ABSU — Abia State University (Uturu, Abia State)
+- UNN — University of Nigeria, Nsukka (Nsukka, Enugu State)
+- MOUAU — Michael Okpara University of Agriculture, Umudike (Umudike, Abia State)
+- FUTO — Federal University of Technology, Owerri (Owerri, Imo State)
+- IMSU — Imo State University (Owerri, Imo State)
+
+## Core Features
+- Interactive campus map centered around each university gate with distance-based filtering.
+- Room types: Self-Contain, Single Room, 1-Bedroom Flat, 2-Bedroom Flat, Shared Apartment.
+- Direct landlord contact via Phone call or WhatsApp with zero agent or inspection fees.
+- Free for students to browse; landlords can list properties after verification review.

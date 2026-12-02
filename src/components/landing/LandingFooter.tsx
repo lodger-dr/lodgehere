@@ -1,4 +1,5 @@
 import React from "react";
+import { BrandIcon } from "../common/BrandIcon";
 
 interface LandingFooterProps {
   onExploreClick: () => void;
@@ -26,15 +27,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center p-1">
-                <svg width="16" height="16" viewBox="0 0 512 512" aria-hidden="true">
-                  <path
-                    d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                    fill="#F45B2A"
-                  />
-                  <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-                </svg>
-              </div>
+              <BrandIcon className="w-7 h-7 shrink-0" />
               <span className="font-display font-extrabold text-base text-white">
                 LodgeHere
               </span>

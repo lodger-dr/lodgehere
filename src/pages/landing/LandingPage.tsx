@@ -28,13 +28,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   return (
     <div className="min-h-screen bg-white text-brand-charcoal selection:bg-brand-orange selection:text-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-brand-charcoal focus:text-white focus:text-sm focus:font-bold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <LandingNav
         onExploreClick={() => onExploreClick()}
         onLandlordClick={onLandlordClick}
         onSignInClick={onSignInClick}
       />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <LandingHero
           onFindAccommodation={(schoolId, accommodationType) => onExploreClick(schoolId, accommodationType)}
           onListProperty={onLandlordClick}

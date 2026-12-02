@@ -118,7 +118,7 @@ export const EnquiriesPage: React.FC<EnquiriesPageProps> = ({ onExploreClick }) 
                 </div>
 
                 <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                  <div className="flex items-center gap-1 text-[11px] text-gray-400">
+                  <div className="flex items-center gap-1 text-[11px] text-gray-600">
                     <Clock size={12} />
                     <span>Contacted {enqDate}</span>
                   </div>

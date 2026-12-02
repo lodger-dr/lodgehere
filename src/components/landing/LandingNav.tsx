@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { BrandIcon } from "../common/BrandIcon";
 
 interface LandingNavProps {
   onExploreClick: () => void;
@@ -33,15 +34,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({
           }}
           className="flex items-center gap-2.5 text-left"
         >
-          <div className="w-8 h-8 rounded-lg bg-brand-charcoal flex items-center justify-center p-1">
-            <svg width="18" height="18" viewBox="0 0 512 512" aria-hidden="true">
-              <path
-                d="M256 96 L400 216 L360 216 L360 384 C360 397 349 408 336 408 L176 408 C163 408 152 397 152 384 L152 216 L112 216 Z"
-                fill="#F45B2A"
-              />
-              <circle cx="256" cy="272" r="44" fill="#FFFFFF" />
-            </svg>
-          </div>
+          <BrandIcon className="w-8 h-8 shrink-0" />
           <span className="font-display font-extrabold text-lg text-brand-charcoal tracking-tight">
             LodgeHere
           </span>

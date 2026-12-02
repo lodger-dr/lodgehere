@@ -32,13 +32,13 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       <div className="max-w-6xl mx-auto bg-[#F5F5F5] rounded-[28px] sm:rounded-[36px] border border-gray-200/70 p-5 sm:p-10 lg:p-12 overflow-hidden">
         {/* Top Editorial Headline (Two-Tone Inspired by Architectural Studio Layout) */}
         <div className="max-w-4xl space-y-3 sm:space-y-4">
-          <p className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200/80">
+          <p className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-gray-600 bg-white px-3 py-1 rounded-full border border-gray-200/80">
             ABSU &middot; UNN &middot; MOUAU &middot; FUTO &middot; IMSU
           </p>
 
           <h1 className="text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.06] text-brand-charcoal">
             Stop paying agents{" "}
-            <span className="text-gray-400">to walk you down</span>{" "}
+            <span className="text-gray-600">to walk you down</span>{" "}
             <span className="text-brand-orange">the same street.</span>
           </h1>
         </div>
@@ -102,7 +102,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </p>
 
             {/* Secondary Landlord Action */}
-            <div className="flex items-center gap-2 text-xs text-gray-500 pt-1">
+            <div className="flex items-center gap-2 text-xs text-gray-600 pt-1">
               <span>Own a lodge near campus?</span>
               <button
                 type="button"
@@ -129,7 +129,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <p className="text-xs sm:text-sm font-extrabold text-brand-charcoal leading-tight">
                   Direct Campus Lodges
                 </p>
-                <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">
+                <p className="text-[11px] text-gray-600 mt-0.5 leading-snug">
                   Mapped to your school gate.
                 </p>
                 <div className="mt-2.5 flex items-center justify-between gap-3">
