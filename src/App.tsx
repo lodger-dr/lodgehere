@@ -1,4 +1,4 @@
-import { Analytics } from "@vercel/analytics/react";
+﻿import { Analytics } from "@vercel/analytics/react";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { SchoolProvider, useSchool } from "./context/SchoolContext";
@@ -27,9 +27,11 @@ import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
 import { CookieConsentBanner, CookiePreference, getStoredCookiePreference } from "./components/common/CookieConsentBanner";
 import { LegalPage, LegalPageType } from "./pages/legal/LegalPages";
-import { Wordmark } from "./components/common/Wordmark";
+import { SplashScreen } from "./components/common/SplashScreen";
 import { AccommodationType, UserRole } from "./types/models";
-import { ShieldAlert, Loader2, ArrowRight } from "lucide-react";
+import { applyRouteSeo } from "./lib/seo";
+import { recordSessionAttribution, trackEvent } from "./lib/analytics";
+import { ShieldAlert, ArrowRight } from "lucide-react";
 
 const normalizePath = (p: string): string => {
   if (!p || p === "/") return "/";
@@ -66,6 +68,8 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
   const [route, setRoute] = useState<string>(() => normalizePath(window.location.pathname));
   const [activeTab, setActiveTab] = useState<StudentNavTab>("explore");
   const [pendingOnboardingEmail, setPendingOnboardingEmail] = useState<string>("");
+  const [splashVisible, setSplashVisible] = useState<boolean>(true);
+  const handleSplashComplete = useCallback(() => setSplashVisible(false), []);
 
   const [cookieBannerForceOpen, setCookieBannerForceOpen] = useState<boolean>(false);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
@@ -96,6 +100,25 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  // Record referrer/UTM attribution once per session
+  useEffect(() => {
+    recordSessionAttribution();
+  }, []);
+
+  // Update document title, meta description, canonical URL, and robots on route changes
+  useEffect(() => {
+    applyRouteSeo(route);
+  }, [route]);
+
+  // Track landing page view once per session when visiting "/"
+  const landingTrackedRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (route === "/" && !landingTrackedRef.current) {
+      landingTrackedRef.current = true;
+      void trackEvent("landing_viewed", { route: "/" });
+    }
+  }, [route]);
 
   // Sync selected school from authenticated student's saved profile
   useEffect(() => {
@@ -195,29 +218,23 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
     }
   }, [isLoading, isAuthenticated, user, roleConflict, isStudentIncomplete, isLandlordIncomplete, route, navigate]);
 
-  // 0. Dedicated Protected Admin Route (/oluwaferanmitheadmin)
-  if (route === "/oluwaferanmitheadmin" || route.startsWith("/oluwaferanmitheadmin/")) {
-    return (
-      <AdminAuthGate onNavigateOwnDashboard={(role) => navigate(getDashboardRoute(role), true)}>
-        <React.Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center text-xs text-gray-500">Loading Admin Console...</div>}>
-          <AdminDashboardPage />
-        </React.Suspense>
-      </AdminAuthGate>
-    );
-  }
+  const isAuthBusy = isLoading || route === "/app/auth/callback";
 
-  // 1. Loading Gate: prevent landing page flash during session check or OAuth callback
-  if (isLoading || route === "/app/auth/callback") {
-    return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 font-sans">
-        <Wordmark size="xl" />
-        <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
-          <Loader2 size={14} className="animate-spin text-brand-orange" />
-          <span>Restoring your session...</span>
-        </div>
-      </div>
-    );
-  }
+  const renderRouteContent = () => {
+    // 0. Dedicated Protected Admin Route (/oluwaferanmitheadmin)
+    if (route === "/oluwaferanmitheadmin" || route.startsWith("/oluwaferanmitheadmin/")) {
+      return (
+        <AdminAuthGate onNavigateOwnDashboard={(role) => navigate(getDashboardRoute(role), true)}>
+          <React.Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center text-xs text-gray-500">Loading Admin Console...</div>}>
+            <AdminDashboardPage />
+          </React.Suspense>
+        </AdminAuthGate>
+      );
+    }
+
+    if (isAuthBusy) {
+      return null;
+    }
 
   const openSignInModal = (role: UserRole = "student", prompt?: string) => {
     setAuthModalRole(role);
@@ -286,14 +303,21 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
     return (
       <>
         <LandingPage
-          onExploreClick={handleGoToApp}
-          onLandlordClick={() =>
+          onExploreClick={(schoolId, accommodationType) => {
+            void trackEvent("cta_clicked", { cta: "explore", schoolId: schoolId || null, accommodationType: accommodationType || "all" });
+            handleGoToApp(schoolId, accommodationType);
+          }}
+          onLandlordClick={() => {
+            void trackEvent("cta_clicked", { cta: "landlord" });
             openSignInModal(
               "landlord",
               "Sign in or create a landlord account to list and manage your student lodges."
-            )
-          }
-          onSignInClick={() => navigate("/app/get-started")}
+            );
+          }}
+          onSignInClick={() => {
+            void trackEvent("cta_clicked", { cta: "sign_in" });
+            navigate("/app/get-started");
+          }}
           onNavigateLegal={(path) => navigate(path)}
           onOpenCookieSettings={() => setCookieBannerForceOpen(true)}
         />
@@ -555,6 +579,20 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
       />
       <InstallAppModal />
     </div>
+    );
+  };
+
+  return (
+    <>
+      {!isAuthBusy && renderRouteContent()}
+      {(splashVisible || isAuthBusy) && (
+        <SplashScreen
+          isReady={!isAuthBusy}
+          onComplete={handleSplashComplete}
+          minDisplayMs={splashVisible ? 1350 : 0}
+        />
+      )}
+    </>
   );
 };
 

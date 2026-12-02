@@ -152,3 +152,174 @@ h1, h2, h3, h4 {
   transform: scale(1.15);
   box-shadow: 0 6px 16px rgba(244, 91, 42, 0.45);
 }
+
+/* Pixar-inspired Splash Screen Wordmark Animations */
+@keyframes pixar-lodge-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-72px, 0, 0) scaleX(1.16) scaleY(0.86) rotate(-3deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(10px, 0, 0) scaleX(0.9) scaleY(1.1) rotate(2deg);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(-4px, 0, 0) scaleX(1.04) scaleY(0.96) rotate(-0.8deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(2px, 0, 0) scaleX(0.99) scaleY(1.01) rotate(0.3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1) rotate(0deg);
+  }
+}
+
+@keyframes pixar-here-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(72px, -14px, 0) scaleX(1.16) scaleY(0.86) rotate(4deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(-10px, 2px, 0) scaleX(0.88) scaleY(1.12) rotate(-2.5deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(4px, -3px, 0) scaleX(1.05) scaleY(0.95) rotate(1deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(-1px, 1px, 0) scaleX(0.99) scaleY(1.01) rotate(-0.3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1) rotate(0deg);
+  }
+}
+
+@keyframes pixar-ground-in {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  55% {
+    opacity: 1;
+    transform: scaleX(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pixar-lodge-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1) rotate(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(10px, 0, 0) scaleX(0.92) scaleY(1.08) rotate(1.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-96px, 0, 0) scaleX(1.14) scaleY(0.88) rotate(-3deg);
+  }
+}
+
+@keyframes pixar-here-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1) rotate(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(-10px, 0, 0) scaleX(0.92) scaleY(1.08) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(96px, -8px, 0) scaleX(1.14) scaleY(0.88) rotate(3deg);
+  }
+}
+
+@keyframes pixar-ground-out {
+  0% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pixar-backdrop-out {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.splash-lodge-in {
+  transform-origin: bottom center;
+  animation: pixar-lodge-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-here-in {
+  transform-origin: bottom center;
+  animation: pixar-here-in 0.74s cubic-bezier(0.22, 1, 0.36, 1) 0.11s both;
+}
+
+.splash-ground-in {
+  transform-origin: center;
+  animation: pixar-ground-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.splash-lodge-out {
+  transform-origin: bottom center;
+  animation: pixar-lodge-out 0.44s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-here-out {
+  transform-origin: bottom center;
+  animation: pixar-here-out 0.44s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-ground-out {
+  transform-origin: center;
+  animation: pixar-ground-out 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.splash-backdrop-out {
+  animation: pixar-backdrop-out 0.48s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .splash-lodge-in,
+  .splash-here-in,
+  .splash-ground-in {
+    animation: fade-in 0.2s ease-out both;
+  }
+  .splash-lodge-out,
+  .splash-here-out,
+  .splash-ground-out,
+  .splash-backdrop-out {
+    animation: pixar-backdrop-out 0.2s ease-out both;
+  }
+}
