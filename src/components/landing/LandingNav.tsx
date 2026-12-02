@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 interface LandingNavProps {
@@ -85,7 +85,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({
             onClick={onExploreClick}
             className="inline-flex items-center gap-1.5 bg-brand-orange hover:bg-brand-orange-hover text-white text-sm font-bold px-4 py-2 rounded-lg transition-colors duration-150"
           >
-            <span>Go to App</span>
+            <span>Lodge Here</span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </button>
 
