@@ -91,7 +91,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 type="submit"
                 className="bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-xs sm:text-sm py-3 px-5 rounded-xl sm:rounded-full transition-colors flex items-center justify-center gap-2 shrink-0 shadow-sm"
               >
-                <span>Go to App</span>
+                <span>Lodge Here</span>
                 <ArrowRight size={15} />
               </button>
             </form>
