@@ -2,11 +2,18 @@
 // Proxies identity verification to a trusted KYC provider (e.g., Dojah / VerifyMe)
 // without exposing provider secrets or storing raw sensitive identity numbers.
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
 };
+
+const jsonResponse = (body: Record<string, unknown>, status: number) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+  });
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -14,12 +21,54 @@ serve(async (req) => {
   }
 
   try {
+    // 1. Authenticate caller via Supabase JWT
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return jsonResponse({ error: 'Missing or invalid authorization header.' }, 401);
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return jsonResponse({ error: 'Server authentication configuration is incomplete.' }, 500);
+    }
+
+    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const {
+      data: { user },
+      error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+      return jsonResponse({ error: 'Unauthorized: invalid or expired session.' }, 401);
+    }
+
+    // 2. Authorize caller role (only landlords or admins may invoke KYC verification)
+    const { data: userRow, error: roleError } = await supabaseClient
+      .from('users')
+      .select('role, account_status')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (roleError || !userRow) {
+      return jsonResponse({ error: 'Unable to verify user permissions.' }, 403);
+    }
+
+    if (userRow.account_status !== 'active') {
+      return jsonResponse({ error: 'Account is suspended.' }, 403);
+    }
+
+    if (userRow.role !== 'landlord' && userRow.role !== 'admin') {
+      return jsonResponse({ error: 'Forbidden: landlord or admin role required.' }, 403);
+    }
+
+    // 3. Validate request payload
     const { documentType, idNumber, fullName } = await req.json();
     if (!documentType || !idNumber || !fullName) {
-      return new Response(
-        JSON.stringify({ error: 'documentType, idNumber, and fullName are required.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse({ error: 'documentType, idNumber, and fullName are required.' }, 400);
     }
 
     const providerApiKey = Deno.env.get('KYC_PROVIDER_API_KEY');
@@ -42,19 +91,17 @@ serve(async (req) => {
 
       if (!resp.ok) {
         const text = await resp.text();
-        return new Response(
-          JSON.stringify({ error: `KYC provider error: ${text}` }),
-          { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        console.error('KYC provider error:', resp.status, text);
+        return jsonResponse({ error: 'KYC verification provider returned an error.' }, 502);
       }
 
       const data = await resp.json();
-      return new Response(
-        JSON.stringify({
+      return jsonResponse(
+        {
           verified: Boolean(data.verified),
           reference: data.reference || `KYC-${Date.now().toString(36).toUpperCase()}`
-        }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        },
+        200
       );
     }
 
@@ -62,14 +109,9 @@ serve(async (req) => {
     const maskedLast4 = String(idNumber).trim().slice(-4);
     const reference = `${String(documentType).toUpperCase()}-****${maskedLast4}-${Date.now().toString(36).toUpperCase()}`;
 
-    return new Response(
-      JSON.stringify({ verified: false, reference, mode: 'manual_review' }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse({ verified: false, reference, mode: 'manual_review' }, 200);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Unexpected error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    console.error('verify-kyc-identity error:', err);
+    return jsonResponse({ error: 'Unexpected error processing KYC verification.' }, 500);
   }
 });
