@@ -10,7 +10,7 @@ interface RouteSeoConfig {
 const DEFAULT_SEO: RouteSeoConfig = {
   title: "LodgeHere | Student Accommodation Discovery Around Campus",
   description:
-    "Discover verified student lodges near ABSU, UNN, MOUAU, FUTO, and IMSU. Browse by room type, price, and distance from campus, and contact landlords directly with zero agent fees.",
+    "Discover verified student lodges near ABSU, UNN, MOUAU, FUTO, IMSU, and UNIZIK. Browse by room type, price, and distance from campus, and contact landlords directly with zero agent fees.",
   canonicalPath: "/",
   robots: "index, follow"
 };
@@ -24,7 +24,7 @@ function getSeoForRoute(route: string): RouteSeoConfig {
     return {
       title: "Explore Campus Lodges | LodgeHere",
       description:
-        "Browse available student lodges around ABSU, UNN, MOUAU, FUTO, and IMSU on an interactive campus map with direct landlord Phone and WhatsApp contact.",
+        "Browse available student lodges around ABSU, UNN, MOUAU, FUTO, IMSU, and UNIZIK on an interactive campus map with direct landlord Phone and WhatsApp contact.",
       canonicalPath: route,
       robots: "index, follow"
     };

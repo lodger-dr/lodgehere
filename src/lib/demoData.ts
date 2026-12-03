@@ -61,6 +61,18 @@ export const INITIAL_SCHOOLS: School[] = [
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
+  },
+  {
+    id: 'school-unizik',
+    name: 'Nnamdi Azikiwe University',
+    short_name: 'UNIZIK',
+    slug: 'unizik',
+    campus_latitude: 6.2459,
+    campus_longitude: 7.1199,
+    city_state: 'Awka, Anambra State',
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   }
 ];
 
