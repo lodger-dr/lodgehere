@@ -283,7 +283,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             };
           } else {
             const { data: newLp } = await (supabase.from('landlord_profiles') as any)
-              .insert({
+              .upsert({
                 user_id: sbUser.id,
                 display_name: fullName || 'Landlord',
                 phone: phone || '',
@@ -291,7 +291,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 verification_status: 'unverified',
                 relationship_type: 'owner',
                 profile_completed: false
-              })
+              }, { onConflict: 'user_id' })
               .select()
               .maybeSingle();
 

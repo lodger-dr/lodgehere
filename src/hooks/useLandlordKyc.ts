@@ -157,8 +157,8 @@ export function useLandlordKyc() {
 
   const submitKyc = useCallback(
     async (payload: SubmitKycPayload): Promise<LandlordKycSubmission> => {
-      if (!user || !landlordId) {
-        throw new Error('Landlord profile not found.');
+      if (!user) {
+        throw new Error('You must be signed in to submit verification.');
       }
       if (kycStatus === 'pending_review') {
         throw new Error('Your verification is already under review. Duplicate submissions are not permitted.');
@@ -171,7 +171,7 @@ export function useLandlordKyc() {
       setIsSubmitting(true);
 
       try {
-        // 1. Update basic profile details on landlord_profiles
+        // 1. Update basic profile details on landlord_profiles (creates row if missing)
         await updateLandlordProfile({
           full_name: payload.fullName.trim(),
           phone: payload.phoneNumber.trim(),
@@ -180,6 +180,45 @@ export function useLandlordKyc() {
           business_name: payload.accountType !== 'individual' ? payload.businessName?.trim() || null : null,
           profile_completed: true
         });
+
+        let resolvedLandlordId = landlordId;
+        if (isSupabaseConfigured() && !resolvedLandlordId) {
+          const { data: lpRow } = await (supabase.from('landlord_profiles') as any)
+            .select('id')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          if (lpRow?.id) {
+            resolvedLandlordId = lpRow.id;
+          } else {
+            const { data: createdLp, error: createLpErr } = await (supabase.from('landlord_profiles') as any)
+              .upsert(
+                {
+                  user_id: user.id,
+                  display_name: payload.fullName.trim() || user.full_name || 'Landlord',
+                  full_name: payload.fullName.trim() || user.full_name || 'Landlord',
+                  phone: payload.phoneNumber.trim() || user.phone || '',
+                  phone_number: payload.phoneNumber.trim() || user.phone || '',
+                  account_type: payload.accountType,
+                  relationship_type: payload.accountType === 'individual' ? 'owner' : 'agent',
+                  business_name:
+                    payload.accountType !== 'individual' ? payload.businessName?.trim() || null : null,
+                  declaration_agreed: true,
+                  verification_status: 'unverified',
+                  profile_completed: true
+                },
+                { onConflict: 'user_id' }
+              )
+              .select('id')
+              .maybeSingle();
+            if (createLpErr || !createdLp?.id) {
+              throw new Error(createLpErr?.message || 'Unable to locate or create your landlord profile.');
+            }
+            resolvedLandlordId = createdLp.id;
+          }
+        }
+        if (!resolvedLandlordId) {
+          resolvedLandlordId = `lp-${user.id}`;
+        }
 
         let identityDocPath: string | null = null;
         let businessAuthPath: string | null = null;
@@ -219,7 +258,7 @@ export function useLandlordKyc() {
             supabase.from('landlord_kyc_submissions') as any
           )
             .insert({
-              landlord_id: landlordId,
+              landlord_id: resolvedLandlordId,
               identity_document_type: payload.identityDocumentType,
               identity_verification_reference: verificationRef,
               identity_document_path: identityDocPath,
