@@ -18,6 +18,16 @@ export type PhotoCategory = 'exterior' | 'room' | 'facilities' | 'other';
 export type VerificationDocumentType = 'government_id' | 'ownership_proof' | 'management_authorisation' | 'property_evidence';
 export type OwnershipVerificationStatus = 'not_submitted' | 'pending_verification' | 'verified' | 'rejected' | 'changes_requested';
 export type LandlordOnboardingStep = 'profile' | 'property' | 'location' | 'details' | 'photos' | 'verification' | 'review' | 'notifications';
+export type KycStatus = 'not_started' | 'pending_review' | 'approved' | 'rejected' | 'resubmission_required';
+export type LandlordAccountType = 'individual' | 'property_manager' | 'agent';
+export type IdentityDocumentType = 'nin' | 'international_passport' | 'drivers_licence' | 'voters_card';
+export type PropertyVerificationStatus =
+  | 'draft'
+  | 'pending_verification'
+  | 'under_review'
+  | 'verified'
+  | 'rejected'
+  | 'resubmission_required';
 
 export interface School {
   id: string;
@@ -48,6 +58,13 @@ export interface LandlordProfile {
   owner_name?: string | null;
   authorisation_confirmed?: boolean;
   profile_completed?: boolean;
+  full_name?: string | null;
+  phone_number?: string | null;
+  account_type?: LandlordAccountType;
+  kyc_status?: KycStatus;
+  kyc_submitted_at?: string | null;
+  kyc_reviewed_at?: string | null;
+  kyc_rejection_reason?: string | null;
 }
 
 export interface ListingPhoto {
@@ -92,6 +109,11 @@ export interface Listing {
   ownership_verification_feedback?: string | null;
   ownership_verified_by?: string | null;
   ownership_verified_at?: string | null;
+  verification_status?: PropertyVerificationStatus;
+  verification_submitted_at?: string | null;
+  verification_reviewed_at?: string | null;
+  verification_rejection_reason?: string | null;
+  verified_at?: string | null;
   verification_documents?: PropertyVerificationDocument[];
   latitude: number;
   longitude: number;
@@ -177,6 +199,13 @@ export interface AdminLandlordRecord {
   verification_doc_path?: string | null;
   verified_at?: string | null;
   created_at: string;
+  full_name?: string | null;
+  account_type?: LandlordAccountType;
+  business_name?: string | null;
+  kyc_status?: KycStatus;
+  kyc_submitted_at?: string | null;
+  kyc_reviewed_at?: string | null;
+  kyc_rejection_reason?: string | null;
   user?: AdminUserRecord;
 }
 
@@ -260,4 +289,33 @@ export interface PropertyVerificationDocument {
   reviewed_by?: string | null;
   reviewed_at?: string | null;
   created_at?: string;
+}
+
+export interface LandlordKycSubmission {
+  id: string;
+  landlord_id: string;
+  identity_document_type: IdentityDocumentType;
+  identity_verification_reference: string;
+  identity_document_path?: string | null;
+  business_auth_document_path?: string | null;
+  residential_address: string;
+  state: string;
+  lga: string;
+  verification_status: Exclude<KycStatus, 'not_started'>;
+  reviewer_notes?: string | null;
+  reviewed_by?: string | null;
+  submitted_at: string;
+  reviewed_at?: string | null;
+  rejection_reason?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  landlord?: AdminLandlordRecord;
+}
+
+export interface LandlordBannerDismissal {
+  id: string;
+  landlord_id: string;
+  banner_type: string;
+  dismissed_at: string;
+  show_again_at: string;
 }

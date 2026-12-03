@@ -8,10 +8,14 @@ import {
   AvailabilityStatus,
   LandlordRelationship,
   OwnershipVerificationStatus,
+  PropertyVerificationStatus,
   AdminNotificationRecord
 } from "../../types/models";
 import { LandlordOnboardingFlow } from "../../components/onboarding/LandlordOnboardingFlow";
 import { PropertyVerificationModal } from "../../components/landlord/PropertyVerificationModal";
+import { KycReminderBanner } from "../../components/landlord/KycReminderBanner";
+import { KycGateModal } from "../../components/landlord/KycGateModal";
+import { useLandlordKyc } from "../../hooks/useLandlordKyc";
 import { LandlordBottomNav, LandlordNavTab } from "../../components/layout/LandlordBottomNav";
 import { Wordmark } from "../../components/common/Wordmark";
 import { Modal } from "../../components/common/Modal";
@@ -48,10 +52,22 @@ interface LandlordEnquiryRow {
   created_at: string;
 }
 
-export const LandlordDashboardPage: React.FC = () => {
+interface LandlordDashboardPageProps {
+  onNavigateVerify?: () => void;
+}
+
+export const LandlordDashboardPage: React.FC<LandlordDashboardPageProps> = ({
+  onNavigateVerify
+}) => {
   const { user, updateLandlordProfile, logout } = useAuth();
   const { allListings, refreshListings, addListing, updateListing, updateAvailability } =
     useListings();
+  const {
+    kycStatus,
+    latestSubmission,
+    shouldShowKycBanner,
+    dismissBanner
+  } = useLandlordKyc();
 
   const landlordId = user?.landlordProfile?.id || user?.id || "";
   const myListings = allListings.filter(
@@ -65,10 +81,46 @@ export const LandlordDashboardPage: React.FC = () => {
     "all" | "draft" | "pending_review" | "published" | "rejected" | "paused"
   >("all");
 
+  const [showWelcome, setShowWelcome] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem("lh_landlord_just_onboarded") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const dismissWelcome = () => {
+    setShowWelcome(false);
+    try {
+      sessionStorage.removeItem("lh_landlord_just_onboarded");
+    } catch {
+      // ignore
+    }
+  };
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [propertyFlowOpen, setPropertyFlowOpen] = useState(false);
   const [flowTargetListing, setFlowTargetListing] = useState<Listing | null>(null);
   const [verifyingListing, setVerifyingListing] = useState<Listing | null>(null);
+  const [kycGateOpen, setKycGateOpen] = useState(false);
+
+  const isKycApproved = kycStatus === "approved";
+
+  const goToKycVerify = () => {
+    if (onNavigateVerify) {
+      onNavigateVerify();
+    } else {
+      window.history.pushState({}, "", "/app/landlord/verify");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  };
+
+  const handleAttemptAddProperty = (targetListing: Listing | null = null) => {
+    if (!isKycApproved) {
+      setKycGateOpen(true);
+      return;
+    }
+    setFlowTargetListing(targetListing);
+    setPropertyFlowOpen(true);
+  };
 
   const [enquiries, setEnquiries] = useState<LandlordEnquiryRow[]>([]);
   const [landlordNotifications, setLandlordNotifications] = useState<AdminNotificationRecord[]>([]);
@@ -284,6 +336,46 @@ export const LandlordDashboardPage: React.FC = () => {
       <main className="flex-1 max-w-2xl mx-auto w-full p-4 pb-28 space-y-5">
         {activeTab === "overview" && (
           <div className="space-y-4">
+            {showWelcome && (
+              <div className="p-6 bg-white border-2 border-brand-orange/30 rounded-2xl shadow-sm space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={24} />
+                  </div>
+                  <div className="space-y-1">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-brand-charcoal tracking-tight">
+                      Welcome to LodgeHere!
+                    </h2>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                      Your landlord account is ready. You can add your property listings whenever
+                      you&apos;re ready.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    icon={<Plus size={16} />}
+                    onClick={() => {
+                      dismissWelcome();
+                      handleAttemptAddProperty(null);
+                    }}
+                    className="sm:flex-1 justify-center"
+                  >
+                    Add Your First Property
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={dismissWelcome}
+                    className="sm:flex-1 justify-center"
+                  >
+                    I&apos;ll Do This Later
+                  </Button>
+                </div>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl font-extrabold text-brand-charcoal tracking-tight">
@@ -297,15 +389,114 @@ export const LandlordDashboardPage: React.FC = () => {
                 variant="primary"
                 size="sm"
                 icon={<Plus size={15} />}
-                onClick={() => {
-                  setFlowTargetListing(null);
-                  setPropertyFlowOpen(true);
-                }}
+                onClick={() => handleAttemptAddProperty(null)}
               >
                 Add Property
               </Button>
             </div>
 
+            {shouldShowKycBanner && (
+              <KycReminderBanner
+                kycStatus={kycStatus}
+                rejectionReason={
+                  user?.landlordProfile?.kyc_rejection_reason ||
+                  latestSubmission?.rejection_reason
+                }
+                onVerifyClick={goToKycVerify}
+                onDismiss={dismissBanner}
+              />
+            )}
+
+            {kycStatus === "pending_review" && (
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs sm:text-sm text-amber-950">
+                <Clock size={18} className="text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Your verification is under review.</p>
+                  <p className="text-amber-800 mt-0.5">
+                    You can explore your dashboard while we review your identity details. Property
+                    listing will unlock as soon as your verification is approved.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {kycStatus === "approved" && (
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 text-xs sm:text-sm text-emerald-950">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+                  <span className="font-semibold">
+                    Your account is verified. You&apos;re ready to list your properties.
+                  </span>
+                </div>
+                {totalListings === 0 && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleAttemptAddProperty(null)}
+                    className="shrink-0"
+                  >
+                    Add Your First Property
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {kycStatus === "approved" && totalListings === 0 && (
+              <EmptyState
+                icon={<Building2 size={28} />}
+                title="Add Your First Property"
+                description="Your identity is verified! Create your first student accommodation listing to submit it for property verification."
+                actionLabel="Add Property"
+                onAction={() => handleAttemptAddProperty(null)}
+              />
+            )}
+
+            {totalListings === 0 ? (
+              <div className="p-6 sm:p-8 bg-white border border-gray-200 rounded-2xl shadow-sm text-center space-y-5">
+                <div className="w-14 h-14 rounded-2xl bg-orange-50 text-brand-orange flex items-center justify-center mx-auto">
+                  <Building2 size={28} />
+                </div>
+                <div className="space-y-2 max-w-md mx-auto">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-brand-charcoal tracking-tight">
+                    Your property portfolio starts here.
+                  </h2>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    You haven&apos;t added any properties yet. When you&apos;re ready, you can list
+                    your properties on LodgeHere and make them discoverable to students.
+                  </p>
+                </div>
+
+                <div className="pt-1">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    icon={<Plus size={16} />}
+                    onClick={() => {
+                      dismissWelcome();
+                      handleAttemptAddProperty(null);
+                    }}
+                  >
+                    Add Your First Property
+                  </Button>
+                </div>
+
+                <div className="pt-4 border-t border-gray-100 max-w-sm mx-auto space-y-2 text-left">
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                    <span>Your account is active.</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                    <span>You can manage multiple properties from one account.</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                    <span>You can add properties at any time.</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
             {pendingCount > 0 && (
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
                 <Clock size={16} className="text-amber-600 shrink-0 mt-0.5" />
@@ -467,6 +658,8 @@ export const LandlordDashboardPage: React.FC = () => {
                 )}
               </div>
             )}
+              </>
+            )}
           </div>
         )}
 
@@ -523,8 +716,7 @@ export const LandlordDashboardPage: React.FC = () => {
                 size="sm"
                 icon={<Plus size={15} />}
                 onClick={() => {
-                  setFlowTargetListing(null);
-                  setPropertyFlowOpen(true);
+                  handleAttemptAddProperty(null);
                 }}
                 className="shrink-0"
               >
@@ -561,12 +753,20 @@ export const LandlordDashboardPage: React.FC = () => {
             {filteredListings.length === 0 ? (
               <EmptyState
                 icon={<Building2 size={28} />}
-                title="No properties in this category"
-                description="Each physical property has its own listing and approval status. Add a property to get started."
-                actionLabel="Add Property"
+                title={
+                  totalListings === 0
+                    ? "Your property portfolio starts here."
+                    : "No properties in this category"
+                }
+                description={
+                  totalListings === 0
+                    ? "You haven't added any properties yet. When you're ready, you can list your properties on LodgeHere and make them discoverable to students."
+                    : "No properties match this filter. Try another status or add a new property."
+                }
+                actionLabel={totalListings === 0 ? "Add Your First Property" : "Add Property"}
                 onAction={() => {
-                  setFlowTargetListing(null);
-                  setPropertyFlowOpen(true);
+                  dismissWelcome();
+                  handleAttemptAddProperty(null);
                 }}
               />
             ) : (
@@ -633,6 +833,38 @@ export const LandlordDashboardPage: React.FC = () => {
 
                           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                             <span className="text-[10px] font-semibold text-gray-500">
+                              Property Verification:
+                            </span>
+                            {(() => {
+                              const pvStatus: PropertyVerificationStatus =
+                                listing.verification_status || "draft";
+                              const pvMap: Record<
+                                PropertyVerificationStatus,
+                                {
+                                  label: string;
+                                  variant:
+                                    | "available"
+                                    | "pending"
+                                    | "unavailable"
+                                    | "neutral"
+                                    | "brand";
+                                }
+                              > = {
+                                draft: { label: "Draft", variant: "neutral" },
+                                pending_verification: { label: "Pending Verification", variant: "pending" },
+                                under_review: { label: "Under Review", variant: "pending" },
+                                verified: { label: "Verified", variant: "available" },
+                                rejected: { label: "Rejected", variant: "unavailable" },
+                                resubmission_required: { label: "Resubmission Required", variant: "brand" }
+                              };
+                              const pvInfo = pvMap[pvStatus] || pvMap.draft;
+                              return (
+                                <Badge variant={pvInfo.variant} size="sm">
+                                  {pvInfo.label}
+                                </Badge>
+                              );
+                            })()}
+                            <span className="text-[10px] font-semibold text-gray-500 ml-1">
                               Ownership:
                             </span>
                             {(() => {
@@ -964,6 +1196,16 @@ export const LandlordDashboardPage: React.FC = () => {
           </div>
         )}
       </main>
+      <KycGateModal
+        isOpen={kycGateOpen}
+        onClose={() => setKycGateOpen(false)}
+        kycStatus={kycStatus}
+        rejectionReason={
+          user?.landlordProfile?.kyc_rejection_reason || latestSubmission?.rejection_reason
+        }
+        onCompleteVerification={goToKycVerify}
+      />
+
       <LandlordBottomNav
         activeTab={activeTab}
         onChangeTab={setActiveTab}

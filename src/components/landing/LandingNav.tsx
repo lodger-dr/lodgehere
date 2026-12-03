@@ -153,7 +153,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({
               }}
               className="flex-1 py-2.5 px-3 rounded-lg bg-brand-charcoal text-white text-sm font-bold"
             >
-              List Property
+              Register as a Landlord
             </button>
           </div>
         </div>

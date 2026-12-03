@@ -9,7 +9,8 @@ import {
   AdminUserRecord,
   Listing,
   ListingReport,
-  PropertyReviewRecord
+  PropertyReviewRecord,
+  LandlordKycSubmission
 } from '../types/models';
 
 export interface AdminDashboardSnapshot {
@@ -22,6 +23,7 @@ export interface AdminDashboardSnapshot {
   securityEvents: AdminSecurityEventRecord[];
   adminPermissions: AdminPermissionRecord[];
   propertyReviews: PropertyReviewRecord[];
+  kycSubmissions: LandlordKycSubmission[];
   currentAdminRole: AdminRole;
 }
 
@@ -39,6 +41,7 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
       securityEvents: [],
       adminPermissions: [],
       propertyReviews: [],
+      kycSubmissions: [],
       currentAdminRole: 'admin'
     };
   }
@@ -54,7 +57,8 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
     permsRes,
     reviewsRes,
     savedRes,
-    enquiriesRes
+    enquiriesRes,
+    kycRes
   ] = await Promise.all([
     sb.from('users').select('*').order('created_at', { ascending: false }),
     sb.from('landlord_profiles').select('*').order('created_at', { ascending: false }),
@@ -66,6 +70,7 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
         views_count, contact_clicks_count, rejection_reason, review_feedback,
         reviewed_by, reviewed_at, review_version, ownership_verification_status,
         ownership_verification_feedback, ownership_verified_by, ownership_verified_at,
+        verification_status, verification_submitted_at, verification_reviewed_at, verification_rejection_reason, verified_at,
         landlord_id, created_at, updated_at,
         listing_photos ( id, storage_path, sort_order, alt_text ),
         listing_features ( id, feature_key, feature_label ),
@@ -81,7 +86,8 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
     sb.from('admin_permissions').select('*').order('created_at', { ascending: false }),
     sb.from('property_reviews').select('*').order('created_at', { ascending: false }).limit(200),
     sb.from('saved_listings').select('student_id'),
-    sb.from('enquiries').select('student_id')
+    sb.from('enquiries').select('student_id'),
+    sb.from('landlord_kyc_submissions').select('*').order('submitted_at', { ascending: false })
   ]);
 
   const rawUsers: any[] = usersRes.data || [];
@@ -125,6 +131,13 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
       verification_notes: lp.verification_notes || null,
       verification_doc_path: lp.verification_doc_path || null,
       verified_at: lp.verified_at || null,
+      full_name: lp.full_name || lp.display_name || null,
+      account_type: lp.account_type || 'individual',
+      business_name: lp.business_name || null,
+      kyc_status: lp.kyc_status || 'not_started',
+      kyc_submitted_at: lp.kyc_submitted_at || null,
+      kyc_reviewed_at: lp.kyc_reviewed_at || null,
+      kyc_rejection_reason: lp.kyc_rejection_reason || null,
       created_at: lp.created_at,
       user: owner ? users.find((u) => u.id === owner.id) : undefined
     };
@@ -149,6 +162,11 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
     ownership_verification_feedback: item.ownership_verification_feedback || null,
     ownership_verified_by: item.ownership_verified_by || null,
     ownership_verified_at: item.ownership_verified_at || null,
+    verification_status: item.verification_status || 'draft',
+    verification_submitted_at: item.verification_submitted_at || null,
+    verification_reviewed_at: item.verification_reviewed_at || null,
+    verification_rejection_reason: item.verification_rejection_reason || null,
+    verified_at: item.verified_at || null,
     verification_documents: item.property_verification_documents || [],
     available_rooms: item.available_rooms ?? 1,
     address: item.address,
@@ -205,6 +223,12 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
   const myPerm = adminPermissions.find((p) => p.user_id === currentUserId && p.is_active);
   const currentAdminRole: AdminRole = myPerm?.admin_role || 'super_admin';
 
+  const landlordMap = new Map<string, AdminLandlordRecord>(landlords.map((l) => [l.id, l]));
+  const kycSubmissions: LandlordKycSubmission[] = (kycRes.data || []).map((k: any) => ({
+    ...k,
+    landlord: landlordMap.get(k.landlord_id)
+  }));
+
   return {
     users,
     landlords,
@@ -215,6 +239,7 @@ export async function fetchAdminDashboardData(currentUserId: string): Promise<Ad
     securityEvents: securityRes.data || [],
     adminPermissions,
     propertyReviews,
+    kycSubmissions,
     currentAdminRole
   };
 }
@@ -357,6 +382,48 @@ export async function reviewPropertyVerificationRpc(
     p_listing_id: listingId,
     p_decision: decision,
     p_feedback: feedback || null
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function getLandlordKycDocSignedUrl(storagePath: string): Promise<string | null> {
+  if (!isSupabaseConfigured() || !storagePath) return null;
+  const { data, error } = await supabase.storage
+    .from('landlord-verification-docs')
+    .createSignedUrl(storagePath, 300);
+  if (error) {
+    console.warn('Failed to create KYC doc signed URL:', error.message);
+    return null;
+  }
+  return data?.signedUrl || null;
+}
+
+export async function reviewLandlordKycRpc(
+  submissionId: string,
+  decision: 'approved' | 'rejected' | 'resubmission_required',
+  rejectionReason?: string,
+  notes?: string
+) {
+  const { data, error } = await sb.rpc('admin_review_landlord_kyc', {
+    p_submission_id: submissionId,
+    p_decision: decision,
+    p_rejection_reason: rejectionReason || null,
+    p_notes: notes || null
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function reviewPropertyStatusRpc(
+  listingId: string,
+  decision: 'under_review' | 'verified' | 'rejected' | 'resubmission_required',
+  reason?: string
+) {
+  const { data, error } = await sb.rpc('admin_review_property_status', {
+    p_listing_id: listingId,
+    p_decision: decision,
+    p_reason: reason || null
   });
   if (error) throw new Error(error.message);
   return data;

@@ -9,8 +9,6 @@ export interface ProfileFormValues {
   whatsapp_number: string;
   relationship_type: LandlordRelationship;
   business_name: string;
-  owner_name: string;
-  authorisation_confirmed: boolean;
 }
 
 interface StepProfileProps {
@@ -40,18 +38,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
       return;
     }
     if (!isValidPhone(values.phone)) {
-      setError("Please enter a valid phone number (7 to 15 digits) for student enquiries and review follow-up.");
+      setError("Please enter a valid phone number (7 to 15 digits) so students and LodgeHere can reach you.");
       return;
-    }
-    if (values.relationship_type === "agent") {
-      if (values.owner_name.trim().length < 2) {
-        setError("Please enter the property owner's full name.");
-        return;
-      }
-      if (!values.authorisation_confirmed) {
-        setError("Please confirm that you are authorised by the owner to manage and list this property.");
-        return;
-      }
     }
 
     setError("");
@@ -62,8 +50,7 @@ export const StepProfile: React.FC<StepProfileProps> = ({
         full_name: values.full_name.trim(),
         phone: values.phone.trim(),
         whatsapp_number: values.whatsapp_number.trim(),
-        business_name: values.business_name.trim(),
-        owner_name: values.owner_name.trim()
+        business_name: values.business_name.trim()
       });
     } catch (err: any) {
       setError(err?.message || "Unable to save your profile. Please try again.");
@@ -75,10 +62,10 @@ export const StepProfile: React.FC<StepProfileProps> = ({
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-1">
         <h2 className="text-xl font-extrabold text-brand-charcoal tracking-tight">
-          Complete your landlord profile
+          Set up your landlord profile
         </h2>
         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-          Students and our review team use these details to reach you about your listings.
+          Tell us a bit about yourself to activate your landlord account. You can add properties later.
           {isGoogleUser ? " Your Google account handles sign-in—no separate password is needed." : ""}
         </p>
       </div>
@@ -142,7 +129,7 @@ export const StepProfile: React.FC<StepProfileProps> = ({
 
         <div>
           <span className="block text-xs font-bold text-brand-charcoal mb-2">
-            Relationship to Property <span className="text-red-500">*</span>
+            Account Type <span className="text-red-500">*</span>
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup">
             <button
@@ -165,8 +152,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
                 }
               />
               <div>
-                <p className="text-xs font-bold text-brand-charcoal">Property Owner</p>
-                <p className="text-[11px] text-gray-500">I own the property directly</p>
+                <p className="text-xs font-bold text-brand-charcoal">Individual Landlord</p>
+                <p className="text-[11px] text-gray-500">I own or rent out my own lodge</p>
               </div>
             </button>
 
@@ -190,8 +177,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
                 }
               />
               <div>
-                <p className="text-xs font-bold text-brand-charcoal">Agent / Property Manager</p>
-                <p className="text-[11px] text-gray-500">I manage on behalf of an owner</p>
+                <p className="text-xs font-bold text-brand-charcoal">Property Manager / Agent</p>
+                <p className="text-[11px] text-gray-500">I manage lodges on behalf of owners</p>
               </div>
             </button>
           </div>
@@ -199,7 +186,7 @@ export const StepProfile: React.FC<StepProfileProps> = ({
 
         <div>
           <label className="block text-xs font-bold text-brand-charcoal mb-1.5">
-            Business or Management Name (optional)
+            Business or Agency Name (optional)
           </label>
           <input
             type="text"
@@ -209,39 +196,6 @@ export const StepProfile: React.FC<StepProfileProps> = ({
             className="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange"
           />
         </div>
-
-        {values.relationship_type === "agent" && (
-          <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
-            <div>
-              <label className="block text-xs font-bold text-brand-charcoal mb-1.5">
-                Property Owner&apos;s Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={values.owner_name}
-                onChange={(e) => setValues((p) => ({ ...p, owner_name: e.target.value }))}
-                placeholder="Full name of the legal owner"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange"
-                required
-              />
-            </div>
-
-            <label className="flex items-start gap-2.5 text-xs text-gray-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={values.authorisation_confirmed}
-                onChange={(e) =>
-                  setValues((p) => ({ ...p, authorisation_confirmed: e.target.checked }))
-                }
-                className="mt-0.5 rounded border-gray-300 text-brand-orange focus:ring-brand-orange"
-              />
-              <span>
-                I confirm that I have explicit authorisation from the property owner to list and
-                manage this property on LodgeHere.
-              </span>
-            </label>
-          </div>
-        )}
       </div>
 
       {error && (
@@ -254,16 +208,16 @@ export const StepProfile: React.FC<StepProfileProps> = ({
       <button
         type="submit"
         disabled={saving}
-        className="w-full py-3.5 px-4 rounded-lg bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+        className="w-full py-3 px-4 rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
       >
         {saving ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            <span>Saving profile...</span>
+            <span>Creating your account...</span>
           </>
         ) : (
           <>
-            <span>Save and continue</span>
+            <span>Complete Account Setup</span>
             <ArrowRight size={16} />
           </>
         )}

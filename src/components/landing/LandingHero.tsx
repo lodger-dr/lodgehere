@@ -109,7 +109,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 onClick={onListProperty}
                 className="font-bold text-brand-charcoal hover:text-brand-orange underline underline-offset-4 transition-colors"
               >
-                List your rooms free
+                Register as a Landlord
               </button>
             </div>
           </div>

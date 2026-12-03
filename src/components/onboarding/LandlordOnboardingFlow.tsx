@@ -34,16 +34,7 @@ interface LandlordOnboardingFlowProps {
   onComplete: () => void;
 }
 
-const ONBOARDING_STEPS: LandlordOnboardingStep[] = [
-  "profile",
-  "property",
-  "location",
-  "details",
-  "photos",
-  "verification",
-  "review",
-  "notifications"
-];
+const ONBOARDING_STEPS: LandlordOnboardingStep[] = ["profile"];
 
 const PROPERTY_ONLY_STEPS: LandlordOnboardingStep[] = [
   "property",
@@ -92,25 +83,7 @@ export const LandlordOnboardingFlow: React.FC<LandlordOnboardingFlowProps> = ({
     if (initialStep && steps.includes(initialStep)) return initialStep;
 
     if (mode === "onboarding") {
-      const lp = user?.landlordProfile;
-      const profileDone = Boolean(lp?.profile_completed && lp?.phone?.trim());
-      if (!profileDone) return "profile";
-
-      if (!existingTargetListing) return "property";
-
-      if (
-        existingTargetListing.status === "draft" &&
-        existingTargetListing.onboarding_step &&
-        steps.includes(existingTargetListing.onboarding_step as LandlordOnboardingStep)
-      ) {
-        return existingTargetListing.onboarding_step as LandlordOnboardingStep;
-      }
-
-      if (existingTargetListing.status !== "draft" && !user?.onboarding_completed) {
-        return "notifications";
-      }
-
-      return "property";
+      return "profile";
     }
 
     // mode === 'property'
@@ -144,7 +117,7 @@ export const LandlordOnboardingFlow: React.FC<LandlordOnboardingFlowProps> = ({
     }
   };
 
-  // Step 4: Landlord Profile
+  // Step 3: Landlord Profile (completes account registration without requiring a property)
   const handleSaveProfile = async (values: ProfileFormValues) => {
     await updateLandlordProfile({
       full_name: values.full_name,
@@ -152,13 +125,20 @@ export const LandlordOnboardingFlow: React.FC<LandlordOnboardingFlowProps> = ({
       whatsapp_number: values.whatsapp_number || values.phone,
       relationship_type: values.relationship_type,
       business_name: values.business_name || null,
-      owner_name: values.relationship_type === "agent" ? values.owner_name : null,
-      authorisation_confirmed:
-        values.relationship_type === "agent" ? values.authorisation_confirmed : true,
       profile_completed: true,
-      declaration_agreed: true
+      declaration_agreed: true,
+      ...(mode === "onboarding" ? { onboarding_completed: true } : {})
     });
-    setCurrentStep("property");
+    if (mode === "onboarding") {
+      try {
+        sessionStorage.setItem("lh_landlord_just_onboarded", "true");
+      } catch {
+        // ignore storage errors
+      }
+      onComplete();
+    } else {
+      setCurrentStep("property");
+    }
   };
 
   // Step 5: Create Property
@@ -414,9 +394,7 @@ export const LandlordOnboardingFlow: React.FC<LandlordOnboardingFlowProps> = ({
                 phone: user.landlordProfile?.phone || user.phone || "",
                 whatsapp_number: user.landlordProfile?.whatsapp_number || "",
                 relationship_type: user.landlordProfile?.relationship_type || "owner",
-                business_name: user.landlordProfile?.business_name || "",
-                owner_name: user.landlordProfile?.owner_name || "",
-                authorisation_confirmed: Boolean(user.landlordProfile?.authorisation_confirmed)
+                business_name: user.landlordProfile?.business_name || ""
               }}
               onSaveAndContinue={handleSaveProfile}
             />

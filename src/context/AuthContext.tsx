@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { UserRole, LandlordProfile, LandlordRelationship } from '../types/models';
+import { UserRole, LandlordProfile, LandlordRelationship, LandlordAccountType, KycStatus } from '../types/models';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 export type NotificationStatus = 'default' | 'granted' | 'denied' | 'dismissed';
@@ -44,6 +44,10 @@ export interface LandlordProfileUpdate {
   profile_completed?: boolean;
   declaration_agreed?: boolean;
   onboarding_completed?: boolean;
+  account_type?: LandlordAccountType;
+  kyc_status?: KycStatus;
+  kyc_submitted_at?: string | null;
+  kyc_rejection_reason?: string | null;
   notification_status?: NotificationStatus;
 }
 
@@ -70,6 +74,7 @@ interface AuthContextType {
   updateLandlordProfile: (updates: LandlordProfileUpdate) => Promise<void>;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
+  refreshUserSession: () => Promise<void>;
 }
 
 const PUBLIC_SIGNUP_ROLES: UserRole[] = ['student', 'landlord'];
@@ -146,6 +151,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             existingRole: profile.role as UserRole,
             attemptedRole: pendingRole
           });
+        } else if (
+          profile &&
+          pendingRole &&
+          profile.role_confirmed === false &&
+          !profile.onboarding_completed
+        ) {
+          const { error: confirmErr } = await (supabase as any).rpc("confirm_initial_account_role", {
+            selected_role: pendingRole
+          });
+          if (!confirmErr) {
+            profile.role = pendingRole;
+            profile.role_confirmed = true;
+          }
         }
 
         // Authoritative DB role takes precedence; new signups can only receive public roles
@@ -254,7 +272,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               business_name: lp.business_name || null,
               owner_name: lp.owner_name || null,
               authorisation_confirmed: Boolean(lp.authorisation_confirmed),
-              profile_completed: Boolean(lp.profile_completed)
+              profile_completed: Boolean(lp.profile_completed),
+              full_name: lp.full_name || lp.display_name || null,
+              phone_number: lp.phone_number || lp.phone || null,
+              account_type: (lp.account_type as LandlordAccountType) || (lp.relationship_type === 'agent' ? 'agent' : 'individual'),
+              kyc_status: (lp.kyc_status as KycStatus) || (lp.verification_status === 'verified' ? 'approved' : 'not_started'),
+              kyc_submitted_at: lp.kyc_submitted_at || null,
+              kyc_reviewed_at: lp.kyc_reviewed_at || null,
+              kyc_rejection_reason: lp.kyc_rejection_reason || null
             };
           } else {
             const { data: newLp } = await (supabase.from('landlord_profiles') as any)
@@ -279,11 +304,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 whatsapp_number: newLp.whatsapp_number,
                 declaration_agreed: newLp.declaration_agreed,
                 verification_status: newLp.verification_status as any,
-                relationship_type: newLp.relationship_type || 'owner',
-                business_name: newLp.business_name || null,
-                owner_name: newLp.owner_name || null,
-                authorisation_confirmed: Boolean(newLp.authorisation_confirmed),
-                profile_completed: Boolean(newLp.profile_completed)
+              relationship_type: newLp.relationship_type || 'owner',
+              business_name: newLp.business_name || null,
+              owner_name: newLp.owner_name || null,
+              authorisation_confirmed: Boolean(newLp.authorisation_confirmed),
+              profile_completed: Boolean(newLp.profile_completed),
+              full_name: newLp.full_name || newLp.display_name || null,
+              phone_number: newLp.phone_number || newLp.phone || null,
+              account_type: (newLp.account_type as LandlordAccountType) || (newLp.relationship_type === 'agent' ? 'agent' : 'individual'),
+              kyc_status: (newLp.kyc_status as KycStatus) || (newLp.verification_status === 'verified' ? 'approved' : 'not_started'),
+              kyc_submitted_at: newLp.kyc_submitted_at || null,
+              kyc_reviewed_at: newLp.kyc_reviewed_at || null,
+              kyc_rejection_reason: newLp.kyc_rejection_reason || null
               };
             }
           }
@@ -638,6 +670,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
       if (updates.whatsapp_number !== undefined) lpPayload.whatsapp_number = updates.whatsapp_number;
       if (updates.relationship_type !== undefined) lpPayload.relationship_type = updates.relationship_type;
+      if (updates.account_type !== undefined) lpPayload.account_type = updates.account_type;
+      if (cleanName !== undefined) lpPayload.full_name = cleanName;
+      if (cleanPhone !== undefined) lpPayload.phone_number = cleanPhone;
       if (updates.business_name !== undefined) lpPayload.business_name = updates.business_name;
       if (updates.owner_name !== undefined) lpPayload.owner_name = updates.owner_name;
       if (updates.authorisation_confirmed !== undefined) {
@@ -676,11 +711,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     whatsapp_number: upsertedLp.whatsapp_number,
                     declaration_agreed: upsertedLp.declaration_agreed,
                     verification_status: upsertedLp.verification_status,
-                    relationship_type: upsertedLp.relationship_type || 'owner',
-                    business_name: upsertedLp.business_name || null,
-                    owner_name: upsertedLp.owner_name || null,
-                    authorisation_confirmed: Boolean(upsertedLp.authorisation_confirmed),
-                    profile_completed: Boolean(upsertedLp.profile_completed)
+              relationship_type: upsertedLp.relationship_type || 'owner',
+              business_name: upsertedLp.business_name || null,
+              owner_name: upsertedLp.owner_name || null,
+              authorisation_confirmed: Boolean(upsertedLp.authorisation_confirmed),
+              profile_completed: Boolean(upsertedLp.profile_completed),
+              full_name: upsertedLp.full_name || upsertedLp.display_name || null,
+              phone_number: upsertedLp.phone_number || upsertedLp.phone || null,
+              account_type: (upsertedLp.account_type as LandlordAccountType) || (upsertedLp.relationship_type === 'agent' ? 'agent' : 'individual'),
+              kyc_status: (upsertedLp.kyc_status as KycStatus) || (upsertedLp.verification_status === 'verified' ? 'approved' : 'not_started'),
+              kyc_submitted_at: upsertedLp.kyc_submitted_at || null,
+              kyc_reviewed_at: upsertedLp.kyc_reviewed_at || null,
+              kyc_rejection_reason: upsertedLp.kyc_rejection_reason || null
                   }
                 : prev.landlordProfile
             }
@@ -736,6 +778,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   };
 
+  const refreshUserSession = useCallback(async () => {
+    if (!isSupabaseConfigured()) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session?.user) {
+      await syncSupabaseUser(sessionData.session.user);
+    }
+  }, [syncSupabaseUser]);
+
   const logout = async () => {
     if (isSupabaseConfigured()) {
       try {
@@ -770,6 +820,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         confirmInitialRole,
         updateStudentProfile,
         updateLandlordProfile,
+        refreshUserSession,
         logout,
         switchRole
       }}

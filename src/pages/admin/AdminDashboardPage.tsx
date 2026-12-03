@@ -10,6 +10,8 @@ import {
   resolveReportRpc,
   reviewListingRpc,
   reviewPropertyVerificationRpc,
+  reviewLandlordKycRpc,
+  reviewPropertyStatusRpc,
   setUserAccountStatusRpc,
   updateListingDetailsRpc,
   verifyLandlordRpc
@@ -18,6 +20,8 @@ import { AdminSidebar, AdminSectionId } from '../../components/admin/AdminSideba
 import { AdminApprovalModal } from '../../components/admin/AdminApprovalModal';
 import { SchoolManagerModal } from '../../components/admin/SchoolManagerModal';
 import { AdminStudentsSection, AdminLandlordsSection } from '../../components/admin/AdminUsersSections';
+import { AdminKycVerificationSection } from '../../components/admin/AdminKycVerificationSection';
+import { AdminPropertyVerificationSection } from '../../components/admin/AdminPropertyVerificationSection';
 import {
   AdminOverviewSection,
   AdminPropertiesSection,
@@ -34,7 +38,9 @@ const SECTION_TITLES: Record<AdminSectionId, { title: string; subtitle: string }
   overview: { title: 'Platform Overview', subtitle: 'Live metrics, recent registrations, and moderation queues.' },
   students: { title: 'Students Management', subtitle: 'Search, inspect, suspend, or reactivate student accounts.' },
   landlords: { title: 'Landlords Management', subtitle: 'Review landlord profiles, verification, and managed properties.' },
+  kyc_verification: { title: 'Landlord KYC Verification', subtitle: 'Review identity verification applications, documents, and provider results.' },
   properties: { title: 'Properties Management', subtitle: 'Oversee all property listings across every status.' },
+  property_verification: { title: 'Property Verification', subtitle: 'Inspect property photos, locations, and documents before student publication.' },
   pending: { title: 'Property Approval Centre', subtitle: 'Review pending submissions with the verification checklist.' },
   rejected: { title: 'Rejected & Returned Submissions', subtitle: 'Track rejected properties and requested changes.' },
   reports: { title: 'Reports Management', subtitle: 'Investigate user-submitted reports and record resolutions.' },
@@ -61,6 +67,7 @@ export const AdminDashboardPage: React.FC = () => {
     securityEvents: [],
     adminPermissions: [],
     propertyReviews: [],
+    kycSubmissions: [],
     currentAdminRole: 'admin'
   });
   const [loading, setLoading] = useState(true);
@@ -91,6 +98,27 @@ export const AdminDashboardPage: React.FC = () => {
   useEffect(() => {
     loadData(false);
   }, [loadData]);
+
+  const handleReviewKyc = async (
+    submissionId: string,
+    decision: 'approved' | 'rejected' | 'resubmission_required',
+    rejectionReason?: string,
+    notes?: string
+  ) => {
+    setActionError(null);
+    await reviewLandlordKycRpc(submissionId, decision, rejectionReason, notes);
+    await loadData(true);
+  };
+
+  const handleReviewPropertyStatus = async (
+    listingId: string,
+    decision: 'under_review' | 'verified' | 'rejected' | 'resubmission_required',
+    reason?: string
+  ) => {
+    setActionError(null);
+    await reviewPropertyStatusRpc(listingId, decision, reason);
+    await loadData(true);
+  };
 
   const handleVerificationDecision = async (
     listingId: string,
@@ -193,6 +221,10 @@ export const AdminDashboardPage: React.FC = () => {
         adminRole={snapshot.currentAdminRole}
         onLogout={logout}
         counts={{
+          pendingKyc: snapshot.kycSubmissions.filter((k) => k.verification_status === 'pending_review').length,
+          pendingPropertyVerification: snapshot.listings.filter(
+            (l) => l.verification_status === 'pending_verification' || l.verification_status === 'under_review'
+          ).length,
           pendingApprovals: pendingApprovalsCount,
           rejectedSubmissions: rejectedCount,
           openReports: openReportsCount,
@@ -266,6 +298,21 @@ export const AdminDashboardPage: React.FC = () => {
                   onSetUserStatus={handleSetUserStatus}
                 />
               )}
+              {activeSection === 'kyc_verification' && (
+                <AdminKycVerificationSection
+                  submissions={snapshot.kycSubmissions}
+                  onReviewKyc={handleReviewKyc}
+                />
+              )}
+
+              {activeSection === 'property_verification' && (
+                <AdminPropertyVerificationSection
+                  listings={snapshot.listings}
+                  onReviewPropertyStatus={handleReviewPropertyStatus}
+                  onInspectListing={setInspectingListing}
+                />
+              )}
+
               {activeSection === 'landlords' && (
                 <AdminLandlordsSection
                   landlords={snapshot.landlords}

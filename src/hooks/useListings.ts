@@ -72,6 +72,11 @@ export function useListings() {
         ownership_verification_feedback,
         ownership_verified_by,
         ownership_verified_at,
+        verification_status,
+        verification_submitted_at,
+        verification_reviewed_at,
+        verification_rejection_reason,
+        verified_at,
         latitude,
         longitude,
         status,
@@ -152,6 +157,11 @@ export function useListings() {
           ownership_verification_feedback: item.ownership_verification_feedback || null,
           ownership_verified_by: item.ownership_verified_by || null,
           ownership_verified_at: item.ownership_verified_at || null,
+          verification_status: item.verification_status || "draft",
+          verification_submitted_at: item.verification_submitted_at || null,
+          verification_reviewed_at: item.verification_reviewed_at || null,
+          verification_rejection_reason: item.verification_rejection_reason || null,
+          verified_at: item.verified_at || null,
           latitude: Number(item.latitude),
           longitude: Number(item.longitude),
           status: item.status,
@@ -402,6 +412,8 @@ export function useListings() {
             rules: newListing.rules || null,
             onboarding_step: newListing.onboarding_step || "done",
             ownership_verification_status: newListing.ownership_verification_status || "not_submitted",
+            verification_status: newListing.verification_status || (newListing.status === "pending_review" ? "pending_verification" : "draft"),
+            verification_submitted_at: newListing.status === "pending_review" ? now : null,
             latitude: newListing.latitude ?? 0,
             longitude: newListing.longitude ?? 0
           })
@@ -418,6 +430,7 @@ export function useListings() {
           );
         } else if (error) {
           console.warn("[LodgeHere] Supabase insert listing error:", error.message);
+          throw new Error(error.message || "You must complete landlord KYC verification before creating a property listing.");
         }
       }
 

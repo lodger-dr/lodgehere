@@ -22,7 +22,9 @@ export type AdminSectionId =
   | 'overview'
   | 'students'
   | 'landlords'
+  | 'kyc_verification'
   | 'properties'
+  | 'property_verification'
   | 'pending'
   | 'rejected'
   | 'reports'
@@ -41,6 +43,8 @@ interface AdminSidebarProps {
   adminRole: AdminRole;
   onLogout: () => void;
   counts: {
+    pendingKyc: number;
+    pendingPropertyVerification: number;
     pendingApprovals: number;
     rejectedSubmissions: number;
     openReports: number;
@@ -70,7 +74,21 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={17} /> },
     { id: 'students', label: 'Students', icon: <GraduationCap size={17} /> },
     { id: 'landlords', label: 'Landlords', icon: <Users size={17} /> },
+    {
+      id: 'kyc_verification',
+      label: 'Landlord KYC',
+      icon: <ShieldCheck size={17} />,
+      badge: counts.pendingKyc,
+      badgeTone: 'orange'
+    },
     { id: 'properties', label: 'Properties', icon: <Building2 size={17} /> },
+    {
+      id: 'property_verification',
+      label: 'Property Verification',
+      icon: <ClipboardCheck size={17} />,
+      badge: counts.pendingPropertyVerification,
+      badgeTone: 'amber'
+    },
     {
       id: 'pending',
       label: 'Pending Approvals',

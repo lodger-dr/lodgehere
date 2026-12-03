@@ -7,6 +7,7 @@ import { useListings } from "./hooks/useListings";
 import { useSavedListings } from "./hooks/useSavedListings";
 import { useEnquiries } from "./hooks/useEnquiries";
 import { LandingPage } from "./pages/landing/LandingPage";
+import { LandlordAuthPage } from "./pages/auth/LandlordAuthPage";
 import { IntroSlides } from "./components/onboarding/IntroSlides";
 import { GetStartedScreen } from "./components/onboarding/GetStartedScreen";
 import { StudentOnboardingFlow, OnboardingStep } from "./components/onboarding/StudentOnboardingFlow";
@@ -19,6 +20,7 @@ import { SavedPage } from "./pages/student/SavedPage";
 import { EnquiriesPage } from "./pages/student/EnquiriesPage";
 import { ProfilePage } from "./pages/student/ProfilePage";
 import { LandlordDashboardPage } from "./pages/landlord/LandlordDashboardPage";
+import { LandlordKycPage } from "./pages/landlord/LandlordKycPage";
 import { AdminAuthGate } from "./components/admin/AdminAuthGate";
 const AdminDashboardPage = React.lazy(() => import("./pages/admin/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage })));
 
@@ -257,10 +259,7 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
           }}
           onLandlordClick={() => {
             void trackEvent("cta_clicked", { cta: "landlord" });
-            openSignInModal(
-              "landlord",
-              "Sign in or create a landlord account to list and manage your student lodges."
-            );
+            navigate("/app/auth/landlord");
           }}
           onSignInClick={() => {
             void trackEvent("cta_clicked", { cta: "sign_in" });
@@ -432,6 +431,17 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
     );
   }
 
+  // 4b. Dedicated Landlord Authentication Page ("/app/auth/landlord")
+  if (route === "/app/auth/landlord") {
+    return (
+      <LandlordAuthPage
+        onBack={() => navigate("/")}
+        onNavigateLegal={(path) => navigate(path)}
+        onStudentSignIn={() => navigate("/app/get-started")}
+      />
+    );
+  }
+
   // 5. Get Started / Authentication Choice ("/app/get-started")
   if (route === "/app/get-started") {
     return (
@@ -445,12 +455,7 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
             localStorage.setItem("lh_intro_completed", "true");
             navigate("/app/explore");
           }}
-          onOpenLandlordAuth={() =>
-            openSignInModal(
-              "landlord",
-              "Sign in or create a landlord account to list and manage your student lodges."
-            )
-          }
+          onOpenLandlordAuth={() => navigate("/app/auth/landlord")}
           onBackToIntro={() => navigate("/app")}
           onNavigateLegal={(path) => navigate(path)}
         />
@@ -488,9 +493,12 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
   }
 
   if (isAuthenticated && user?.role === "landlord") {
+    if (route === "/app/landlord/verify") {
+      return <LandlordKycPage onBackToDashboard={() => navigate("/app/landlord")} />;
+    }
     return (
       <>
-        <LandlordDashboardPage />
+        <LandlordDashboardPage onNavigateVerify={() => navigate("/app/landlord/verify")} />
         <InstallAppModal />
       </>
     );

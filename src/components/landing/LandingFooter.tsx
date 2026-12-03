@@ -76,7 +76,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
               </li>
               <li>
                 <button type="button" onClick={onLandlordClick} className="hover:text-white transition-colors">
-                  List Your Property
+                  Register as a Landlord
                 </button>
               </li>
             </ul>

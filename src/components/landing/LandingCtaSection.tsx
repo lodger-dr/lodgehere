@@ -36,7 +36,7 @@ export const LandingCtaSection: React.FC<LandingCtaSectionProps> = ({
             onClick={onLandlordClick}
             className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-brand-charcoal text-sm font-bold transition-colors duration-150"
           >
-            <span>List Your Property</span>
+            <span>Register as a Landlord</span>
           </button>
         </div>
       </div>

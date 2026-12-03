@@ -37,7 +37,7 @@ export const ForLandlordsSection: React.FC<ForLandlordsSectionProps> = ({ onList
               onClick={onListProperty}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-brand-orange hover:bg-brand-orange-hover text-white text-sm font-bold transition-colors duration-150"
             >
-              <span>List Your Property</span>
+              <span>Register as a Landlord</span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>

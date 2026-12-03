@@ -67,7 +67,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMessage('');
     setIsLoading(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(role === 'landlord' ? 'landlord' : undefined);
     } catch (err: any) {
       setIsLoading(false);
       setErrorMessage(err?.message || 'Unable to start Google sign-in. Please try again.');
@@ -101,7 +101,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         await login(email, password);
         setSuccessMessage('Signed in successfully');
       } else {
-        await signup(fullName, email, password, safeRole, phone, { role_confirmed: false });
+        await signup(fullName, email, password, safeRole, phone, { role_confirmed: safeRole === 'landlord' });
         setSuccessMessage('Account created successfully');
       }
 
