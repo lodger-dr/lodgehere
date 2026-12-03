@@ -168,12 +168,18 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
 
     const schoolEl = document.createElement("div");
     schoolEl.className = "custom-pin-container cursor-pointer select-none";
-    schoolEl.innerHTML = `
-      <div class="custom-school-pin">
-        ${renderToStaticMarkup(<GraduationCap size={14} strokeWidth={2.5} />)}
-        <span>${school.short_name}</span>
-      </div>
-    `;
+
+    const schoolPin = document.createElement("div");
+    schoolPin.className = "custom-school-pin";
+    schoolPin.insertAdjacentHTML(
+      "beforeend",
+      renderToStaticMarkup(<GraduationCap size={14} strokeWidth={2.5} />)
+    );
+
+    const schoolLabel = document.createElement("span");
+    schoolLabel.textContent = school.short_name;
+    schoolPin.appendChild(schoolLabel);
+    schoolEl.appendChild(schoolPin);
 
     schoolMarkerRef.current = new Marker({ element: schoolEl, anchor: 'center' })
       .setLngLat([school.campus_longitude, school.campus_latitude])
@@ -196,11 +202,14 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
 
       const el = document.createElement("div");
       el.className = "custom-pin-container cursor-pointer select-none";
-      el.innerHTML = `
-        <div class="custom-price-pin ${isSelected ? "active" : ""}">
-          <span>₦${thousands}k</span>
-        </div>
-      `;
+
+      const pricePin = document.createElement("div");
+      pricePin.className = `custom-price-pin ${isSelected ? "active" : ""}`;
+
+      const priceLabel = document.createElement("span");
+      priceLabel.textContent = `₦${thousands}k`;
+      pricePin.appendChild(priceLabel);
+      el.appendChild(pricePin);
 
       el.addEventListener("click", (e) => {
         e.stopPropagation();
