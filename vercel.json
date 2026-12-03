@@ -1,5 +1,19 @@
 {
+  "headers": [
+    {
+      "source": "/(app/admin.*|app/landlord.*|app/onboarding.*|app/auth.*|app/get-started|app/account-conflict|oluwaferanmitheadmin)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

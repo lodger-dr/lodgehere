@@ -26,7 +26,7 @@ const FAQS = [
   {
     question: "How can I list my property?",
     answer:
-      "Select List Your Property, create a landlord account, and submit your lodge details. Submitted listings are reviewed by an administrator before going live."
+      "Select List Your Property, create a landlord account, and complete identity verification (KYC). Once approved, submit your lodge details and photos for property verification before going live."
   },
   {
     question: "Is LodgeHere free to use?",

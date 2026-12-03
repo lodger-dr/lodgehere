@@ -7,6 +7,8 @@ Allow: /cookies
 Allow: /data-deletion
 Disallow: /app/admin
 Disallow: /app/landlord
+Disallow: /app/auth
+Disallow: /app/get-started
 Disallow: /app/onboarding
 Disallow: /app/account-conflict
 Disallow: /oluwaferanmitheadmin

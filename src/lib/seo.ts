@@ -8,9 +8,9 @@ interface RouteSeoConfig {
 }
 
 const DEFAULT_SEO: RouteSeoConfig = {
-  title: "LodgeHere | Student Accommodation Discovery Around Campus",
+  title: "Student Lodges & Campus Accommodation | LodgeHere",
   description:
-    "Discover verified student lodges near ABSU, UNN, MOUAU, FUTO, IMSU, and UNIZIK. Browse by room type, price, and distance from campus, and contact landlords directly with zero agent fees.",
+    "Find verified student lodges near ABSU, UNN, MOUAU, FUTO, IMSU & UNIZIK. Filter by room type and price, and contact landlords directly with zero agent fees.",
   canonicalPath: "/",
   robots: "index, follow"
 };
@@ -22,9 +22,9 @@ function getSeoForRoute(route: string): RouteSeoConfig {
 
   if (route === "/app/explore" || route.startsWith("/app/lodges/")) {
     return {
-      title: "Explore Campus Lodges | LodgeHere",
+      title: "Explore Campus Lodges Near You | LodgeHere",
       description:
-        "Browse available student lodges around ABSU, UNN, MOUAU, FUTO, IMSU, and UNIZIK on an interactive campus map with direct landlord Phone and WhatsApp contact.",
+        "Browse verified student lodges around ABSU, UNN, MOUAU, FUTO, IMSU & UNIZIK on an interactive campus map with direct landlord Phone and WhatsApp contact.",
       canonicalPath: route,
       robots: "index, follow"
     };
@@ -66,7 +66,7 @@ function getSeoForRoute(route: string): RouteSeoConfig {
     };
   }
 
-  // Protected, onboarding, or internal routes should not be indexed
+  // Protected, auth, onboarding, or internal routes should not be indexed
   return {
     title: "LodgeHere | Student Accommodation Discovery",
     description: DEFAULT_SEO.description,
@@ -75,11 +75,11 @@ function getSeoForRoute(route: string): RouteSeoConfig {
   };
 }
 
-function upsertMeta(name: string, content: string): void {
-  let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+function upsertMeta(attr: "name" | "property", key: string, content: string): void {
+  let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
   if (!el) {
     el = document.createElement("meta");
-    el.name = name;
+    el.setAttribute(attr, key);
     document.head.appendChild(el);
   }
   el.content = content;
@@ -98,8 +98,15 @@ function upsertCanonical(href: string): void {
 export function applyRouteSeo(route: string): void {
   if (typeof document === "undefined") return;
   const seo = getSeoForRoute(route);
+  const canonicalUrl = `${CANONICAL_ORIGIN}${seo.canonicalPath === "/" ? "/" : seo.canonicalPath}`;
+
   document.title = seo.title;
-  upsertMeta("description", seo.description);
-  upsertMeta("robots", seo.robots);
-  upsertCanonical(`${CANONICAL_ORIGIN}${seo.canonicalPath === "/" ? "/" : seo.canonicalPath}`);
+  upsertMeta("name", "description", seo.description);
+  upsertMeta("name", "robots", seo.robots);
+  upsertMeta("property", "og:title", seo.title);
+  upsertMeta("property", "og:description", seo.description);
+  upsertMeta("property", "og:url", canonicalUrl);
+  upsertMeta("name", "twitter:title", seo.title);
+  upsertMeta("name", "twitter:description", seo.description);
+  upsertCanonical(canonicalUrl);
 }
