@@ -1,0 +1,836 @@
+﻿<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LodgeHere — Student Accommodation Engagement</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'DM Sans';
+        src: url('assets/fonts/dm-sans.woff2') format('woff2');
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        src: url('assets/fonts/plus-jakarta-sans.woff2') format('woff2');
+        font-weight: 600 800;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        --orange: #F45B2A;
+        --orange-text: #C43D12;
+        --charcoal: #24272B;
+        --charcoal-soft: #32363B;
+        --white: #FFFFFF;
+        --surface: #F8F9FA;
+        --border: #E5E7EB;
+        --muted: #525860;
+        --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--charcoal);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Strict mobile-safe zone for TikTok, Instagram Reels & WhatsApp Status */
+      .safe-area {
+        position: absolute;
+        top: 260px; bottom: 580px; left: 110px; right: 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .wordmark {
+        display: inline-flex;
+        align-items: baseline;
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .wordmark-light .wm-lodge { color: var(--charcoal); }
+      .wordmark-dark .wm-lodge { color: var(--white); }
+      .wm-here { color: var(--orange); }
+
+      /* Subtitle container inside mobile-safe area */
+      .subtitle-bar {
+        position: absolute;
+        left: 110px; right: 170px; bottom: 520px;
+        display: flex;
+        justify-content: center;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .subtitle-pill {
+        position: absolute;
+        bottom: 0;
+        background: rgba(36, 39, 43, 0.94);
+        color: #FFFFFF;
+        border: 2px solid rgba(244, 91, 42, 0.55);
+        border-radius: 16px;
+        padding: 16px 24px;
+        font-family: var(--font-body);
+        font-size: 29px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: center;
+        max-width: 810px;
+        opacity: 0;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      }
+
+      /* Scene 1: Hook (visible at frame 0) */
+      #scene-1 {
+        opacity: 1;
+        background: linear-gradient(165deg, #24272B 0%, #1C1F23 68%, #2E221E 100%);
+      }
+
+      .sun-glow {
+        position: absolute;
+        top: -120px;
+        right: -120px;
+        width: 680px;
+        height: 680px;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(244, 91, 42, 0.24) 0%, rgba(244, 91, 42, 0) 70%);
+      }
+
+      .hook-kicker {
+        display: inline-block;
+        align-self: flex-start;
+        background: var(--orange-text);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 12px 22px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+      }
+
+      .hook-headline {
+        font-family: var(--font-display);
+        font-size: 66px;
+        font-weight: 800;
+        line-height: 1.09;
+        letter-spacing: -0.025em;
+        color: var(--white);
+      }
+
+      .hook-headline .accent {
+        color: var(--orange);
+      }
+
+      .fee-ticket {
+        margin-top: 44px;
+        background: var(--white);
+        color: var(--charcoal);
+        border-radius: 20px;
+        padding: 30px 34px;
+        position: relative;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+        border-left: 10px solid var(--orange);
+      }
+
+      .fee-label {
+        font-size: 28px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .fee-amount {
+        font-family: var(--font-display);
+        font-size: 58px;
+        font-weight: 800;
+        color: var(--charcoal);
+        margin-top: 8px;
+      }
+
+      .fee-note {
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+
+      .fee-strike {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        top: 52%;
+        height: 10px;
+        background: var(--orange);
+        border-radius: 9999px;
+        transform: rotate(-4deg) scaleX(0);
+        transform-origin: left center;
+      }
+
+      /* Scene 2: Struggles */
+      #scene-2 {
+        background: var(--surface);
+      }
+
+      .s2-header {
+        font-family: var(--font-display);
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.12;
+        color: var(--charcoal);
+        letter-spacing: -0.02em;
+        margin-bottom: 38px;
+      }
+
+      .s2-header span {
+        color: var(--orange-text);
+      }
+
+      .struggle-list {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .struggle-card {
+        background: var(--white);
+        border: 2px solid var(--border);
+        border-radius: 20px;
+        padding: 28px 30px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        box-shadow: 0 10px 26px rgba(36, 39, 43, 0.06);
+      }
+
+      .struggle-num {
+        width: 66px;
+        height: 66px;
+        border-radius: 16px;
+        background: var(--charcoal);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 30px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .struggle-title {
+        font-family: var(--font-display);
+        font-size: 36px;
+        font-weight: 800;
+        color: var(--charcoal);
+        line-height: 1.18;
+      }
+
+      .struggle-sub {
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* Scene 3: Reflective Question */
+      #scene-3 {
+        background: var(--charcoal);
+      }
+
+      .s3-eyebrow {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--orange);
+        margin-bottom: 24px;
+      }
+
+      .s3-question {
+        font-family: var(--font-display);
+        font-size: 72px;
+        font-weight: 800;
+        line-height: 1.09;
+        letter-spacing: -0.025em;
+        color: var(--white);
+      }
+
+      .s3-bar {
+        width: 140px;
+        height: 10px;
+        border-radius: 9999px;
+        background: var(--orange);
+        margin-top: 40px;
+      }
+
+      /* Scene 4: Meet LodgeHere */
+      #scene-4 {
+        background: var(--white);
+      }
+
+      .s4-eyebrow {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--orange-text);
+        margin-bottom: 20px;
+      }
+
+      .s4-wordmark {
+        font-size: 112px;
+        margin-bottom: 32px;
+      }
+
+      .s4-campuses {
+        display: inline-block;
+        align-self: flex-start;
+        background: var(--charcoal);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        padding: 16px 24px;
+        border-radius: 14px;
+        margin-bottom: 30px;
+      }
+
+      .s4-claim {
+        font-family: var(--font-display);
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1.18;
+        color: var(--charcoal);
+        border-left: 8px solid var(--orange);
+        padding-left: 24px;
+      }
+
+      /* Scene 5: Real Platform Demo */
+      #scene-5 {
+        background: var(--surface);
+      }
+
+      .s5-safe {
+        top: 265px; bottom: 580px;
+        justify-content: flex-start;
+        align-items: center;
+      }
+
+      .s5-top-label {
+        background: var(--charcoal);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 30px;
+        font-weight: 800;
+        padding: 14px 24px;
+        border-radius: 14px;
+        margin-bottom: 24px;
+        text-align: center;
+        position: relative;
+        min-height: 70px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .s5-label-text {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .phone-frame {
+        position: relative;
+        width: 420px; height: 870px;
+        background: var(--charcoal);
+        border-radius: 42px;
+        padding: 14px;
+        box-shadow: 0 28px 64px rgba(36, 39, 43, 0.22);
+        border: 4px solid #3A3F45;
+      }
+
+      .phone-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 30px;
+        overflow: hidden;
+        background: var(--white);
+      }
+
+      .phone-shot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        opacity: 0;
+      }
+
+      .tap-ring {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        width: 88px;
+        height: 88px;
+        margin-left: -44px;
+        margin-top: -44px;
+        border-radius: 9999px;
+        border: 6px solid var(--orange);
+        background: rgba(244, 91, 42, 0.22);
+        opacity: 0;
+        transform: scale(0.5);
+        z-index: 10;
+      }
+
+      .zero-badge {
+        position: absolute;
+        bottom: 32px;
+        left: 20px;
+        right: 20px;
+        background: var(--orange-text);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 800;
+        text-align: center;
+        padding: 16px 18px;
+        border-radius: 14px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        opacity: 0;
+        z-index: 15;
+      }
+
+      /* Scene 6: Final Engagement CTA */
+      #scene-6 {
+        background: var(--charcoal);
+      }
+
+      .s6-card {
+        background: var(--charcoal-soft);
+        border: 3px solid var(--orange);
+        border-radius: 28px;
+        padding: 44px 38px;
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.35);
+      }
+
+      .s6-kicker {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--orange);
+        margin-bottom: 20px;
+      }
+
+      .s6-question {
+        font-family: var(--font-display);
+        font-size: 60px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--white);
+        margin-bottom: 34px;
+      }
+
+      .s6-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 40px;
+      }
+
+      .s6-pill {
+        background: var(--orange-text);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        padding: 12px 22px;
+        border-radius: 12px;
+      }
+
+      .s6-pill-outline {
+        background: transparent;
+        color: var(--white);
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        padding: 12px 22px;
+        border-radius: 12px;
+      }
+
+      .s6-wordmark {
+        font-size: 72px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="40"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Audio Layer -->
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="40"
+        data-track-index="10"
+        data-volume="0.34"
+        src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"
+      ></audio>
+      <audio
+        id="sfx-hook"
+        data-start="0.1"
+        data-duration="0.19"
+        data-track-index="11"
+        data-volume="0.7"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-strike"
+        data-start="2.5"
+        data-duration="0.50"
+        data-track-index="12"
+        data-volume="0.55"
+        src="assets/sfx/interface/error_005.ogg"
+      ></audio>
+      <audio
+        id="sfx-card-1"
+        data-start="5.0"
+        data-duration="0.11"
+        data-track-index="13"
+        data-volume="0.65"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-card-2"
+        data-start="7.0"
+        data-duration="0.11"
+        data-track-index="14"
+        data-volume="0.65"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-card-3"
+        data-start="9.0"
+        data-duration="0.11"
+        data-track-index="15"
+        data-volume="0.65"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-question"
+        data-start="12.1"
+        data-duration="0.13"
+        data-track-index="16"
+        data-volume="0.6"
+        src="assets/sfx/interface/bong_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-reveal"
+        data-start="17.0"
+        data-duration="1.5"
+        data-track-index="17"
+        data-volume="0.72"
+        src="assets/sfx/impact/impactBell_heavy_000.ogg"
+      ></audio>
+      <audio
+        id="sfx-tap"
+        data-start="25.5"
+        data-duration="0.05"
+        data-track-index="18"
+        data-volume="0.7"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+      <audio
+        id="sfx-outro"
+        data-start="33.5"
+        data-duration="0.19"
+        data-track-index="19"
+        data-volume="0.68"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+
+      <!-- Scene 1: Hook (0s - 4.5s) -->
+      <section id="scene-1" class="scene clip" data-start="0" data-duration="4.5" data-track-index="0">
+        <div class="sun-glow"></div>
+        <div class="safe-area">
+          <div class="hook-kicker">Campus Lodge Reality</div>
+          <h1 class="hook-headline">
+            Paying an agent <span class="accent">&#8358;5,000</span> just to walk you down the same street?
+          </h1>
+          <div id="fee-ticket" class="fee-ticket">
+            <div class="fee-label">Inspection Fee</div>
+            <div class="fee-amount">&#8358;5,000</div>
+            <div class="fee-note">For a lodge 3 minutes from gate</div>
+            <div id="fee-strike" class="fee-strike"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 2: Relatable Campus Struggles (4.5s - 12.0s) -->
+      <section id="scene-2" class="scene clip" data-start="4.5" data-duration="7.5" data-track-index="0">
+        <div class="safe-area">
+          <h2 class="s2-header">
+            Every semester, <span>same story...</span>
+          </h2>
+          <div class="struggle-list">
+            <div id="scard-1" class="struggle-card">
+              <div class="struggle-num">01</div>
+              <div>
+                <div class="struggle-title">Trekking 40 mins from gate</div>
+                <div class="struggle-sub">Hot afternoon sun. Zero shade.</div>
+              </div>
+            </div>
+            <div id="scard-2" class="struggle-card">
+              <div class="struggle-num">02</div>
+              <div>
+                <div class="struggle-title">"24/7 light" = pure vibes</div>
+                <div class="struggle-sub">NEPA took it three days ago.</div>
+              </div>
+            </div>
+            <div id="scard-3" class="struggle-card">
+              <div class="struggle-num">03</div>
+              <div>
+                <div class="struggle-title">Same lodge, 3 agents</div>
+                <div class="struggle-sub">Same compound. Triple the fee.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 3: Reflective Question (12.0s - 17.0s) -->
+      <section id="scene-3" class="scene clip" data-start="12" data-duration="5" data-track-index="0">
+        <div class="safe-area">
+          <div class="s3-eyebrow">Be honest</div>
+          <h2 class="s3-question" data-hold>
+            Why is finding a student lodge still this stressful?
+          </h2>
+          <div class="s3-bar"></div>
+        </div>
+      </section>
+
+      <!-- Scene 4: Meet LodgeHere (17.0s - 22.0s) -->
+      <section id="scene-4" class="scene clip" data-start="17" data-duration="5" data-track-index="0">
+        <div class="safe-area">
+          <div class="s4-eyebrow">Meet</div>
+          <div id="s4-wm" class="wordmark wordmark-light s4-wordmark">
+            <span class="wm-lodge">Lodge</span><span class="wm-here">Here</span>
+          </div>
+          <div id="s4-campuses" class="s4-campuses">ABSU &middot; UNN &middot; MOUAU &middot; FUTO &middot; IMSU</div>
+          <p id="s4-claim" class="s4-claim">
+            Direct from campus gate to landlord.
+          </p>
+        </div>
+      </section>
+
+      <!-- Scene 5: Real Platform Demo (22.0s - 33.5s) -->
+      <section id="scene-5" class="scene clip" data-start="22" data-duration="11.5" data-track-index="0">
+        <div class="safe-area s5-safe">
+          <div class="s5-top-label">
+            <span id="s5-lbl-1" class="s5-label-text">1. Pick your campus &amp; room type</span>
+            <span id="s5-lbl-2" class="s5-label-text">2. Explore 5&#8211;10 mi from gate</span>
+            <span id="s5-lbl-3" class="s5-label-text">3. Message landlord directly</span>
+          </div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <img
+                id="shot-landing"
+                class="phone-shot"
+                src="assets/screenshots/landing-mobile.png"
+                alt="LodgeHere landing page with campus and room type selector"
+              />
+              <img
+                id="shot-explore"
+                class="phone-shot"
+                src="assets/screenshots/explore-mobile.png"
+                alt="LodgeHere Explore map anchored to UNN campus gate"
+              />
+              <img
+                id="shot-steps"
+                class="phone-shot"
+                src="assets/screenshots/howitworks-mobile.png"
+                alt="LodgeHere three steps showing 5 campuses, 5-10 mi gate radius, and zero broker fee"
+              />
+              <div id="tap-ring" class="tap-ring"></div>
+              <div id="zero-badge" class="zero-badge">&#8358;0 Broker Fee &bull; WhatsApp &amp; Phone</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 6: Final Engagement CTA (33.5s - 40.0s) -->
+      <section id="scene-6" class="scene clip" data-start="33.5" data-duration="6.5" data-track-index="0">
+        <div class="safe-area">
+          <div class="s6-card">
+            <div class="s6-kicker">Your Turn</div>
+            <h2 class="s6-question">
+              What's the hardest part of finding a student lodge?
+            </h2>
+            <div class="s6-actions">
+              <span class="s6-pill">Comment below</span>
+              <span class="s6-pill-outline">Share with friends</span>
+              <span class="s6-pill-outline">Follow LodgeHere</span>
+            </div>
+            <div class="wordmark wordmark-dark s6-wordmark">
+              <span class="wm-lodge">Lodge</span><span class="wm-here">Here</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile-Safe Subtitles -->
+      <div class="subtitle-bar">
+        <div id="sub-1" class="subtitle-pill">
+          Paying an agent &#8358;5,000 just to walk you down the same street?
+        </div>
+        <div id="sub-2" class="subtitle-pill">
+          Trekking from gate, "steady light" vibes, and 3 agents on one lodge.
+        </div>
+        <div id="sub-3" class="subtitle-pill">
+          Why is finding a student lodge still this stressful?
+        </div>
+        <div id="sub-4" class="subtitle-pill">
+          Meet LodgeHere — built for ABSU, UNN, MOUAU, FUTO &amp; IMSU.
+        </div>
+        <div id="sub-5a" class="subtitle-pill">
+          Pick your campus &amp; check real distances from your school gate.
+        </div>
+        <div id="sub-5b" class="subtitle-pill">
+          Message the landlord on WhatsApp or phone — &#8358;0 broker fee.
+        </div>
+        <div id="sub-6" class="subtitle-pill">
+          What's the hardest part of finding a student lodge? Comment &amp; share!
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: 0.0s - 4.5s (frame 0 already has headline visible!)
+      tl.set("#scene-1", { opacity: 1 }, 0)
+        .fromTo("#fee-ticket", { y: 40, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 0.9)
+        .to("#fee-strike", { scaleX: 1, duration: 0.35, ease: "power2.out" }, 2.5)
+        .to("#sub-1", { opacity: 1, duration: 0.2 }, 0.05)
+        .to("#sub-1", { opacity: 0, duration: 0.2 }, 4.25)
+        .to("#scene-1", { opacity: 0, duration: 0.25 }, 4.25);
+
+      // Scene 2: 4.5s - 12.0s (beat-grid cards at 5.03s, 7.02s, 9.02s)
+      tl.set("#scene-2", { opacity: 1 }, 4.45)
+        .fromTo("#scene-2 .s2-header", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 4.5)
+        .fromTo("#scard-1", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 5.03) // beat-grid: 5.03s
+        .fromTo("#scard-2", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 7.02) // beat-grid: 7.02s
+        .fromTo("#scard-3", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 9.02) // beat-grid: 9.02s
+        .to("#sub-2", { opacity: 1, duration: 0.2 }, 4.6)
+        .to("#sub-2", { opacity: 0, duration: 0.2 }, 11.75)
+        .to("#scene-2", { opacity: 0, duration: 0.25 }, 11.75);
+
+      // Scene 3: 12.0s - 17.0s
+      tl.set("#scene-3", { opacity: 1 }, 11.95)
+        .fromTo("#scene-3 .s3-eyebrow", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 12.05)
+        .fromTo("#scene-3 .s3-question", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 12.2)
+        .fromTo("#scene-3 .s3-bar", { scaleX: 0 }, { scaleX: 1, transformOrigin: "left center", duration: 0.45, ease: "power2.out" }, 12.7)
+        .to("#scene-3 .s3-bar", { width: 240, duration: 0.8, ease: "power2.inOut" }, 14.4)
+        .to("#sub-3", { opacity: 1, duration: 0.2 }, 12.1)
+        .to("#sub-3", { opacity: 0, duration: 0.2 }, 16.75)
+        .to("#scene-3", { opacity: 0, duration: 0.25 }, 16.75);
+
+      // Scene 4: 17.0s - 22.0s (beat-locked: 17.02s)
+      tl.set("#scene-4", { opacity: 1 }, 16.95)
+        .fromTo("#scene-4 .s4-eyebrow", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 17.0)
+        .fromTo("#s4-wm", { y: 36, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 17.02) // beat-locked: 17.02s
+        .fromTo("#s4-campuses", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 18.2)
+        .fromTo("#s4-claim", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 19.1)
+        .to("#sub-4", { opacity: 1, duration: 0.2 }, 17.15)
+        .to("#sub-4", { opacity: 0, duration: 0.2 }, 21.75)
+        .to("#scene-4", { opacity: 0, duration: 0.25 }, 21.75);
+
+      // Scene 5: 22.0s - 33.5s (Real Screenshots)
+      tl.set("#scene-5", { opacity: 1 }, 21.95)
+        .fromTo("#scene-5 .phone-frame", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 22.0)
+        .to("#s5-lbl-1", { opacity: 1, duration: 0.25 }, 22.1)
+        .to("#shot-landing", { opacity: 1, duration: 0.35 }, 22.1)
+        .fromTo("#tap-ring", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.15, duration: 0.3, ease: "power2.out" }, 25.5)
+        .to("#tap-ring", { opacity: 0, scale: 1.5, duration: 0.25 }, 25.8)
+        .to("#s5-lbl-1", { opacity: 0, duration: 0.2 }, 25.85)
+        .to("#s5-lbl-2", { opacity: 1, duration: 0.25 }, 26.0)
+        .to("#shot-landing", { opacity: 0, duration: 0.3 }, 25.95)
+        .to("#shot-explore", { opacity: 1, duration: 0.35 }, 26.0)
+        .to("#s5-lbl-2", { opacity: 0, duration: 0.2 }, 29.85)
+        .to("#s5-lbl-3", { opacity: 1, duration: 0.25 }, 30.0)
+        .to("#shot-explore", { opacity: 0, duration: 0.3 }, 29.95)
+        .to("#shot-steps", { opacity: 1, duration: 0.35 }, 30.0)
+        .fromTo("#zero-badge", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 30.5)
+        .to("#sub-5a", { opacity: 1, duration: 0.2 }, 22.2)
+        .to("#sub-5a", { opacity: 0, duration: 0.2 }, 27.6)
+        .to("#sub-5b", { opacity: 1, duration: 0.2 }, 27.8)
+        .to("#sub-5b", { opacity: 0, duration: 0.2 }, 33.25)
+        .to("#scene-5", { opacity: 0, duration: 0.25 }, 33.25);
+
+      // Scene 6: 33.5s - 40.0s (Final Engagement CTA)
+      tl.set("#scene-6", { opacity: 1 }, 33.45)
+        .fromTo("#scene-6 .s6-card", { y: 36, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 33.5)
+        .fromTo("#scene-6 .s6-actions", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 34.4)
+        .to("#sub-6", { opacity: 1, duration: 0.2 }, 33.7)
+        .to("#sub-6", { opacity: 0, duration: 0.25 }, 39.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+

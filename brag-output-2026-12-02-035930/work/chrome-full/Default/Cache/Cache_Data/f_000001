@@ -1,0 +1,715 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>LodgeHere 3D Ad</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@500;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #24272B;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  #gl {
+    position: absolute; inset: 0; width: 1080px; height: 1920px; display: block;
+  }
+  /* Top subtle brand pill in product scenes */
+  #top-badge {
+    position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+    background: rgba(36, 39, 43, 0.88);
+    border: 2px solid rgba(244, 91, 42, 0.7);
+    color: #FFFFFF; padding: 14px 30px; border-radius: 999px;
+    font-size: 28px; font-weight: 800; letter-spacing: 0.02em;
+    opacity: 0; transition: none; pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+  #top-badge span.orange { color: #F45B2A; }
+
+  /* Synchronized Subtitles */
+  #subtitle-wrap {
+    position: absolute; bottom: 260px; left: 64px; right: 64px;
+    display: flex; justify-content: center; pointer-events: none;
+    opacity: 0;
+  }
+  #subtitle-box {
+    background: rgba(24, 26, 30, 0.90);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-left: 8px solid #F45B2A;
+    color: #FFFFFF;
+    padding: 24px 34px;
+    border-radius: 22px;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.32;
+    text-align: center;
+    box-shadow: 0 20px 44px rgba(0,0,0,0.45);
+    max-width: 940px;
+  }
+
+  /* Final End-Card Overlay (Scene 6) */
+  #endcard {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 180px 72px 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .wordmark {
+    font-size: 112px; font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+    margin-bottom: 26px;
+    text-shadow: 0 14px 36px rgba(0,0,0,0.45);
+  }
+  .wordmark .lodge { color: #FFFFFF; }
+  .wordmark .here { color: #F45B2A; }
+  .tagline {
+    font-size: 42px; font-weight: 700; color: #FFFFFF;
+    text-align: center; line-height: 1.28;
+    margin-bottom: 54px;
+    opacity: 0.95;
+  }
+  .question-card {
+    background: #F45B2A;
+    color: #FFFFFF;
+    padding: 34px 44px;
+    border-radius: 28px;
+    font-size: 40px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.28;
+    box-shadow: 0 24px 56px rgba(244, 91, 42, 0.38);
+    border: 3px solid rgba(255,255,255,0.22);
+    max-width: 880px;
+  }
+  .question-label {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.88);
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+
+<div id="top-badge">Lodge<span class="orange">Here</span> &middot; Student Living</div>
+
+<div id="subtitle-wrap">
+  <div id="subtitle-box"></div>
+</div>
+
+<div id="endcard">
+  <div class="wordmark"><span class="lodge">Lodge</span><span class="here">Here</span></div>
+  <div class="tagline">Finding your next lodge starts here.</div>
+  <div class="question-card">
+    <span class="question-label">Tell us in the comments</span>
+    What's your biggest lodge-hunting struggle?
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+
+const W = 1080, H = 1920;
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#FFE8D6');
+scene.fog = new THREE.Fog('#FFE8D6', 14, 34);
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
+camera.position.set(0, 2.2, 7.2);
+
+// Lighting
+const hemiLight = new THREE.HemisphereLight('#FFF5EB', '#24272B', 1.15);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight('#FFF0DD', 2.2);
+keyLight.position.set(4, 8, 5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 25;
+keyLight.shadow.camera.left = -6;
+keyLight.shadow.camera.right = 6;
+keyLight.shadow.camera.top = 6;
+keyLight.shadow.camera.bottom = -6;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight('#F45B2A', 1.1);
+rimLight.position.set(-4, 4, -4);
+scene.add(rimLight);
+
+// Ground
+const groundMat = new THREE.MeshStandardMaterial({ color: '#E9DFD5', roughness: 0.85 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Helper: CanvasTexture builder
+function makeSignTexture(bg, border, title, sub, titleColor = '#FFFFFF', subColor = '#F45B2A') {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 492, 236, 28);
+  ctx.fill();
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = border;
+  ctx.stroke();
+  ctx.fillStyle = titleColor;
+  ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, 256, 118);
+  if (sub) {
+    ctx.fillStyle = subColor;
+    ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(sub, 256, 184);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// ==========================================
+// 1. CONSISTENT 3D STUDENT CHARACTER ("CHIDI")
+// ==========================================
+const chidi = new THREE.Group();
+scene.add(chidi);
+
+const skinMat = new THREE.MeshStandardMaterial({ color: '#6B3E26', roughness: 0.55 });
+const hairMat = new THREE.MeshStandardMaterial({ color: '#17171A', roughness: 0.88 });
+const hoodieMat = new THREE.MeshStandardMaterial({ color: '#24272B', roughness: 0.65 });
+const orangeMat = new THREE.MeshStandardMaterial({ color: '#F45B2A', roughness: 0.42 });
+const whiteMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.45 });
+const jeansMat = new THREE.MeshStandardMaterial({ color: '#1E2430', roughness: 0.72 });
+const silverMat = new THREE.MeshStandardMaterial({ color: '#D4D8DF', metalness: 0.75, roughness: 0.25 });
+const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.2 });
+const eyePupilMat = new THREE.MeshStandardMaterial({ color: '#1A110B', roughness: 0.15 });
+
+const pelvis = new THREE.Group();
+pelvis.position.y = 1.05;
+chidi.add(pelvis);
+
+// Torso (Hoodie)
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.52, 8, 20), hoodieMat);
+torso.position.y = 0.45;
+torso.scale.set(1.08, 1.0, 0.78);
+torso.castShadow = true;
+pelvis.add(torso);
+
+// Orange hoodie chest stripe & collar trim
+const chestStripe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.58, 0.52), orangeMat);
+chestStripe.position.set(0, 0.45, 0.02);
+pelvis.add(chestStripe);
+
+const collar = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.055, 10, 24), orangeMat);
+collar.rotation.x = Math.PI / 2;
+collar.position.set(0, 0.84, 0.02);
+pelvis.add(collar);
+
+// Backpack (consistent accessory)
+const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.24), hoodieMat);
+backpack.position.set(0, 0.48, -0.28);
+backpack.castShadow = true;
+pelvis.add(backpack);
+const bpAccent = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.26), orangeMat);
+bpAccent.position.set(0, 0.56, -0.29);
+pelvis.add(bpAccent);
+
+// Neck + Head Group
+const headGroup = new THREE.Group();
+headGroup.position.set(0, 0.96, 0.02);
+pelvis.add(headGroup);
+
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.18, 16), skinMat);
+neck.position.y = 0.04;
+headGroup.add(neck);
+
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 24, 24), skinMat);
+head.position.y = 0.31;
+head.scale.set(0.95, 1.04, 0.98);
+head.castShadow = true;
+headGroup.add(head);
+
+// Ears
+[-1, 1].forEach(side => {
+  const ear = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), skinMat);
+  ear.position.set(side * 0.29, 0.30, -0.02);
+  ear.scale.set(0.55, 1.0, 0.8);
+  headGroup.add(ear);
+});
+
+// Consistent Short Tapered Afro Hair
+const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.325, 24, 20, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+hairTop.position.set(0, 0.35, -0.02);
+hairTop.rotation.x = -0.18;
+headGroup.add(hairTop);
+
+// Nose
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), skinMat);
+nose.position.set(0, 0.28, 0.295);
+nose.scale.set(1.15, 0.85, 0.9);
+headGroup.add(nose);
+
+// Expressive Eyes & Eyebrows
+const leftEye = new THREE.Group(); leftEye.position.set(-0.105, 0.34, 0.265);
+const rightEye = new THREE.Group(); rightEye.position.set(0.105, 0.34, 0.265);
+[leftEye, rightEye].forEach(eyeG => {
+  const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), eyeWhiteMat);
+  sclera.scale.set(1.0, 1.05, 0.55);
+  eyeG.add(sclera);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), eyePupilMat);
+  pupil.position.z = 0.024;
+  pupil.scale.set(1, 1, 0.5);
+  eyeG.add(pupil);
+  const glint = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), whiteMat);
+  glint.position.set(0.012, 0.014, 0.036);
+  eyeG.add(glint);
+  headGroup.add(eyeG);
+});
+
+const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.022, 0.03), hairMat);
+leftBrow.position.set(-0.105, 0.425, 0.275);
+const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.022, 0.03), hairMat);
+rightBrow.position.set(0.105, 0.425, 0.275);
+headGroup.add(leftBrow, rightBrow);
+
+// Mouth (scalable smile / O / grimace)
+const mouthMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.3 });
+const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.015, 8, 16, Math.PI), mouthMat);
+mouth.position.set(0, 0.205, 0.275);
+mouth.rotation.z = Math.PI;
+headGroup.add(mouth);
+
+const mouthO = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.013, 10, 18), new THREE.MeshStandardMaterial({ color: '#1A0B08', roughness: 0.4 }));
+mouthO.position.set(0, 0.195, 0.282);
+mouthO.visible = false;
+headGroup.add(mouthO);
+
+const mouthFrown = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.075, 4, 8), new THREE.MeshStandardMaterial({ color: '#1A0B08', roughness: 0.4 }));
+mouthFrown.rotation.z = Math.PI / 2;
+mouthFrown.position.set(0, 0.195, 0.282);
+mouthFrown.visible = false;
+headGroup.add(mouthFrown);
+
+// Arms
+function makeArm(side) {
+  const armPivot = new THREE.Group();
+  armPivot.position.set(side * 0.40, 0.72, 0);
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.34, 6, 12), hoodieMat);
+  upper.position.y = -0.20;
+  upper.castShadow = true;
+  armPivot.add(upper);
+
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.09, 0.07, 14), orangeMat);
+  cuff.position.y = -0.40;
+  armPivot.add(cuff);
+
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 12), skinMat);
+  hand.position.y = -0.48;
+  armPivot.add(hand);
+
+  if (side === -1) {
+    // Silver wristwatch on left wrist
+    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.035, 16), silverMat);
+    watch.position.y = -0.425;
+    armPivot.add(watch);
+  }
+  return { armPivot, hand };
+}
+const leftArm = makeArm(-1);
+const rightArm = makeArm(1);
+pelvis.add(leftArm.armPivot, rightArm.armPivot);
+
+// Admission letter prop in right hand (Scene 1 & 2)
+const letterMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.015), whiteMat);
+letterMesh.position.set(0, -0.56, 0.08);
+letterMesh.rotation.x = -0.35;
+const letterSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 14), orangeMat);
+letterSeal.rotation.x = Math.PI / 2;
+letterSeal.position.set(0, -0.58, 0.09);
+rightArm.armPivot.add(letterMesh, letterSeal);
+
+// Legs & Sneakers
+function makeLeg(side) {
+  const legPivot = new THREE.Group();
+  legPivot.position.set(side * 0.16, 0.06, 0);
+  const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.62, 6, 12), jeansMat);
+  leg.position.y = -0.42;
+  leg.castShadow = true;
+  legPivot.add(leg);
+
+  const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.34), orangeMat);
+  shoe.position.set(0, -0.84, 0.06);
+  shoe.castShadow = true;
+  legPivot.add(shoe);
+
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.045, 0.355), whiteMat);
+  sole.position.set(0, -0.90, 0.06);
+  legPivot.add(sole);
+  return legPivot;
+}
+const leftLeg = makeLeg(-1);
+const rightLeg = makeLeg(1);
+pelvis.add(leftLeg, rightLeg);
+
+// ==========================================
+// 2. ENVIRONMENT PROPS
+// ==========================================
+// Campus Gate (Scene 1)
+const gateGroup = new THREE.Group();
+scene.add(gateGroup);
+const pillarMat = new THREE.MeshStandardMaterial({ color: '#F5EFEA', roughness: 0.7 });
+[-1.95, 1.95].forEach(x => {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.2, 0.7), pillarMat);
+  p.position.set(x, 2.1, -3.5);
+  p.castShadow = true;
+  gateGroup.add(p);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.25, 0.88), orangeMat);
+  cap.position.set(x, 4.25, -3.5);
+  gateGroup.add(cap);
+});
+const archSignTex = makeSignTexture('#24272B', '#F45B2A', 'CAMPUS GATE', 'ADMITTED', '#FFFFFF', '#F45B2A');
+const archSign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.82, 0.35), new THREE.MeshStandardMaterial({ map: archSignTex }));
+archSign.position.set(0, 4.0, -3.5);
+gateGroup.add(archSign);
+
+// Stylized trees
+const trunkMat = new THREE.MeshStandardMaterial({ color: '#5A3B28', roughness: 0.9 });
+const leafMat = new THREE.MeshStandardMaterial({ color: '#2F7D4C', roughness: 0.8 });
+[[-4.2, -5.0], [4.4, -4.8], [-3.8, -8.5], [3.6, -9.0]].forEach(([tx, tz]) => {
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.8, 10), trunkMat);
+  tr.position.set(tx, 0.9, tz);
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 14), leafMat);
+  crown.position.set(tx, 2.3, tz);
+  crown.castShadow = true;
+  gateGroup.add(tr, crown);
+});
+
+// Thought Bubble / Question Mark (Scene 2)
+const shockGroup = new THREE.Group();
+scene.add(shockGroup);
+const qTex = makeSignTexture('#24272B', '#F45B2A', 'NO LODGE?!', 'WHERE I WAN SLEEP?', '#FFFFFF', '#F45B2A');
+const qPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.78), new THREE.MeshBasicMaterial({ map: qTex, transparent: true }));
+qPlane.position.set(0, 2.75, 0.15);
+shockGroup.add(qPlane);
+
+// Frustration Signs (Scene 3)
+const chaosGroup = new THREE.Group();
+scene.add(chaosGroup);
+const signConfigs = [
+  { t: 'AGENT FEE', s: '₦20,000?!', bg: '#24272B', bd: '#F45B2A', pos: [-1.4, 2.5, -0.8] },
+  { t: 'NO VACANCY', s: 'TRY NEXT STREET', bg: '#F45B2A', bd: '#FFFFFF', pos: [1.45, 2.9, -0.5] },
+  { t: 'NO WATER', s: 'STILL PAY AGENT', bg: '#24272B', bd: '#F45B2A', pos: [-1.1, 1.5, 0.8] },
+  { t: 'WALK 40 MIN', s: 'UNDER HOT SUN', bg: '#24272B', bd: '#FFFFFF', pos: [1.3, 1.7, 0.9] }
+];
+const chaosSigns = signConfigs.map(cfg => {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(1.38, 0.68, 0.08),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(cfg.bg, cfg.bd, cfg.t, cfg.s) })
+  );
+  m.position.set(...cfg.pos);
+  chaosGroup.add(m);
+  return { mesh: m, base: [...cfg.pos] };
+});
+
+// ==========================================
+// 3. 3D SMARTPHONE WITH REAL LODGEHERE UI
+// ==========================================
+const texLoader = new THREE.TextureLoader();
+const uiTexHero = texLoader.load('./ui/ui-landing-hero.png');
+const uiTexSteps = texLoader.load('./ui/ui-landing-steps.png');
+const uiTexExplore = texLoader.load('./ui/ui-explore-map.png');
+[uiTexHero, uiTexSteps, uiTexExplore].forEach(tx => { tx.colorSpace = THREE.SRGBColorSpace; });
+
+const phoneGroup = new THREE.Group();
+scene.add(phoneGroup);
+
+const phoneBody = new THREE.Mesh(
+  new THREE.BoxGeometry(1.38, 2.86, 0.11),
+  new THREE.MeshStandardMaterial({ color: '#181A1E', metalness: 0.6, roughness: 0.25 })
+);
+phoneBody.castShadow = true;
+phoneGroup.add(phoneBody);
+
+const phoneBezel = new THREE.Mesh(
+  new THREE.BoxGeometry(1.32, 2.80, 0.115),
+  new THREE.MeshStandardMaterial({ color: '#0B0C0E', roughness: 0.2 })
+);
+phoneGroup.add(phoneBezel);
+
+const screenMat = new THREE.MeshBasicMaterial({ map: uiTexHero });
+const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 2.68), screenMat);
+phoneScreen.position.z = 0.06;
+phoneGroup.add(phoneScreen);
+
+// Orange tap ripple indicator on phone screen
+const tapRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.06, 0.11, 24),
+  new THREE.MeshBasicMaterial({ color: '#F45B2A', transparent: true, opacity: 0, side: THREE.DoubleSide })
+);
+tapRing.position.set(0.0, 0.25, 0.068);
+phoneGroup.add(tapRing);
+
+// ==========================================
+// 4. SUBTITLES & PURE TIME-BASED RENDERER
+// ==========================================
+const SUBTITLES = [
+  { s: 0.3, e: 5.2, text: 'Admission letter don land! University life, here I come!' },
+  { s: 5.7, e: 10.2, text: 'Wait oh... where I wan sleep tonight? I no even get lodge!' },
+  { s: 10.8, e: 18.2, text: 'Agent go collect inspection fee, walk you under hot sun, still show you room wey no get water!' },
+  { s: 18.8, e: 22.8, text: 'Until I open LodgeHere. No middlemen, no street-by-street stress.' },
+  { s: 23.2, e: 30.2, text: 'Just pick your campus, check real distances from your gate, and message landlords directly.' },
+  { s: 30.8, e: 35.8, text: 'LodgeHere. Finding your next lodge starts here.' }
+];
+
+const subWrap = document.getElementById('subtitle-wrap');
+const subBox = document.getElementById('subtitle-box');
+const topBadge = document.getElementById('top-badge');
+const endcard = document.getElementById('endcard');
+
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const lerp = (a, b, t) => a + (b - a) * clamp01(t);
+const smooth = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+
+const BEAT = 60 / 108;
+
+window.renderAtTime = function(t) {
+  const beatPhase = (t / BEAT) * Math.PI * 2;
+
+  // Blinking eyes every ~3.2s
+  const blinkCycle = t % 3.2;
+  const blinkScale = (blinkCycle > 3.05) ? Math.max(0.08, Math.abs(Math.cos((blinkCycle - 3.05) / 0.15 * Math.PI))) : 1.0;
+  leftEye.scale.y = blinkScale;
+  rightEye.scale.y = blinkScale;
+
+  // Defaults
+  gateGroup.visible = false;
+  shockGroup.visible = false;
+  chaosGroup.visible = false;
+  phoneGroup.visible = false;
+  letterMesh.visible = false;
+  letterSeal.visible = false;
+  topBadge.style.opacity = 0;
+  endcard.style.opacity = 0;
+  tapRing.material.opacity = 0;
+
+  // Reset character pose
+  chidi.position.set(0, 0, 0);
+  chidi.rotation.set(0, 0, 0);
+  pelvis.position.y = 1.05;
+  pelvis.rotation.set(0, 0, 0);
+  headGroup.rotation.set(0, 0, 0);
+  leftArm.armPivot.rotation.set(0, 0, 0.14);
+  rightArm.armPivot.rotation.set(0, 0, -0.14);
+  leftLeg.rotation.set(0, 0, 0);
+  rightLeg.rotation.set(0, 0, 0);
+  leftBrow.position.y = 0.425; leftBrow.rotation.z = 0;
+  rightBrow.position.y = 0.425; rightBrow.rotation.z = 0;
+    mouth.visible = true;
+  mouthO.visible = false;
+  mouthFrown.visible = false;
+  mouth.scale.set(1, 1, 1);
+  mouth.rotation.z = Math.PI;
+
+  if (t < 5.5) {
+    // SCENE 1: Admission Hype (0 - 5.5s)
+    const p = smooth(t / 5.5);
+    scene.background.set('#FFE8D6');
+    scene.fog.color.set('#FFE8D6');
+    groundMat.color.set('#E9DFD5');
+    gateGroup.visible = true;
+    letterMesh.visible = true;
+    letterSeal.visible = true;
+
+    const bounce = Math.abs(Math.sin(beatPhase * 0.5)) * 0.14;
+    pelvis.position.y = 1.05 + bounce;
+    chidi.rotation.y = Math.sin(t * 2.2) * 0.18;
+    rightArm.armPivot.rotation.set(-1.35 + Math.sin(beatPhase) * 0.15, 0, -0.25);
+    leftArm.armPivot.rotation.set(-0.4 + Math.cos(beatPhase) * 0.15, 0, 0.35);
+    leftLeg.rotation.x = Math.sin(beatPhase * 0.5) * 0.18;
+    rightLeg.rotation.x = -Math.sin(beatPhase * 0.5) * 0.18;
+    headGroup.rotation.z = Math.sin(t * 3.0) * 0.08;
+    leftBrow.position.y = 0.445; rightBrow.position.y = 0.445;
+
+    camera.position.set(lerp(0.45, 0.0, p), lerp(2.25, 2.0, p), lerp(7.2, 5.6, p));
+    camera.lookAt(0, 1.65, 0);
+
+  } else if (t < 10.5) {
+    // SCENE 2: No Lodge Realization (5.5 - 10.5s)
+    const lt = t - 5.5;
+    const p = smooth(lt / 1.2);
+    scene.background.set('#2D2528');
+    scene.fog.color.set('#2D2528');
+    groundMat.color.set('#221D20');
+    gateGroup.visible = true;
+    shockGroup.visible = true;
+
+    // Shocked expression
+    mouth.visible = false; mouthO.visible = true;
+    leftBrow.position.y = 0.45; leftBrow.rotation.z = 0.22;
+    rightBrow.position.y = 0.45; rightBrow.rotation.z = -0.22;
+    headGroup.rotation.x = -0.1;
+    headGroup.rotation.z = Math.sin(lt * 8) * 0.03 * Math.exp(-lt * 0.8);
+    leftArm.armPivot.rotation.set(-0.4, 0, 0.45);
+    rightArm.armPivot.rotation.set(-0.4, 0, -0.45);
+    shockGroup.position.y = Math.sin(lt * 4) * 0.08;
+    shockGroup.scale.setScalar(lerp(0.2, 1.0, p));
+
+    camera.position.set(lerp(0.0, 0.25, smooth(lt / 5.0)), 1.95, lerp(5.6, 4.75, p)); camera.lookAt(0, 1.85, 0);
+
+  } else if (t < 18.5) {
+    // SCENE 3: Frustrations Montage (10.5 - 18.5s)
+    const lt = t - 10.5;
+    scene.background.set('#3A2B24');
+    scene.fog.color.set('#3A2B24');
+    groundMat.color.set('#2A211C');
+    chaosGroup.visible = true;
+
+    // Tired trudging walk cycle
+    const walk = lt * 5.2;
+    pelvis.position.y = 0.98 + Math.abs(Math.sin(walk)) * 0.06;
+    pelvis.rotation.x = 0.14; // slumped forward
+    headGroup.rotation.x = 0.15;
+    headGroup.rotation.y = Math.sin(lt * 2.5) * 0.25;
+    leftLeg.rotation.x = Math.sin(walk) * 0.42;
+    rightLeg.rotation.x = -Math.sin(walk) * 0.42;
+    leftArm.armPivot.rotation.set(-Math.sin(walk) * 0.3, 0, 0.18);
+    rightArm.armPivot.rotation.set(-1.1 + Math.sin(lt * 4) * 0.15, 0, -0.25); // wiping forehead
+
+    mouth.visible = false; mouthFrown.visible = true;
+    leftBrow.rotation.z = -0.22;
+    rightBrow.rotation.z = 0.22;
+
+    // Orbiting frustration signs
+    chaosSigns.forEach((item, idx) => {
+      const ang = lt * 0.75 + idx * (Math.PI / 2);
+      item.mesh.position.set(
+        Math.cos(ang) * 1.65,
+        item.base[1] + Math.sin(lt * 2.4 + idx) * 0.16,
+        Math.sin(ang) * 1.25 - 0.3
+      );
+      item.mesh.lookAt(camera.position);
+    });
+
+    camera.position.set(Math.sin(lt * 0.6) * 1.15, 2.05, 6.45);
+    camera.lookAt(0, 1.55, 0);
+
+  } else if (t < 23.0) {
+    // SCENE 4: LodgeHere Reveal (18.5 - 23.0s)
+    const lt = t - 18.5;
+    const p = smooth(lt / 1.0);
+    scene.background.set('#24272B');
+    scene.fog.color.set('#24272B');
+    groundMat.color.set('#1B1D21');
+    phoneGroup.visible = true;
+    topBadge.style.opacity = p;
+
+    screenMat.map = uiTexHero;
+    chidi.position.set(-0.76, 0, -0.3);
+    chidi.rotation.y = 0.35;
+    pelvis.position.y = 1.05 + Math.abs(Math.sin(beatPhase * 0.5)) * 0.05;
+    rightArm.armPivot.rotation.set(-0.95, -0.35, -0.2);
+    leftArm.armPivot.rotation.set(-0.2, 0, 0.2);
+    leftBrow.position.y = 0.445; rightBrow.position.y = 0.445;
+
+    // Hero phone flies in smoothly
+        phoneGroup.position.set(lerp(2.0, 0.50, p), lerp(1.0, 1.65, p), lerp(-1.0, 0.95, p));
+    phoneGroup.rotation.set(0.04, lerp(0.8, -0.18, p), 0);
+    phoneGroup.scale.setScalar(lerp(0.55, 0.78, p));
+    camera.position.set(0.0, 1.75, 5.85);
+    camera.lookAt(0.0, 1.55, 0.2);
+
+  } else if (t < 30.5) {
+    // SCENE 5: Real Product Demo (23.0 - 30.5s)
+    const lt = t - 23.0;
+    scene.background.set('#24272B');
+    scene.fog.color.set('#24272B');
+    groundMat.color.set('#1B1D21');
+    phoneGroup.visible = true;
+    topBadge.style.opacity = 1;
+
+    // Switch real UI screens at 26.7s with tap ripple
+    if (lt < 3.7) {
+      screenMat.map = uiTexSteps;
+      if (lt > 3.1) {
+        const rp = (lt - 3.1) / 0.6;
+        tapRing.material.opacity = (1 - rp) * 0.95;
+        tapRing.scale.setScalar(1 + rp * 2.5);
+      }
+    } else {
+      screenMat.map = uiTexExplore;
+      if (lt > 3.7 && lt < 4.3) {
+        const rp = (lt - 3.7) / 0.6;
+        tapRing.material.opacity = (1 - rp) * 0.95;
+        tapRing.scale.setScalar(1 + rp * 2.5);
+      }
+    }
+
+    chidi.position.set(-0.92, 0, -0.75);
+    chidi.rotation.y = 0.45;
+    headGroup.rotation.y = 0.2;
+    headGroup.rotation.z = Math.sin(beatPhase * 0.5) * 0.04;
+
+        phoneGroup.position.set(0.28, 1.65 + Math.sin(lt * 1.4) * 0.035, 1.25);
+    phoneGroup.rotation.set(-0.04, -0.10 + Math.sin(lt * 0.8) * 0.14, 0);
+    phoneGroup.scale.setScalar(0.88);
+    camera.position.set(0.10, 1.72, 5.45);
+    camera.lookAt(0.10, 1.62, 0.8);
+
+  } else {
+    // SCENE 6: Brand Reveal & Engagement Question (30.5 - 36.0s)
+    const lt = t - 30.5;
+    const p = smooth(lt / 0.7);
+    scene.background.set('#24272B');
+    scene.fog.color.set('#24272B');
+    groundMat.color.set('#1B1D21');
+    endcard.style.opacity = p;
+
+    // Chidi standing proudly below endcard copy, giving thumbs-up
+    chidi.position.set(0, -0.22, 0.4);
+    chidi.rotation.y = Math.sin(lt * 1.5) * 0.08;
+    pelvis.position.y = 1.05 + Math.abs(Math.sin(beatPhase * 0.5)) * 0.04;
+    rightArm.armPivot.rotation.set(-1.35, 0, -0.3);
+    leftArm.armPivot.rotation.set(-0.25, 0, 0.25);
+    leftBrow.position.y = 0.445; rightBrow.position.y = 0.445;
+
+    camera.position.set(0, 1.45, lerp(5.1, 5.7, p)); camera.lookAt(0, 1.88, 0.4);
+  }
+
+  // Subtitles update (hide in Scene 6 after 33.5s so endcard question shines cleanly)
+  const activeSub = SUBTITLES.find(s => t >= s.s && t <= s.e);
+  if (activeSub && t < 32.5) {
+    subBox.textContent = activeSub.text;
+    subWrap.style.opacity = 1;
+  } else {
+    subWrap.style.opacity = 0;
+  }
+
+  renderer.render(scene, camera);
+};
+
+// Signal ready
+window.__SCENE_READY__ = true;
+window.renderAtTime(0);
+</script>
+</body>
+</html>
+
+
