@@ -66,6 +66,29 @@ CREATE TRIGGER trg_prevent_role_self_escalation
 --    Drop the legacy USING (true) policy that exposed all landlord PII/KYC metadata.
 DROP POLICY IF EXISTS "Public can view verified landlord basic info on published listings" ON public.landlord_profiles;
 
+--    Use a SECURITY DEFINER helper so checking public.listings does not trigger
+--    RLS recursion back into public.landlord_profiles.
+CREATE OR REPLACE FUNCTION public.is_public_verified_landlord(
+  p_landlord_id UUID,
+  p_user_id UUID
+)
+RETURNS BOOLEAN AS $
+BEGIN
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.listings l
+    JOIN public.users u ON u.id = p_user_id
+    WHERE l.landlord_id = p_landlord_id
+      AND l.status = 'published'
+      AND l.availability = 'available'
+      AND l.verification_status = 'verified'
+      AND u.account_status = 'active'
+  );
+END;
+$ LANGUAGE plpgsql SECURITY DEFINER STABLE SET search_path = public;
+
+DROP POLICY IF EXISTS "Public can view landlord info for published verified listings" ON public.landlord_profiles;
+
 --    Allow public/student read access ONLY for active, KYC-approved landlords
 --    who have at least one published, available, verified listing.
 CREATE POLICY "Public can view landlord info for published verified listings"
@@ -73,14 +96,5 @@ CREATE POLICY "Public can view landlord info for published verified listings"
   USING (
     kyc_status = 'approved'
     AND verification_status <> 'suspended'
-    AND EXISTS (
-      SELECT 1
-      FROM public.listings l
-      JOIN public.users u ON u.id = landlord_profiles.user_id
-      WHERE l.landlord_id = landlord_profiles.id
-        AND l.status = 'published'
-        AND l.availability = 'available'
-        AND l.verification_status = 'verified'
-        AND u.account_status = 'active'
-    )
+    AND public.is_public_verified_landlord(id, user_id)
   );
