@@ -171,7 +171,12 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page, onNavigate, onBack }
                 </div>
                 <p className="text-xs sm:text-sm">
                   We have logged your deletion request for <strong>{deletionEmail}</strong>. For urgent requests, contact{" "}
-                  <span className="font-semibold">support@lodgehere.ng</span>.
+                  <a
+                    href="mailto:support@lodgehere.com.ng"
+                    className="font-semibold underline underline-offset-2 hover:text-emerald-950"
+                  >
+                    support@lodgehere.com.ng
+                  </a>.
                 </p>
               </div>
             ) : (

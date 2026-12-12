@@ -36,7 +36,13 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
               Student accommodation discovery connecting university students and property owners around campus.
             </p>
             <p className="text-xs text-gray-400">
-              Contact: <span className="text-gray-200">support@lodgehere.ng</span>
+              Contact:{" "}
+              <a
+                href="mailto:support@lodgehere.com.ng"
+                className="text-gray-200 hover:text-white underline-offset-2 hover:underline transition-colors"
+              >
+                support@lodgehere.com.ng
+              </a>
             </p>
           </div>
 
