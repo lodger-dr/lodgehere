@@ -1,4 +1,4 @@
-const CANONICAL_ORIGIN = "https://lodgehere.vercel.app";
+const CANONICAL_ORIGIN = "https://lodgehere.com.ng";
 
 interface RouteSeoConfig {
   title: string;

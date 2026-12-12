@@ -3,12 +3,12 @@
 > Student accommodation discovery platform connecting university students in Nigeria with verified off-campus lodges and direct landlord contact — zero agent or inspection fees.
 
 ## Canonical Domain
-- Home: https://lodgehere.vercel.app/
-- Explore Lodges: https://lodgehere.vercel.app/app/explore
-- Privacy Policy: https://lodgehere.vercel.app/privacy
-- Terms of Service: https://lodgehere.vercel.app/terms
-- Cookie Policy: https://lodgehere.vercel.app/cookies
-- Data Deletion: https://lodgehere.vercel.app/data-deletion
+- Home: https://lodgehere.com.ng/
+- Explore Lodges: https://lodgehere.com.ng/app/explore
+- Privacy Policy: https://lodgehere.com.ng/privacy
+- Terms of Service: https://lodgehere.com.ng/terms
+- Cookie Policy: https://lodgehere.com.ng/cookies
+- Data Deletion: https://lodgehere.com.ng/data-deletion
 
 ## Supported Campuses
 - ABSU — Abia State University (Uturu, Abia State)

@@ -28,4 +28,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://lodgehere.vercel.app/sitemap.xml
+Sitemap: https://lodgehere.com.ng/sitemap.xml
