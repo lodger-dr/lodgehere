@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run generate:sitemap && tsc && vite build && npm run prerender:blog",
     "preview": "vite preview",
     "migrate": "node scripts/migrate.mjs",
-    "generate:sitemap": "node scripts/generate-sitemap.mjs"
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "prerender:blog": "node scripts/prerender-blog.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.48.1",

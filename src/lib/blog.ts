@@ -45,6 +45,19 @@ export function getArticleBySlug(
   return found;
 }
 
+export function getArticleById(
+  id: string,
+  options?: { includeDrafts?: boolean; articles?: BlogArticle[] }
+): BlogArticle | undefined {
+  const source = options?.articles ?? BLOG_ARTICLES;
+  const found = source.find((article) => article.id === id);
+  if (!found) return undefined;
+  if (!options?.includeDrafts && found.status !== "published") {
+    return undefined;
+  }
+  return found;
+}
+
 export function getArticlesByCategory(
   categorySlug: BlogCategorySlug,
   articles: BlogArticle[] = BLOG_ARTICLES
@@ -58,15 +71,19 @@ export function getFeaturedArticle(articles: BlogArticle[] = BLOG_ARTICLES): Blo
   return published.find((article) => article.featured) ?? published[0];
 }
 
+function stripInlineLinks(text: string): string {
+  return text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1");
+}
+
 function extractBlockText(block: BlogContentBlock): string {
   switch (block.type) {
     case "h2":
     case "h3":
     case "paragraph":
     case "callout":
-      return block.text;
+      return stripInlineLinks(block.text);
     case "list":
-      return block.items.join(" ");
+      return block.items.map(stripInlineLinks).join(" ");
   }
 }
 
@@ -98,6 +115,19 @@ export function searchPublishedArticles(
   });
 }
 
+export function getCategoryPillarArticle(
+  categorySlug: BlogCategorySlug,
+  articles: BlogArticle[] = BLOG_ARTICLES
+): BlogArticle | undefined {
+  const category = getCategoryBySlug(categorySlug);
+  const categoryArticles = getArticlesByCategory(categorySlug, articles);
+  if (category?.pillarArticleId) {
+    const match = categoryArticles.find((a) => a.id === category.pillarArticleId);
+    if (match) return match;
+  }
+  return categoryArticles.find((a) => a.clusterRole === "pillar");
+}
+
 export function getRelatedArticles(
   article: BlogArticle,
   limit = 3,
@@ -111,11 +141,17 @@ export function getRelatedArticles(
     .filter((item): item is BlogArticle => Boolean(item));
 
   const seenIds = new Set(explicitRelated.map((item) => item.id));
+  const pillar =
+    article.pillarArticleId && !seenIds.has(article.pillarArticleId)
+      ? byId.get(article.pillarArticleId)
+      : undefined;
+  if (pillar) seenIds.add(pillar.id);
+
   const sameCategory = published.filter(
     (item) => item.category === article.category && !seenIds.has(item.id)
   );
 
-  return [...explicitRelated, ...sameCategory].slice(0, limit);
+  return [...explicitRelated, ...(pillar ? [pillar] : []), ...sameCategory].slice(0, limit);
 }
 
 export function getAdjacentArticles(

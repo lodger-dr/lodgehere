@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, ChevronRight, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Search, X } from "lucide-react";
 import { LandingNav } from "../../components/landing/LandingNav";
 import { LandingFooter } from "../../components/landing/LandingFooter";
 import { BlogArticleCard } from "../../components/blog/BlogArticleCard";
@@ -7,6 +7,7 @@ import { BlogCtaBanner } from "../../components/blog/BlogCtaBanner";
 import {
   getAllCategories,
   getCategoryBySlug,
+  getCategoryPillarArticle,
   searchPublishedArticles
 } from "../../lib/blog";
 
@@ -35,6 +36,25 @@ export const BlogCategoryPage: React.FC<BlogCategoryPageProps> = ({
     if (!activeCategory) return [];
     return searchPublishedArticles(searchQuery, activeCategory.slug);
   }, [activeCategory, searchQuery]);
+
+  const isSearching = searchQuery.trim().length > 0;
+
+  const pillarArticle = useMemo(() => {
+    if (!activeCategory || isSearching) return undefined;
+    return getCategoryPillarArticle(activeCategory.slug);
+  }, [activeCategory, isSearching]);
+
+  const gridArticles = useMemo(() => {
+    if (!pillarArticle) return articles;
+    return articles.filter((article) => article.id !== pillarArticle.id);
+  }, [articles, pillarArticle]);
+
+  const relatedCategories = useMemo(() => {
+    if (!activeCategory?.relatedCategories) return [];
+    return activeCategory.relatedCategories
+      .map((slug) => getCategoryBySlug(slug))
+      .filter((cat): cat is NonNullable<typeof cat> => Boolean(cat));
+  }, [activeCategory]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -206,14 +226,64 @@ export const BlogCategoryPage: React.FC<BlogCategoryPageProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {articles.map((article) => (
-                    <BlogArticleCard
-                      key={article.id}
-                      article={article}
-                      onNavigate={onNavigate}
-                    />
-                  ))}
+                <div className="space-y-10">
+                  {pillarArticle && (
+                    <div className="space-y-4">
+                      <h2 className="font-display font-bold text-lg text-brand-charcoal">
+                        Start Here: Pillar Guide
+                      </h2>
+                      <BlogArticleCard
+                        article={pillarArticle}
+                        onNavigate={onNavigate}
+                        featured
+                      />
+                    </div>
+                  )}
+
+                  {gridArticles.length > 0 && (
+                    <div className="space-y-5">
+                      {pillarArticle && (
+                        <h2 className="font-display font-bold text-xl text-brand-charcoal">
+                          More in {activeCategory.name}
+                        </h2>
+                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {gridArticles.map((article) => (
+                          <BlogArticleCard
+                            key={article.id}
+                            article={article}
+                            onNavigate={onNavigate}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {relatedCategories.length > 0 && (
+                <div className="pt-6 border-t border-gray-200 space-y-4">
+                  <h2 className="font-display font-bold text-lg text-brand-charcoal">
+                    Related Topic Hubs
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {relatedCategories.map((rel) => (
+                      <a
+                        key={rel.slug}
+                        href={`/blog/category/${rel.slug}`}
+                        onClick={(e) => handleLinkClick(e, `/blog/category/${rel.slug}`)}
+                        className="group p-4 rounded-xl border border-gray-200 bg-gray-50/70 hover:border-gray-300 transition-colors space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display font-bold text-sm text-brand-charcoal group-hover:text-brand-orange-text transition-colors">
+                            {rel.name}
+                          </span>
+                          <ArrowRight size={14} className="text-gray-400 group-hover:text-brand-orange-text" aria-hidden="true" />
+                        </div>
+                        <p className="text-xs text-gray-600 line-clamp-2">{rel.description}</p>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
 

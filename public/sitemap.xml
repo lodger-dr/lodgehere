@@ -49,6 +49,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lodgehere.com.ng/blog/category/property-management</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lodgehere.com.ng/blog/category/student-accommodation</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -56,12 +62,6 @@
   </url>
   <url>
     <loc>https://lodgehere.com.ng/blog/category/property-investment</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lodgehere.com.ng/blog/category/property-management</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -104,6 +104,12 @@
   </url>
   <url>
     <loc>https://lodgehere.com.ng/blog/how-to-reduce-vacancy-rates-in-rental-properties</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lodgehere.com.ng/blog/what-landlords-should-know-before-renting-out-property</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

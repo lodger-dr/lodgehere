@@ -34,6 +34,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     status: "published",
     featured: true,
+    clusterRole: "pillar",
     relatedArticleIds: [
       "article-02-7-reasons-not-getting-tenants",
       "article-03-best-ways-to-advertise-rental-property",
@@ -317,9 +318,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         type: "callout",
-        text: "Looking for a way to showcase your available property? LodgeHere helps landlords and relevant agents present accommodation options around schools, making it easier for students to discover available properties.",
-        linkText: "Visit LodgeHere",
-        linkHref: "https://lodgehere.com.ng"
+        text: "Looking for a way to showcase your available property? LodgeHere helps landlords and relevant agents present accommodation options around schools, making it easier for students to discover available properties. You can also explore [why some properties struggle to get tenants](/blog/why-your-rental-property-is-not-getting-tenants) or [how to reduce vacancy rates](/blog/how-to-reduce-vacancy-rates-in-rental-properties).",
+        linkText: "Explore Verified Campus Lodges",
+        linkHref: "/app/explore"
       }
     ]
   },
@@ -351,9 +352,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     status: "published",
     featured: false,
+    clusterRole: "cluster",
+    pillarArticleId: "article-01-how-to-find-tenants-nigeria",
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
-      "article-03-best-ways-to-advertise-rental-property"
+      "article-03-best-ways-to-advertise-rental-property",
+      "article-07-reduce-vacancy-rates"
     ],
     content: [
       {
@@ -681,9 +685,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         type: "callout",
-        text: "LodgeHere provides a space for landlords and relevant agents to showcase available properties around schools.",
+        text: "LodgeHere provides a space for landlords and relevant agents to showcase available properties around schools. Pair this with our complete guide on [how to find tenants for your property in Nigeria](/blog/how-to-find-tenants-for-your-property-in-nigeria) and the [best ways to advertise rental property](/blog/best-ways-to-advertise-rental-property-in-nigeria).",
         linkText: "Explore LodgeHere",
-        linkHref: "https://lodgehere.com.ng"
+        linkHref: "/app/explore"
       }
     ]
   },
@@ -715,9 +719,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     status: "published",
     featured: false,
+    clusterRole: "cluster",
+    pillarArticleId: "article-01-how-to-find-tenants-nigeria",
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
-      "article-04-where-landlords-list-properties-online"
+      "article-04-where-landlords-list-properties-online",
+      "article-02-7-reasons-not-getting-tenants"
     ],
     content: [
       {
@@ -1039,9 +1046,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         type: "callout",
-        text: "If you own accommodation around a university, LodgeHere offers another way to showcase your property to students exploring accommodation options around their schools.",
-        linkText: "Visit LodgeHere",
-        linkHref: "https://lodgehere.com.ng"
+        text: "If you own accommodation around a university, LodgeHere offers another way to showcase your property to students exploring accommodation options around their schools. See also [where landlords can list properties online in Nigeria](/blog/where-can-landlords-list-their-properties-online-in-nigeria).",
+        linkText: "Browse Campus Lodges on LodgeHere",
+        linkHref: "/app/explore"
       }
     ]
   },
@@ -1072,9 +1079,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     status: "published",
     featured: false,
+    clusterRole: "cluster",
+    pillarArticleId: "article-01-how-to-find-tenants-nigeria",
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
-      "article-03-best-ways-to-advertise-rental-property"
+      "article-03-best-ways-to-advertise-rental-property",
+      "article-06-rent-out-property-without-agents"
     ],
     content: [
       {
@@ -1384,9 +1394,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         type: "callout",
-        text: "LodgeHere is built around helping students discover accommodation around their schools while giving landlords and relevant agents an opportunity to showcase available properties.",
-        linkText: "Visit LodgeHere",
-        linkHref: "https://lodgehere.com.ng"
+        text: "LodgeHere is built around helping students discover accommodation around their schools while giving landlords and relevant agents an opportunity to showcase available properties. Read our [guide to renting out property without agents](/blog/how-to-rent-out-property-without-agents) for more direct-listing tips.",
+        linkText: "Explore LodgeHere",
+        linkHref: "/app/explore"
       }
     ]
   },
@@ -1456,10 +1466,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     status: "published",
     featured: false,
+    clusterRole: "cluster",
+    pillarArticleId: "article-01-how-to-find-tenants-nigeria",
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
-      "article-03-best-ways-to-advertise-rental-property",
-      "article-04-where-landlords-list-properties-online"
+      "article-04-where-landlords-list-properties-online",
+      "article-08-what-landlords-should-know-before-renting-out-property"
     ],
     content: [
       {
@@ -1945,9 +1957,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         type: "callout",
-        text: "LodgeHere gives landlords and relevant agents an opportunity to showcase available properties while helping students discover accommodation around their institutions.",
-        linkText: "Visit LodgeHere",
-        linkHref: "https://lodgehere.com.ng"
+        text: "LodgeHere gives landlords and relevant agents an opportunity to showcase available properties while helping students discover accommodation around their institutions. Combine direct listings with our [complete guide to finding tenants in Nigeria](/blog/how-to-find-tenants-for-your-property-in-nigeria).",
+        linkText: "Explore Campus Lodges",
+        linkHref: "/app/explore"
       },
       {
         type: "paragraph",
@@ -1959,7 +1971,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     id: "article-07-reduce-vacancy-rates",
     title: "How to Reduce Vacancy Rates in Rental Properties in Nigeria",
     slug: "how-to-reduce-vacancy-rates-in-rental-properties",
-    category: "landlord-guides",
+    category: "property-management",
     excerpt:
       "Learn how Nigerian landlords can reduce rental property vacancies through better pricing, property maintenance, tenant retention and effective online marketing.",
     featuredImage: {
@@ -1983,10 +1995,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     status: "published",
     featured: false,
+    clusterRole: "pillar",
     relatedArticleIds: [
+      "article-08-what-landlords-should-know-before-renting-out-property",
       "article-01-how-to-find-tenants-nigeria",
-      "article-02-7-reasons-not-getting-tenants",
-      "article-06-rent-out-property-without-agents"
+      "article-02-7-reasons-not-getting-tenants"
     ],
     content: [
       {
@@ -2514,9 +2527,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         type: "callout",
-        text: "However, adding another relevant advertising channel can be a useful part of your rental marketing strategy.",
-        linkText: "Visit LodgeHere",
-        linkHref: "https://lodgehere.com.ng"
+        text: "However, adding another relevant advertising channel can be a useful part of your rental marketing strategy. See our [landlord guides hub](/blog/category/landlord-guides) or [what landlords should know before renting out a property](/blog/what-landlords-should-know-before-renting-out-property).",
+        linkText: "Explore LodgeHere",
+        linkHref: "/app/explore"
       },
       {
         type: "h2",
@@ -2546,6 +2559,568 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         type: "paragraph",
         text: "A property that is ready, appropriately priced and visible to the right audience has a better opportunity of attracting interest."
+      }
+    ]
+  },
+  {
+    id: "article-08-what-landlords-should-know-before-renting-out-property",
+    title: "What Landlords Should Know Before Renting Out Their Property in Nigeria",
+    slug: "what-landlords-should-know-before-renting-out-property",
+    category: "property-management",
+    excerpt:
+      "Planning to rent out your property in Nigeria? Learn about rental pricing, property preparation, tenancy agreements, tenant screening, maintenance, and legal responsibilities.",
+    featuredImage: {
+      src: "/images/landlord-property.svg",
+      alt: "Illustration of a Nigerian rental property prepared by a landlord for prospective tenants",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "What Landlords Should Know Before Renting Out a Property in Nigeria | LodgeHere",
+    metaDescription:
+      "Planning to rent out your property in Nigeria? Learn about rental pricing, property preparation, tenancy agreements, tenant screening, maintenance and legal responsibilities.",
+    keywords: [
+      "rent out property in Nigeria",
+      "Nigerian landlords guide",
+      "tenancy agreement Nigeria",
+      "tenant screening Nigeria",
+      "property management Nigeria",
+      "LodgeHere"
+    ],
+    status: "published",
+    clusterRole: "cluster",
+    pillarArticleId: "article-07-reduce-vacancy-rates",
+    relatedArticleIds: [
+      "article-07-reduce-vacancy-rates",
+      "article-01-how-to-find-tenants-nigeria",
+      "article-06-rent-out-property-without-agents"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "Completing a building is a major milestone for any property owner."
+      },
+      {
+        type: "paragraph",
+        text: "After investing in land, construction materials, labour and finishing, the next step for many landlords is to find someone who will occupy the property and pay rent."
+      },
+      {
+        type: "paragraph",
+        text: "However, renting out a property involves more than announcing that an apartment is available."
+      },
+      {
+        type: "paragraph",
+        text: "There are financial, legal, maintenance and management responsibilities that landlords should understand before accepting their first tenant."
+      },
+      {
+        type: "paragraph",
+        text: "Making decisions without proper preparation can lead to avoidable disagreements, unexpected expenses and difficulties managing the property."
+      },
+      {
+        type: "paragraph",
+        text: "Whether you own a single self-contained apartment, a residential building or student accommodation around a university, understanding the basics of renting out property can help you manage the process more effectively."
+      },
+      {
+        type: "paragraph",
+        text: "Here are important things Nigerian landlords should know before renting out their properties."
+      },
+      {
+        type: "h2",
+        id: "1-understand-the-rental-market-before-setting-your-price",
+        text: "1. Understand the Rental Market Before Setting Your Price"
+      },
+      {
+        type: "paragraph",
+        text: "One of the first decisions you will make is how much to charge for rent."
+      },
+      {
+        type: "paragraph",
+        text: "It can be tempting to calculate the amount based on how much you spent constructing the property."
+      },
+      {
+        type: "paragraph",
+        text: "While your investment is important, prospective tenants consider the market around them."
+      },
+      {
+        type: "paragraph",
+        text: "They compare similar apartments, facilities, accessibility and the overall cost of occupation."
+      },
+      {
+        type: "paragraph",
+        text: "Research the rental market in your neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "Find out what comparable properties are charging and identify the features that make your apartment different."
+      },
+      {
+        type: "paragraph",
+        text: "Consider:"
+      },
+      {
+        type: "list",
+        items: [
+          "The number of rooms.",
+          "Property condition.",
+          "Available facilities.",
+          "Neighbourhood accessibility.",
+          "Security arrangements.",
+          "Distance to schools or workplaces.",
+          "Demand for that type of accommodation."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Your asking price should reflect both the property's characteristics and local market conditions."
+      },
+      {
+        type: "h2",
+        id: "2-prepare-the-property-before-advertising-it",
+        text: "2. Prepare the Property Before Advertising It"
+      },
+      {
+        type: "paragraph",
+        text: "A property should be reasonably ready for occupation before you begin receiving prospective tenants."
+      },
+      {
+        type: "paragraph",
+        text: "Walk through the apartment and inspect its condition."
+      },
+      {
+        type: "paragraph",
+        text: "Check the following:"
+      },
+      {
+        type: "list",
+        items: [
+          "Electrical installations: Ensure that switches, sockets and relevant electrical fittings are functioning safely.",
+          "Plumbing: Check taps, pipes, toilets and drainage.",
+          "Doors and windows: Confirm that they close properly and provide reasonable security.",
+          "Roof and ceilings: Look for signs of leakage or damage.",
+          "Water facilities: Explain what water sources are available and how they operate.",
+          "General cleanliness: Ensure the apartment and surrounding areas are reasonably clean."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Address essential repairs before advertising the property."
+      },
+      {
+        type: "paragraph",
+        text: "A prospective tenant may decide against renting an apartment if the inspection reveals problems that should have been resolved before occupation."
+      },
+      {
+        type: "h2",
+        id: "3-understand-your-legal-responsibilities",
+        text: "3. Understand Your Legal Responsibilities"
+      },
+      {
+        type: "paragraph",
+        text: "Landlords should understand the tenancy laws applicable to the state where their property is located."
+      },
+      {
+        type: "paragraph",
+        text: "Nigeria does not operate one identical tenancy regime for every state."
+      },
+      {
+        type: "paragraph",
+        text: "The rules governing rent, notices, possession, deposits and landlord-tenant responsibilities may differ depending on the relevant legislation."
+      },
+      {
+        type: "paragraph",
+        text: "For example, Lagos has its own tenancy legislation, and landlords operating there should understand the applicable provisions."
+      },
+      {
+        type: "paragraph",
+        text: "Do not assume that a rule you heard about in another state automatically applies to your property."
+      },
+      {
+        type: "paragraph",
+        text: "Before renting out an apartment:"
+      },
+      {
+        type: "list",
+        items: [
+          "Understand the applicable state tenancy legislation.",
+          "Know the requirements for valid tenancy notices.",
+          "Understand lawful procedures for recovering possession.",
+          "Know the rules governing rent collection.",
+          "Understand your responsibilities concerning the property's condition.",
+          "Seek legal advice where necessary."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Never attempt to remove a tenant through unlawful self-help measures."
+      },
+      {
+        type: "h2",
+        id: "4-prepare-a-clear-tenancy-agreement",
+        text: "4. Prepare a Clear Tenancy Agreement"
+      },
+      {
+        type: "paragraph",
+        text: "A tenancy agreement is an important document that establishes the terms of the rental relationship."
+      },
+      {
+        type: "paragraph",
+        text: "It helps both parties understand their responsibilities and reduces the likelihood of misunderstandings."
+      },
+      {
+        type: "paragraph",
+        text: "Your agreement should address matters such as:"
+      },
+      {
+        type: "list",
+        items: [
+          "Names of the landlord and tenant.",
+          "Description and address of the property.",
+          "Rent amount.",
+          "Payment arrangements.",
+          "Duration of the tenancy.",
+          "Commencement and expiration dates.",
+          "Utility responsibilities.",
+          "Maintenance obligations.",
+          "Rules concerning property alterations.",
+          "Relevant notice requirements.",
+          "Other agreed conditions."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Make sure the agreement accurately reflects the arrangement."
+      },
+      {
+        type: "paragraph",
+        text: "Do not copy a generic tenancy agreement without checking whether its provisions are suitable and legally enforceable in your state."
+      },
+      {
+        type: "paragraph",
+        text: "Where necessary, have a qualified legal professional review it."
+      },
+      {
+        type: "h2",
+        id: "5-decide-how-you-will-handle-property-enquiries",
+        text: "5. Decide How You Will Handle Property Enquiries"
+      },
+      {
+        type: "paragraph",
+        text: "Before advertising, determine who will handle prospective tenant enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "Will you manage communication personally?"
+      },
+      {
+        type: "paragraph",
+        text: "Will a family member assist?"
+      },
+      {
+        type: "paragraph",
+        text: "Will you work with an agent?"
+      },
+      {
+        type: "paragraph",
+        text: "Or will you use an online platform to showcase the property and receive enquiries?"
+      },
+      {
+        type: "paragraph",
+        text: "Having a clear arrangement prevents confusion."
+      },
+      {
+        type: "paragraph",
+        text: "If an agent is involved, define their responsibilities and fees in advance."
+      },
+      {
+        type: "paragraph",
+        text: "If you are handling enquiries yourself, prepare accurate information about the property so you can answer questions consistently."
+      },
+      {
+        type: "paragraph",
+        text: "For landlords managing multiple properties, keeping a record of interested applicants and inspection arrangements can make the process easier."
+      },
+      {
+        type: "h2",
+        id: "6-screen-prospective-tenants-reasonably",
+        text: "6. Screen Prospective Tenants Reasonably"
+      },
+      {
+        type: "paragraph",
+        text: "A prospective tenant may appear interested during an inspection, but landlords should still carry out reasonable checks before completing the rental arrangement."
+      },
+      {
+        type: "paragraph",
+        text: "Depending on the circumstances, you may request:"
+      },
+      {
+        type: "list",
+        items: [
+          "Appropriate identification.",
+          "Contact information.",
+          "Relevant employment or school information.",
+          "References, where appropriate.",
+          "Information needed to establish their ability to meet the agreed obligations."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "The screening process should be lawful, proportionate and respectful of privacy."
+      },
+      {
+        type: "paragraph",
+        text: "Avoid collecting unnecessary sensitive information."
+      },
+      {
+        type: "paragraph",
+        text: "Do not discriminate against applicants on unlawful or irrelevant grounds."
+      },
+      {
+        type: "paragraph",
+        text: "The objective is to establish whether the prospective tenant is suitable for the agreed tenancy."
+      },
+      {
+        type: "h2",
+        id: "7-be-transparent-about-additional-charges",
+        text: "7. Be Transparent About Additional Charges"
+      },
+      {
+        type: "paragraph",
+        text: "Rent is not always the only financial obligation involved in occupying an apartment."
+      },
+      {
+        type: "paragraph",
+        text: "Depending on the property and rental arrangement, there may be additional charges."
+      },
+      {
+        type: "paragraph",
+        text: "These could include agreed service charges, utilities, maintenance contributions or other applicable costs."
+      },
+      {
+        type: "paragraph",
+        text: "Explain all relevant charges before the tenant makes a commitment."
+      },
+      {
+        type: "paragraph",
+        text: "Avoid introducing unexpected expenses after the agreement has been completed."
+      },
+      {
+        type: "paragraph",
+        text: "Where an agent is involved, make sure the prospective tenant understands which charges are payable to the landlord and which are payable to the agent or another service provider."
+      },
+      {
+        type: "paragraph",
+        text: "Transparency helps prevent disagreements later."
+      },
+      {
+        type: "h2",
+        id: "8-establish-a-property-maintenance-plan",
+        text: "8. Establish a Property Maintenance Plan"
+      },
+      {
+        type: "paragraph",
+        text: "Maintenance should not be treated as something that only happens when a tenant complains."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords should have a basic plan for inspecting and maintaining their properties."
+      },
+      {
+        type: "paragraph",
+        text: "This may involve periodic checks of the roof, plumbing, electrical systems, drainage and other important facilities."
+      },
+      {
+        type: "paragraph",
+        text: "Also establish a process for receiving and handling maintenance complaints."
+      },
+      {
+        type: "paragraph",
+        text: "Clarify which responsibilities belong to the landlord and which belong to the tenant under the agreement and applicable law."
+      },
+      {
+        type: "paragraph",
+        text: "Keeping records of repairs and maintenance expenses can also help you understand the long-term cost of managing the property."
+      },
+      {
+        type: "h2",
+        id: "9-consider-insurance-and-property-protection",
+        text: "9. Consider Insurance and Property Protection"
+      },
+      {
+        type: "paragraph",
+        text: "A rental property represents a financial investment."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords should consider the risks associated with owning and renting out buildings."
+      },
+      {
+        type: "paragraph",
+        text: "Depending on the property, relevant considerations may include:"
+      },
+      {
+        type: "list",
+        items: [
+          "Fire and other insured risks.",
+          "Structural damage.",
+          "Public liability.",
+          "Damage caused by certain unexpected events.",
+          "Appropriate building insurance."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Speak with a qualified insurance provider about suitable coverage and the policy exclusions."
+      },
+      {
+        type: "paragraph",
+        text: "Insurance does not eliminate every property risk, but appropriate coverage can help protect against certain unexpected losses."
+      },
+      {
+        type: "h2",
+        id: "10-decide-how-you-will-advertise-the-property",
+        text: "10. Decide How You Will Advertise the Property"
+      },
+      {
+        type: "paragraph",
+        text: "An apartment cannot attract tenants if prospective tenants cannot find it."
+      },
+      {
+        type: "paragraph",
+        text: "Before renting out your property, decide how you will market it."
+      },
+      {
+        type: "paragraph",
+        text: "You could use:"
+      },
+      {
+        type: "list",
+        items: [
+          "Local property agents.",
+          "Physical signboards.",
+          "Facebook property groups.",
+          "Instagram.",
+          "General property listing websites.",
+          "Online accommodation platforms."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "If the property is close to a university, think about the students who may be searching for accommodation around that institution."
+      },
+      {
+        type: "paragraph",
+        text: "A student-focused platform such as LodgeHere can provide another channel for landlords to showcase suitable accommodation around schools."
+      },
+      {
+        type: "h2",
+        id: "11-document-the-propertys-condition-before-occupation",
+        text: "11. Document the Property's Condition Before Occupation"
+      },
+      {
+        type: "paragraph",
+        text: "Before handing over the keys, document the property's condition."
+      },
+      {
+        type: "paragraph",
+        text: "Take photographs of important areas and record any existing defects."
+      },
+      {
+        type: "paragraph",
+        text: "This can help both parties establish the state of the apartment at the beginning of the tenancy."
+      },
+      {
+        type: "paragraph",
+        text: "It is also useful to record:"
+      },
+      {
+        type: "list",
+        items: [
+          "Keys handed over.",
+          "Relevant utility meter readings.",
+          "Existing damage.",
+          "Facilities provided.",
+          "Other agreed items."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Keep the records safely and provide the tenant with any appropriate documentation."
+      },
+      {
+        type: "h2",
+        id: "12-understand-that-renting-out-property-is-an-ongoing-responsibility",
+        text: "12. Understand That Renting Out Property Is an Ongoing Responsibility"
+      },
+      {
+        type: "paragraph",
+        text: "Finding a tenant is not the end of the process."
+      },
+      {
+        type: "paragraph",
+        text: "Once someone occupies the apartment, the landlord still has responsibilities."
+      },
+      {
+        type: "paragraph",
+        text: "These may include managing repairs, addressing legitimate complaints, keeping accurate payment records and respecting the tenant's rights."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord who approaches property ownership professionally is better prepared to handle the responsibilities that come with rental income."
+      },
+      {
+        type: "h2",
+        id: "a-practical-checklist-before-your-first-tenant-moves-in",
+        text: "A Practical Checklist Before Your First Tenant Moves In"
+      },
+      {
+        type: "paragraph",
+        text: "Use this checklist before completing a rental arrangement:"
+      },
+      {
+        type: "list",
+        items: [
+          "Research comparable rental prices.",
+          "Complete essential repairs.",
+          "Clean and prepare the property.",
+          "Take genuine property photographs.",
+          "Prepare an accurate property advertisement.",
+          "Understand applicable state tenancy laws.",
+          "Prepare a suitable tenancy agreement.",
+          "Verify relevant tenant information lawfully.",
+          "Explain rent and additional charges.",
+          "Document the property's condition.",
+          "Agree on maintenance responsibilities.",
+          "Provide relevant receipts and documentation."
+        ]
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "Renting out property can provide a source of income, but it also comes with responsibilities that should not be ignored."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords should prepare their buildings, understand their legal obligations, establish clear rental terms and have a proper plan for marketing and managing their properties."
+      },
+      {
+        type: "paragraph",
+        text: "Preparation makes the rental process easier to manage and helps both landlords and tenants understand what is expected."
+      },
+      {
+        type: "paragraph",
+        text: "If your property is suitable for students, do not overlook the importance of reaching the student accommodation market."
+      },
+      {
+        type: "callout",
+        text: "LodgeHere helps students discover accommodation options around their schools while providing landlords and relevant agents with a platform to showcase available properties. Next, read [how to reduce vacancy rates in rental properties](/blog/how-to-reduce-vacancy-rates-in-rental-properties) or browse all [Landlord Guides](/blog/category/landlord-guides).",
+        linkText: "Explore LodgeHere",
+        linkHref: "/app/explore"
       }
     ]
   }

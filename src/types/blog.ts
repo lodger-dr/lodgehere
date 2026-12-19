@@ -13,6 +13,8 @@ export interface BlogCategory {
   description: string;
   seoTitle: string;
   metaDescription: string;
+  pillarArticleId?: string;
+  relatedCategories?: BlogCategorySlug[];
 }
 
 export interface BlogAuthor {
@@ -68,6 +70,8 @@ export interface BlogArticle {
   keywords: string[];
   status: BlogStatus;
   featured?: boolean;
+  clusterRole?: "pillar" | "cluster";
+  pillarArticleId?: string;
   relatedArticleIds: string[];
 }
 

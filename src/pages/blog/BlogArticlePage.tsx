@@ -11,7 +11,9 @@ import {
   extractTableOfContents,
   formatBlogDate,
   getAdjacentArticles,
+  getArticleById,
   getArticleBySlug,
+  getCategoryBySlug,
   getRelatedArticles
 } from "../../lib/blog";
 
@@ -54,6 +56,19 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
 
   const adjacent = useMemo(
     () => (article ? getAdjacentArticles(article) : { previous: null, next: null }),
+    [article]
+  );
+
+  const category = useMemo(
+    () => (article ? getCategoryBySlug(article.category) : undefined),
+    [article]
+  );
+
+  const pillarArticle = useMemo(
+    () =>
+      article?.pillarArticleId
+        ? getArticleById(article.pillarArticleId, { includeDrafts: false })
+        : undefined,
     [article]
   );
 
@@ -126,6 +141,18 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
                 Blog
               </a>
               <ChevronRight size={14} aria-hidden="true" />
+              {category && (
+                <>
+                  <a
+                    href={`/blog/category/${category.slug}`}
+                    onClick={(e) => handleLinkClick(e, `/blog/category/${category.slug}`)}
+                    className="hover:text-brand-charcoal transition-colors"
+                  >
+                    {category.name}
+                  </a>
+                  <ChevronRight size={14} aria-hidden="true" />
+                </>
+              )}
               <span className="font-medium text-brand-charcoal truncate max-w-[260px] sm:max-w-md">
                 {article.title}
               </span>
@@ -221,7 +248,22 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
 
               {/* Article Content */}
               <div className="lg:col-span-8 max-w-[68ch]">
-                <BlogContentRenderer blocks={article.content} />
+                {pillarArticle && (
+                  <div className="mb-6 p-4 rounded-xl bg-gray-50 border border-gray-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span className="text-gray-600">
+                      Part of the <strong className="text-brand-charcoal">{category?.name ?? "Guide"}</strong> series:
+                    </span>
+                    <a
+                      href={`/blog/${pillarArticle.slug}`}
+                      onClick={(e) => handleLinkClick(e, `/blog/${pillarArticle.slug}`)}
+                      className="font-bold text-brand-orange-text hover:underline underline-offset-2"
+                    >
+                      {pillarArticle.title}
+                    </a>
+                  </div>
+                )}
+
+                <BlogContentRenderer blocks={article.content} onNavigate={onNavigate} />
 
                 {/* Bottom Share + Back to Blog */}
                 <div className="mt-10 pt-6 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

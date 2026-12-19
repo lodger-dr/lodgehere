@@ -1,10 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { BookOpen, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, FolderOpen, Search, X } from "lucide-react";
 import { LandingNav } from "../../components/landing/LandingNav";
 import { LandingFooter } from "../../components/landing/LandingFooter";
 import { BlogArticleCard } from "../../components/blog/BlogArticleCard";
 import { BlogCtaBanner } from "../../components/blog/BlogCtaBanner";
 import {
+  getAllCategories,
+  getArticlesByCategory,
+  getCategoryPillarArticle,
   getFeaturedArticle,
   getPublishedArticles,
   searchPublishedArticles
@@ -26,8 +29,15 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
   onOpenCookieSettings
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const categories = useMemo(() => getAllCategories(), []);
   const publishedArticles = useMemo(() => getPublishedArticles(), []);
   const featuredArticle = useMemo(() => getFeaturedArticle(), []);
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onNavigate(path);
+  };
 
   const isSearching = searchQuery.trim().length > 0;
   const filteredArticles = useMemo(
@@ -177,6 +187,93 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
                   </div>
                 )}
               </div>
+
+              {/* Topic Hubs & Crawl Directory */}
+              {!isSearching && (
+                <div className="pt-4 border-t border-gray-200 space-y-6">
+                  <div className="space-y-1.5">
+                    <h2 className="font-display font-bold text-xl sm:text-2xl text-brand-charcoal">
+                      Browse by Topic
+                    </h2>
+                    <p className="text-sm text-gray-600">
+                      Explore organized guides by topic, or jump straight to each pillar guide.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {categories.map((cat) => {
+                      const catArticles = getArticlesByCategory(cat.slug, publishedArticles);
+                      const pillar = getCategoryPillarArticle(cat.slug, publishedArticles);
+                      return (
+                        <section
+                          key={cat.slug}
+                          className="bg-gray-50/70 border border-gray-200 rounded-xl p-5 flex flex-col justify-between gap-4"
+                        >
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <h3 className="font-display font-bold text-base text-brand-charcoal">
+                                <a
+                                  href={`/blog/category/${cat.slug}`}
+                                  onClick={(e) =>
+                                    handleLinkClick(e, `/blog/category/${cat.slug}`)
+                                  }
+                                  className="hover:text-brand-orange-text transition-colors inline-flex items-center gap-1.5"
+                                >
+                                  <FolderOpen size={15} className="text-brand-orange" aria-hidden="true" />
+                                  <span>{cat.name}</span>
+                                </a>
+                              </h3>
+                              <span className="text-xs font-semibold text-gray-500 whitespace-nowrap">
+                                {catArticles.length}{" "}
+                                {catArticles.length === 1 ? "guide" : "guides"}
+                              </span>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                              {cat.description}
+                            </p>
+
+                            {catArticles.length > 0 && (
+                              <ul className="pt-1 space-y-1.5 text-xs sm:text-sm">
+                                {catArticles.map((art) => (
+                                  <li key={art.id}>
+                                    <a
+                                      href={`/blog/${art.slug}`}
+                                      onClick={(e) =>
+                                        handleLinkClick(e, `/blog/${art.slug}`)
+                                      }
+                                      className={`hover:text-brand-orange-text hover:underline underline-offset-2 transition-colors ${
+                                        pillar?.id === art.id
+                                          ? "font-semibold text-brand-charcoal"
+                                          : "text-gray-600"
+                                      }`}
+                                    >
+                                      {pillar?.id === art.id ? `Start here: ${art.title}` : art.title}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+
+                          <div>
+                            <a
+                              href={`/blog/category/${cat.slug}`}
+                              onClick={(e) =>
+                                handleLinkClick(e, `/blog/category/${cat.slug}`)
+                              }
+                              className="inline-flex items-center gap-1 text-xs font-bold text-brand-orange-text hover:underline underline-offset-2"
+                            >
+                              <span>View {cat.name}</span>
+                              <ArrowRight size={13} aria-hidden="true" />
+                            </a>
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </>
           )}
 
