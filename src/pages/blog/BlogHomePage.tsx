@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, FolderOpen, Search, X } from "lucide-react";
 import { LandingNav } from "../../components/landing/LandingNav";
 import { LandingFooter } from "../../components/landing/LandingFooter";
 import { BlogArticleCard } from "../../components/blog/BlogArticleCard";
 import { BlogCtaBanner } from "../../components/blog/BlogCtaBanner";
+import { BLOG_ARTICLES } from "../../data/blogArticles";
+import { fetchPublishedCmsArticles, mergeBlogArticles } from "../../lib/blogCms";
 import {
   getAllCategories,
   getArticlesByCategory,
@@ -29,9 +31,25 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
   onOpenCookieSettings
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [allArticles, setAllArticles] = useState(BLOG_ARTICLES);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedCmsArticles()
+      .then((cmsArticles) => {
+        if (active && cmsArticles.length > 0) {
+          setAllArticles(mergeBlogArticles(BLOG_ARTICLES, cmsArticles));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const categories = useMemo(() => getAllCategories(), []);
-  const publishedArticles = useMemo(() => getPublishedArticles(), []);
-  const featuredArticle = useMemo(() => getFeaturedArticle(), []);
+  const publishedArticles = useMemo(() => getPublishedArticles(allArticles), [allArticles]);
+  const featuredArticle = useMemo(() => getFeaturedArticle(allArticles), [allArticles]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -41,8 +59,8 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
 
   const isSearching = searchQuery.trim().length > 0;
   const filteredArticles = useMemo(
-    () => (isSearching ? searchPublishedArticles(searchQuery) : publishedArticles),
-    [isSearching, searchQuery, publishedArticles]
+    () => (isSearching ? searchPublishedArticles(searchQuery, undefined, allArticles) : publishedArticles),
+    [isSearching, searchQuery, publishedArticles, allArticles]
   );
 
   const gridArticles = useMemo(() => {

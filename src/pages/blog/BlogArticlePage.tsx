@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Calendar, ChevronRight, Clock, List, User } from "lucide-react";
 import { LandingNav } from "../../components/landing/LandingNav";
 import { LandingFooter } from "../../components/landing/LandingFooter";
@@ -6,6 +6,8 @@ import { BlogArticleCard } from "../../components/blog/BlogArticleCard";
 import { BlogContentRenderer } from "../../components/blog/BlogContentRenderer";
 import { BlogCtaBanner } from "../../components/blog/BlogCtaBanner";
 import { BlogShareButtons } from "../../components/blog/BlogShareButtons";
+import { BLOG_ARTICLES } from "../../data/blogArticles";
+import { fetchPublishedCmsArticles, mergeBlogArticles } from "../../lib/blogCms";
 import {
   estimateReadingTimeMinutes,
   extractTableOfContents,
@@ -34,10 +36,37 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   onSignInClick,
   onOpenCookieSettings
 }) => {
+  const [allArticles, setAllArticles] = useState(BLOG_ARTICLES);
+  const [cmsLoaded, setCmsLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedCmsArticles()
+      .then((cmsArticles) => {
+        if (!active) return;
+        if (cmsArticles.length > 0) {
+          setAllArticles(mergeBlogArticles(BLOG_ARTICLES, cmsArticles));
+        }
+        setCmsLoaded(true);
+      })
+      .catch(() => {
+        if (active) setCmsLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const article = useMemo(
-    () => getArticleBySlug(slug, { includeDrafts: false }),
-    [slug]
+    () => getArticleBySlug(slug, { includeDrafts: false, articles: allArticles }),
+    [slug, allArticles]
   );
+
+  useEffect(() => {
+    if (article && typeof document !== "undefined") {
+      document.title = article.seoTitle || `${article.title} | LodgeHere Blog`;
+    }
+  }, [article]);
 
   const toc = useMemo(
     () => (article ? extractTableOfContents(article.content) : []),
@@ -50,13 +79,13 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   );
 
   const relatedArticles = useMemo(
-    () => (article ? getRelatedArticles(article, 3) : []),
-    [article]
+    () => (article ? getRelatedArticles(article, 3, allArticles) : []),
+    [article, allArticles]
   );
 
   const adjacent = useMemo(
-    () => (article ? getAdjacentArticles(article) : { previous: null, next: null }),
-    [article]
+    () => (article ? getAdjacentArticles(article, allArticles) : { previous: null, next: null }),
+    [article, allArticles]
   );
 
   const category = useMemo(
@@ -101,7 +130,11 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
       />
 
       <main id="article-main" tabIndex={-1} className="flex-1">
-        {!article ? (
+        {!article && !cmsLoaded ? (
+          <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-3">
+            <p className="text-sm text-gray-500">Loading article...</p>
+          </section>
+        ) : !article ? (
           <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-brand-charcoal">
               Article not available

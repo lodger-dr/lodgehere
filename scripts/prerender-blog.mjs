@@ -134,6 +134,9 @@ async function loadPrerenderModules() {
     format: "esm",
     platform: "node",
     jsx: "automatic",
+    define: {
+      "import.meta.env": "{}"
+    },
     external: ["react", "react-dom", "react/jsx-runtime", "lucide-react"]
   });
 
