@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import ReactDOMServer from "react-dom/server";
-import { createServer } from "vite";
+import { build } from "esbuild";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -106,10 +106,43 @@ function applySeoToHtml(templateHtml, seo, bodyHtml) {
 }
 
 function writeRouteHtml(routePath, html) {
-  const relative = routePath.replace(/^\/+/, "");
-  const outDir = path.join(distDir, relative);
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+  const relative = routePath.replace(/^\/+|\/+$/g, "");
+  if (!relative) return;
+  const outPath = path.join(distDir, `${relative}.html`);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, html, "utf8");
+}
+
+async function loadPrerenderModules() {
+  const virtualEntry = `
+    export * as blogLib from "./src/lib/blog.ts";
+    export * as seoLib from "./src/lib/seo.ts";
+    export { BlogHomePage } from "./src/pages/blog/BlogHomePage.tsx";
+    export { BlogArticlePage } from "./src/pages/blog/BlogArticlePage.tsx";
+  `;
+
+  const tempBundlePath = path.join(rootDir, "node_modules", ".prerender-bundle.mjs");
+  await build({
+    stdin: {
+      contents: virtualEntry,
+      resolveDir: rootDir,
+      loader: "ts"
+    },
+    bundle: true,
+    write: true,
+    outfile: tempBundlePath,
+    format: "esm",
+    platform: "node",
+    jsx: "automatic",
+    external: ["react", "react-dom", "react/jsx-runtime", "lucide-react"]
+  });
+
+  try {
+    const { pathToFileURL } = await import("node:url");
+    return await import(`${pathToFileURL(tempBundlePath).href}?t=${Date.now()}`);
+  } finally {
+    fs.rmSync(tempBundlePath, { force: true });
+  }
 }
 
 async function main() {
@@ -119,77 +152,87 @@ async function main() {
   }
   const templateHtml = fs.readFileSync(templatePath, "utf8");
 
-  const vite = await createServer({
-    root: rootDir,
-    server: { middlewareMode: true },
-    appType: "custom",
-    logLevel: "silent"
+  const { blogLib, seoLib, BlogHomePage, BlogArticlePage } = await loadPrerenderModules();
+
+  const sharedCallbacks = {
+    onNavigate: noop,
+    onExploreClick: noop,
+    onLandlordClick: noop,
+    onSignInClick: noop,
+    onOpenCookieSettings: noop
+  };
+
+  const routes = [];
+
+  // 1. /blog
+  routes.push({
+    path: "/blog",
+    element: React.createElement(BlogHomePage, sharedCallbacks)
   });
 
-  try {
-    const blogLib = await vite.ssrLoadModule("/src/lib/blog.ts");
-    const seoLib = await vite.ssrLoadModule("/src/lib/seo.ts");
-    const { BlogHomePage } = await vite.ssrLoadModule("/src/pages/blog/BlogHomePage.tsx");
-    const { BlogCategoryPage } = await vite.ssrLoadModule(
-      "/src/pages/blog/BlogCategoryPage.tsx"
-    );
-    const { BlogArticlePage } = await vite.ssrLoadModule(
-      "/src/pages/blog/BlogArticlePage.tsx"
-    );
-
-    const sharedCallbacks = {
-      onNavigate: noop,
-      onExploreClick: noop,
-      onLandlordClick: noop,
-      onSignInClick: noop,
-      onOpenCookieSettings: noop
-    };
-
-    const routes = [];
-
-    // 1. /blog
+  // 2. /blog/:slug (published articles only)
+  const publishedArticles = blogLib.getPublishedArticles();
+  for (const article of publishedArticles) {
     routes.push({
-      path: "/blog",
-      element: React.createElement(BlogHomePage, sharedCallbacks)
+      path: `/blog/${article.slug}`,
+      element: React.createElement(BlogArticlePage, {
+        slug: article.slug,
+        ...sharedCallbacks
+      })
     });
-
-    // 2. /blog/category/:slug
-    const categories = blogLib.getAllCategories();
-    for (const category of categories) {
-      routes.push({
-        path: `/blog/category/${category.slug}`,
-        element: React.createElement(BlogCategoryPage, {
-          categorySlug: category.slug,
-          ...sharedCallbacks
-        })
-      });
-    }
-
-    // 3. /blog/:slug (published articles only)
-    const publishedArticles = blogLib.getPublishedArticles();
-    for (const article of publishedArticles) {
-      routes.push({
-        path: `/blog/${article.slug}`,
-        element: React.createElement(BlogArticlePage, {
-          slug: article.slug,
-          ...sharedCallbacks
-        })
-      });
-    }
-
-    for (const route of routes) {
-      const bodyHtml = ReactDOMServer.renderToString(route.element);
-      const seo = seoLib.getSeoForRoute(route.path);
-      const fullHtml = applySeoToHtml(templateHtml, seo, bodyHtml);
-      writeRouteHtml(route.path, fullHtml);
-    }
-
-    console.log(
-      `Prerendered ${routes.length} blog routes (1 index, ${categories.length} categories, ${publishedArticles.length} articles).`
-    );
-  } finally {
-    await vite.close();
   }
+
+  for (const route of routes) {
+    const bodyHtml = ReactDOMServer.renderToString(route.element);
+    const seo = seoLib.getSeoForRoute(route.path);
+    const fullHtml = applySeoToHtml(templateHtml, seo, bodyHtml);
+    writeRouteHtml(route.path, fullHtml);
+  }
+
+  // 3. Static public routes (canonical + meta + semantic fallback HTML)
+  const staticPublicRoutes = [
+    {
+      path: "/app/explore",
+      heading: "Explore Student Lodges Near Your Campus",
+      summary:
+        "Browse verified student lodges near ABSU, UNN, MOUAU, FUTO, IMSU, UNIZIK and other Nigerian campuses. Filter by price and room type."
+    },
+    {
+      path: "/privacy",
+      heading: "Privacy Policy",
+      summary:
+        "Read the LodgeHere Privacy Policy to understand how we collect, use, store, and protect your personal information."
+    },
+    {
+      path: "/terms",
+      heading: "Terms of Service",
+      summary:
+        "Review the LodgeHere Terms of Service governing student accommodation discovery and landlord listings on our platform."
+    },
+    {
+      path: "/cookies",
+      heading: "Cookie Policy",
+      summary:
+        "Learn how LodgeHere uses cookies and similar technologies to improve platform reliability and user experience."
+    },
+    {
+      path: "/data-deletion",
+      heading: "Data Deletion Request",
+      summary:
+        "Learn how to request deletion of your LodgeHere account and personal data."
+    }
+  ];
+
+  for (const staticRoute of staticPublicRoutes) {
+    const seo = seoLib.getSeoForRoute(staticRoute.path);
+    const bodyHtml = `<main><h1>${escapeHtml(staticRoute.heading)}</h1><p>${escapeHtml(staticRoute.summary)}</p></main>`;
+    const fullHtml = applySeoToHtml(templateHtml, seo, bodyHtml);
+    writeRouteHtml(staticRoute.path, fullHtml);
+  }
+
+  console.log(
+    `Prerendered ${routes.length + staticPublicRoutes.length} routes (1 blog index, ${publishedArticles.length} articles, ${staticPublicRoutes.length} static public pages).`
+  );
 }
 
 main().catch((err) => {

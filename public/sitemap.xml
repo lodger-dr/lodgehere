@@ -43,36 +43,6 @@
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://lodgehere.com.ng/blog/category/landlord-guides</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lodgehere.com.ng/blog/category/property-management</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lodgehere.com.ng/blog/category/student-accommodation</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lodgehere.com.ng/blog/category/property-investment</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lodgehere.com.ng/blog/category/location-guides</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://lodgehere.com.ng/blog/how-to-find-tenants-for-your-property-in-nigeria</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>

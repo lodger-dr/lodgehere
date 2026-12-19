@@ -53,15 +53,8 @@ function extractPublishedArticles() {
   return published;
 }
 
-const categoryUrls = extractCategorySlugs().map((slug) => ({
-  loc: `/blog/category/${slug}`,
-  lastmod: today,
-  changefreq: "weekly",
-  priority: "0.6"
-}));
-
 const articleUrls = extractPublishedArticles();
-const allUrls = [...STATIC_URLS, ...categoryUrls, ...articleUrls];
+const allUrls = [...STATIC_URLS, ...articleUrls];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -81,5 +74,5 @@ ${allUrls
 const outputPath = path.join(rootDir, "public", "sitemap.xml");
 fs.writeFileSync(outputPath, xml, "utf8");
 console.log(
-  `Generated sitemap.xml with ${allUrls.length} URLs (${categoryUrls.length} blog categories, ${articleUrls.length} published articles).`
+  `Generated sitemap.xml with ${allUrls.length} URLs (${articleUrls.length} published articles).`
 );
