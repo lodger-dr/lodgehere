@@ -1,0 +1,603 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-tap\" is 0.01s but its slot (data-duration) is 0.15s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "35",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s5-logo\" is 0.13s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.13s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "35",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 14,
+    "infoCount": 0,
+    "findings": [
+      {
+        "selector": "#s1-eye",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 110,
+          "y": 536.56,
+          "width": 535.63,
+          "height": 35
+        },
+        "time": 1.944,
+        "rect": {
+          "left": 110,
+          "top": 536.56,
+          "right": 645.63,
+          "bottom": 571.56,
+          "width": 535.63,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "For Student Property Owners",
+        "message": "<div> \"For Student Property Owners\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.944,
+        "lastSeen": 5.833,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          1.944,
+          5.833
+        ]
+      },
+      {
+        "selector": "#s1-head",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 110,
+          "y": 587.56,
+          "width": 738.36,
+          "height": 175
+        },
+        "time": 1.944,
+        "rect": {
+          "left": 110,
+          "top": 587.56,
+          "right": 848.36,
+          "bottom": 762.56,
+          "width": 738.36,
+          "height": 175
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "I have a good property, but how do I get it in f",
+        "message": "<h1> \"I have a good property, but how do I get it in f\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.944,
+        "lastSeen": 5.833,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          1.944,
+          5.833
+        ]
+      },
+      {
+        "selector": "#s1-card > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 373,
+          "y": 871.22,
+          "width": 442.38,
+          "height": 110.9
+        },
+        "time": 1.944,
+        "rect": {
+          "left": 373,
+          "top": 871.22,
+          "right": 815.38,
+          "bottom": 982.12,
+          "width": 442.38,
+          "height": 110.9
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Reach students actively searching around campus ",
+        "message": "<div> \"Reach students actively searching around campus \" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.944,
+        "lastSeen": 5.833,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          1.944,
+          5.833
+        ]
+      },
+      {
+        "selector": "#sub-1",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 164.44,
+          "y": 1349.41,
+          "width": 691.11,
+          "height": 74.79
+        },
+        "time": 1.944,
+        "rect": {
+          "left": 164.44,
+          "top": 1349.41,
+          "right": 855.55,
+          "bottom": 1424.2,
+          "width": 691.11,
+          "height": 74.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "I have a good property, but how do I reach stude",
+        "message": "<div> \"I have a good property, but how do I reach stude\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.944,
+        "lastSeen": 5.833,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          1.944,
+          5.833
+        ]
+      },
+      {
+        "selector": "#s2-eye",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 110,
+          "y": 513,
+          "width": 492.42,
+          "height": 35
+        },
+        "time": 9.722,
+        "rect": {
+          "left": 110,
+          "top": 513,
+          "right": 602.42,
+          "bottom": 548,
+          "width": 492.42,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Meanwhile, Around Campus",
+        "message": "<div> \"Meanwhile, Around Campus\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.722,
+        "lastSeen": 9.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.722
+        ]
+      },
+      {
+        "selector": "#s2-head",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 110,
+          "y": 564,
+          "width": 783,
+          "height": 119
+        },
+        "time": 9.722,
+        "rect": {
+          "left": 110,
+          "top": 564,
+          "right": 893,
+          "bottom": 683,
+          "width": 783,
+          "height": 119
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "\"Finding the right place around school shouldn't",
+        "message": "<h2> \"\"Finding the right place around school shouldn't\" is outside the safe area: TikTok (left edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.722,
+        "lastSeen": 9.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.722
+        ]
+      },
+      {
+        "selector": "#s2-card > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 373,
+          "y": 829.28,
+          "width": 495.66,
+          "height": 73.96
+        },
+        "time": 9.722,
+        "rect": {
+          "left": 373,
+          "top": 829.28,
+          "right": 868.66,
+          "bottom": 903.24,
+          "width": 495.66,
+          "height": 73.96
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Looking for verified lodges by campus, room type",
+        "message": "<div> \"Looking for verified lodges by campus, room type\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.722,
+        "lastSeen": 9.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.722
+        ]
+      },
+      {
+        "selector": "#s2-campuses > span:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 705.09,
+          "y": 1020,
+          "width": 75.54,
+          "height": 35
+        },
+        "time": 9.722,
+        "rect": {
+          "left": 705.09,
+          "top": 1020,
+          "right": 780.63,
+          "bottom": 1055,
+          "width": 75.54,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "IMSU",
+        "message": "<span> \"IMSU\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.722,
+        "lastSeen": 9.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.722
+        ]
+      },
+      {
+        "selector": "#sub-2",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 173.58,
+          "y": 1349.41,
+          "width": 672.84,
+          "height": 74.79
+        },
+        "time": 9.722,
+        "rect": {
+          "left": 173.58,
+          "top": 1349.41,
+          "right": 846.42,
+          "bottom": 1424.2,
+          "width": 672.84,
+          "height": 74.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Finding the right place around school shouldn't ",
+        "message": "<div> \"Finding the right place around school shouldn't \" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.722,
+        "lastSeen": 9.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.722
+        ]
+      },
+      {
+        "selector": "#s3-copy",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120.84,
+          "y": 1176.82,
+          "width": 778.3,
+          "height": 85.18
+        },
+        "time": 13.611,
+        "rect": {
+          "left": 120.84,
+          "top": 1176.82,
+          "right": 899.14,
+          "bottom": 1262,
+          "width": 778.3,
+          "height": 85.18
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Showcase your available properties to students s",
+        "message": "<p> \"Showcase your available properties to students s\" is outside the safe area: TikTok (right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (right and bottom edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.611,
+        "lastSeen": 17.5,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          13.611,
+          17.5
+        ]
+      },
+      {
+        "selector": "#sub-3",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 149.44,
+          "y": 1349.41,
+          "width": 721.11,
+          "height": 74.79
+        },
+        "time": 13.611,
+        "rect": {
+          "left": 149.44,
+          "top": 1349.41,
+          "right": 870.55,
+          "bottom": 1424.2,
+          "width": 721.11,
+          "height": 74.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "With LodgeHere, showcase your property to studen",
+        "message": "<div> \"With LodgeHere, showcase your property to studen\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.611,
+        "lastSeen": 17.5,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          13.611,
+          17.5
+        ]
+      },
+      {
+        "selector": "#sub-4",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 193.61,
+          "y": 1349.41,
+          "width": 632.77,
+          "height": 74.79
+        },
+        "time": 21.389,
+        "rect": {
+          "left": 193.61,
+          "top": 1349.41,
+          "right": 826.38,
+          "bottom": 1424.2,
+          "width": 632.77,
+          "height": 74.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Your property deserves to be seen by students lo",
+        "message": "<div> \"Your property deserves to be seen by students lo\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 21.389,
+        "lastSeen": 25.278,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          21.389,
+          25.278
+        ]
+      },
+      {
+        "selector": "#s5-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 154,
+          "y": 805.75,
+          "width": 668.38,
+          "height": 79.5
+        },
+        "time": 29.167,
+        "rect": {
+          "left": 154,
+          "top": 805.75,
+          "right": 822.38,
+          "bottom": 885.25,
+          "width": 668.38,
+          "height": 79.5
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Get your property in front of students searching",
+        "message": "<p> \"Get your property in front of students searching\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 29.167,
+        "lastSeen": 33.056,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          29.167,
+          33.056
+        ]
+      },
+      {
+        "selector": "#sub-5",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 179.72,
+          "y": 1349.41,
+          "width": 660.56,
+          "height": 74.79
+        },
+        "time": 29.167,
+        "rect": {
+          "left": 179.72,
+          "top": 1349.41,
+          "right": 840.28,
+          "bottom": 1424.2,
+          "width": 660.56,
+          "height": 74.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Are you a landlord? Visit lodgehere.com.ng to ge",
+        "message": "<div> \"Are you a landlord? Visit lodgehere.com.ng to ge\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 29.167,
+        "lastSeen": 33.056,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          29.167,
+          33.056
+        ]
+      }
+    ],
+    "duration": 35,
+    "samples": [
+      1.944,
+      5.833,
+      9.722,
+      13.611,
+      17.5,
+      21.389,
+      25.278,
+      29.167,
+      33.056
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 14,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.944,
+      9.722,
+      17.5,
+      25.278,
+      33.056
+    ],
+    "checked": 29,
+    "passed": 29
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 280
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

@@ -5,20 +5,41 @@ interface LandingNavProps {
   onExploreClick: () => void;
   onLandlordClick: () => void;
   onSignInClick: () => void;
+  onNavigate?: (path: string) => void;
+  currentRoute?: string;
 }
 
 export const LandingNav: React.FC<LandingNavProps> = ({
   onExploreClick,
   onLandlordClick,
-  onSignInClick
+  onSignInClick,
+  onNavigate,
+  currentRoute = "/"
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isBlogRoute = currentRoute.startsWith("/blog");
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
+    if (currentRoute !== "/" && onNavigate) {
+      onNavigate("/");
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 120);
+      return;
+    }
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleBlogClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    setMobileMenuOpen(false);
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate("/blog");
     }
   };
 
@@ -26,10 +47,15 @@ export const LandingNav: React.FC<LandingNavProps> = ({
     <header className="sticky top-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a
-          href="#top"
+          href="/"
           onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            if (currentRoute !== "/" && onNavigate) {
+              onNavigate("/");
+            } else {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
           }}
           className="inline-flex items-baseline text-left select-none"
           aria-label="LodgeHere"
@@ -69,6 +95,15 @@ export const LandingNav: React.FC<LandingNavProps> = ({
           >
             FAQ
           </button>
+          <a
+            href="/blog"
+            onClick={handleBlogClick}
+            className={`text-sm font-medium transition-colors duration-150 ${
+              isBlogRoute ? "text-brand-orange-text font-semibold" : "text-gray-700 hover:text-brand-charcoal"
+            }`}
+          >
+            Blog
+          </a>
         </nav>
 
         <div className="flex items-center gap-2.5">
@@ -132,6 +167,15 @@ export const LandingNav: React.FC<LandingNavProps> = ({
             >
               FAQ
             </button>
+            <a
+              href="/blog"
+              onClick={handleBlogClick}
+              className={`text-left text-sm font-semibold py-2.5 px-3 rounded-lg hover:bg-gray-100 ${
+                isBlogRoute ? "text-brand-orange-text" : "text-gray-800"
+              }`}
+            >
+              Blog
+            </a>
           </nav>
 
           <div className="pt-3 border-t border-gray-200 flex items-center gap-2">

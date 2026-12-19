@@ -32,6 +32,7 @@ import {
   AdminNotificationsSection,
   AdminSettingsSection
 } from '../../components/admin/AdminSystemSections';
+import { AdminBlogSection } from '../../components/admin/AdminBlogSection';
 import { Menu, RefreshCw, AlertTriangle, Loader2 } from 'lucide-react';
 
 const SECTION_TITLES: Record<AdminSectionId, { title: string; subtitle: string }> = {
@@ -44,6 +45,7 @@ const SECTION_TITLES: Record<AdminSectionId, { title: string; subtitle: string }
   pending: { title: 'Property Approval Centre', subtitle: 'Review pending submissions with the verification checklist.' },
   rejected: { title: 'Rejected & Returned Submissions', subtitle: 'Track rejected properties and requested changes.' },
   reports: { title: 'Reports Management', subtitle: 'Investigate user-submitted reports and record resolutions.' },
+  blog: { title: 'Blog & Editorial', subtitle: 'Inspect draft and published articles, SEO metadata, and content previews.' },
   logs: { title: 'Activity Logs', subtitle: 'Immutable server-generated audit trail of platform actions.' },
   notifications: { title: 'Notifications', subtitle: 'Administrative alerts for submissions, registrations, and reports.' },
   settings: { title: 'Settings & Access Control', subtitle: 'RBAC team permissions, campuses, and security events.' }
@@ -354,6 +356,7 @@ export const AdminDashboardPage: React.FC = () => {
                   onInspectListing={setInspectingListing}
                 />
               )}
+              {activeSection === 'blog' && <AdminBlogSection />}
               {activeSection === 'logs' && (
                 <AdminActivityLogsSection logs={snapshot.activityLogs} />
               )}

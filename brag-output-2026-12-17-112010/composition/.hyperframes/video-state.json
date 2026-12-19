@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "historyId": "92bec5c5-f5aa-49da-97f3-fdc7bb65312d",
+  "currentRevision": "8ae5e406-d529-46ae-980b-4a6d01f138d4",
+  "pendingChanges": false,
+  "files": {
+    "assets/characters/landlord-concept.jpg": {
+      "hash": "90dd81c132e92ff0caf01bfad24c770dc23bb9823c5387e0dc33b203f500cc98",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\90\\90dd81c132e92ff0caf01bfad24c770dc23bb9823c5387e0dc33b203f500cc98"
+    },
+    "assets/characters/student-concept.jpg": {
+      "hash": "8754f5a4b633cbe9691164f82a99dcad7ac2fc6c3d190756f0ccbb36b690c4d0",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\87\\8754f5a4b633cbe9691164f82a99dcad7ac2fc6c3d190756f0ccbb36b690c4d0"
+    },
+    "assets/fonts/dm-sans.woff2": {
+      "hash": "8785d918616a8f23a915137e73aca80caf6bd9f93d50428b625a80934e5f44ea",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\87\\8785d918616a8f23a915137e73aca80caf6bd9f93d50428b625a80934e5f44ea"
+    },
+    "assets/fonts/plus-jakarta-sans.woff2": {
+      "hash": "bca0a9b30fdf22675d6d8ce96f0c6f5a3f405dd9bc20ab1820c2a4d375c15ef7",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\bc\\bca0a9b30fdf22675d6d8ce96f0c6f5a3f405dd9bc20ab1820c2a4d375c15ef7"
+    },
+    "assets/screenshots/explore-mobile.png": {
+      "hash": "1dfb17a1c3422e444d01c7d3d25bc0966e641b0fe3b8ef09978476d4ff8e8261",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\1d\\1dfb17a1c3422e444d01c7d3d25bc0966e641b0fe3b8ef09978476d4ff8e8261"
+    },
+    "assets/screenshots/howitworks-mobile.png": {
+      "hash": "5a5ff83852183c82bb52a9ef5a8b305ef2796946e9f7d4e78153c5a5a6676574",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\5a\\5a5ff83852183c82bb52a9ef5a8b305ef2796946e9f7d4e78153c5a5a6676574"
+    },
+    "assets/screenshots/landing-mobile.png": {
+      "hash": "cadf1a179b1eb6f6ae7a246e22770c76d53bad6971c7f42725cc5741301c2416",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\ca\\cadf1a179b1eb6f6ae7a246e22770c76d53bad6971c7f42725cc5741301c2416"
+    },
+    "assets/sfx/impact/impactBell_heavy_000.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/impact/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/interface/bong_001.ogg": {
+      "hash": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\d2\\d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710"
+    },
+    "assets/sfx/interface/click_003.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/interface/drop_001.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\69\\692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "assets/sfx/interface/error_005.ogg": {
+      "hash": "3f75b11df5b06d68d2c25fbf0e9c9d9e7dd9250562a4007ee34856b8a309a2ae",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\3f\\3f75b11df5b06d68d2c25fbf0e9c9d9e7dd9250562a4007ee34856b8a309a2ae"
+    },
+    "index.html": {
+      "hash": "902d2a90e64fbed4e417b4dfd882c789144fd0dcc906f8f627b32bfff2db9e08",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\90\\902d2a90e64fbed4e417b4dfd882c789144fd0dcc906f8f627b32bfff2db9e08"
+    },
+    "package.json": {
+      "hash": "ccd3762d4982bca7ed167456275acb3005ce1b216dcd04a8f0fb0d37c2b59234",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\cc\\ccd3762d4982bca7ed167456275acb3005ce1b216dcd04a8f0fb0d37c2b59234"
+    },
+    "assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3": {
+      "hash": "aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f",
+      "content": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\aa\\aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f"
+    }
+  },
+  "revisions": {
+    "8ae5e406-d529-46ae-980b-4a6d01f138d4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797503218809,
+      "endedAt": 1797503218814,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\fc\\fc334e92ea9f749b4e369370968c64308c1ed484309af52f60b3b3d68d2b375a",
+          "after": "C:\\Users\\Daniel\\.cache\\hyperframes\\history\\92bec5c5-f5aa-49da-97f3-fdc7bb65312d\\blobs\\90\\902d2a90e64fbed4e417b4dfd882c789144fd0dcc906f8f627b32bfff2db9e08"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "8ae5e406-d529-46ae-980b-4a6d01f138d4",
+      "id": "bb0a5cfd-33f9-4263-96a6-b359f8ed1bbc"
+    },
+    "revisions": {
+      "8ae5e406-d529-46ae-980b-4a6d01f138d4": [
+        {
+          "id": "bb0a5cfd-33f9-4263-96a6-b359f8ed1bbc",
+          "scope": "project",
+          "report": "C:\\Users\\Daniel\\Downloads\\lodgehere\\brag-output-2026-12-17-112010\\composition\\.hyperframes\\artifacts\\checks\\bb0a5cfd-33f9-4263-96a6-b359f8ed1bbc.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797503256390,
+          "contentHash": "7a761a7af067eca2b36d75ae2a6e7f85b5253d621b71b56e680daf16198bb5f5",
+          "revision": "8ae5e406-d529-46ae-980b-4a6d01f138d4",
+          "inputFingerprint": "56bc11cb9c71d9e0531901007eb8bacff63d88c50fbeffd8175622f877928b0e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "673b8464-9e2c-43f5-bbab-ba14db84fba6",
+        "scope": "project",
+        "report": "C:\\Users\\Daniel\\Downloads\\lodgehere\\brag-output-2026-12-17-112010\\composition\\.hyperframes\\artifacts\\checks\\673b8464-9e2c-43f5-bbab-ba14db84fba6.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797503155907,
+        "contentHash": "1b9ca0fa409384e041609e10871e8d1776376b3863fa2efa31bd97a6b5af9f77",
+        "revision": null,
+        "inputFingerprint": "df2106a6d17615497a9f432fadc113e9d95c3ee847480c3e1601c4d3f478a918",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "d26c77c0-bf52-4b6f-baa9-01260b89f01a",
+      "completedAt": 1797503561143,
+      "output": "C:\\Users\\Daniel\\Downloads\\lodgehere\\brag-output-2026-12-17-112010\\brag.mp4",
+      "status": "completed",
+      "revision": "8ae5e406-d529-46ae-980b-4a6d01f138d4"
+    },
+    "retainedRevisions": [
+      "8ae5e406-d529-46ae-980b-4a6d01f138d4"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

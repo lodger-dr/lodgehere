@@ -1,0 +1,1431 @@
+import { BlogArticle } from "../types/blog";
+
+/**
+ * Central article repository for LodgeHere Blog.
+ * Only articles with `status: "published"` are exposed publicly and included in sitemap.xml.
+ * Do not invent author credentials, publication dates, or factual claims.
+ */
+export const BLOG_ARTICLES: BlogArticle[] = [
+  {
+    id: "article-01-how-to-find-tenants-nigeria",
+    title: "How to Find Tenants for Your Property in Nigeria",
+    slug: "how-to-find-tenants-for-your-property-in-nigeria",
+    category: "landlord-guides",
+    excerpt:
+      "Finding a tenant for a rental property in Nigeria should not have to be a stressful experience. Explore practical ways to market your property, attract reliable tenants, and reduce vacancy periods.",
+    featuredImage: {
+      src: "/images/landlord-property.svg",
+      alt: "Illustration of a Nigerian rental property prepared for prospective tenant inspections",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "How to Find Tenants for Your Property in Nigeria | LodgeHere",
+    metaDescription:
+      "Looking for tenants for your rental property in Nigeria? Discover practical ways to advertise your property, attract reliable tenants and reduce vacancy periods.",
+    keywords: [
+      "find tenants in Nigeria",
+      "rental property Nigeria",
+      "advertise property Nigeria",
+      "student accommodation landlords",
+      "LodgeHere"
+    ],
+    status: "draft",
+    featured: true,
+    relatedArticleIds: [
+      "article-02-7-reasons-not-getting-tenants",
+      "article-03-best-ways-to-advertise-rental-property",
+      "article-04-where-landlords-list-properties-online"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "Finding a tenant for a rental property in Nigeria should not have to be a stressful experience. Yet, for many landlords, getting the right person to occupy an apartment can take weeks or even months."
+      },
+      {
+        type: "paragraph",
+        text: "You may have completed your building, painted the rooms, installed the necessary facilities and prepared everything for occupation. However, the property remains empty because the right tenant has not been found."
+      },
+      {
+        type: "paragraph",
+        text: "This situation is common in many Nigerian cities, particularly in areas where several landlords are competing for the attention of prospective tenants."
+      },
+      {
+        type: "paragraph",
+        text: "The challenge is not always that people are not looking for accommodation. Sometimes, the property simply is not reaching the people who need it."
+      },
+      {
+        type: "paragraph",
+        text: "Whether you own a self-contained apartment, a mini-flat, a two-bedroom apartment or student accommodation, knowing how to market your property properly can make a significant difference."
+      },
+      {
+        type: "paragraph",
+        text: "In this guide, we will explore practical ways to find tenants for your property in Nigeria."
+      },
+      {
+        type: "h2",
+        id: "1-understand-the-type-of-tenant-your-property-is-suitable-for",
+        text: "1. Understand the Type of Tenant Your Property Is Suitable For"
+      },
+      {
+        type: "paragraph",
+        text: "Before advertising your property, identify the kind of tenant who is most likely to be interested in it."
+      },
+      {
+        type: "paragraph",
+        text: "For example, a self-contained apartment close to a university may appeal to students, while a two-bedroom apartment in a residential neighbourhood may be more suitable for a small family or working professionals."
+      },
+      {
+        type: "paragraph",
+        text: "Think about the property's location, size, facilities, rent and surrounding environment."
+      },
+      {
+        type: "paragraph",
+        text: "Ask yourself:"
+      },
+      {
+        type: "list",
+        items: [
+          "Is the property suitable for students?",
+          "Is it better suited to individuals or families?",
+          "Is it close to a school, workplace, market or major road?",
+          "What type of person can comfortably afford the rent?",
+          "What makes the property attractive compared with nearby alternatives?"
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Understanding your potential tenants helps you advertise to the right audience instead of trying to attract everybody."
+      },
+      {
+        type: "h2",
+        id: "2-take-clear-and-attractive-property-pictures",
+        text: "2. Take Clear and Attractive Property Pictures"
+      },
+      {
+        type: "paragraph",
+        text: "Most people want to see what they are considering before making arrangements for an inspection."
+      },
+      {
+        type: "paragraph",
+        text: "A property advertisement without pictures may receive less attention because prospective tenants cannot easily understand what is being offered."
+      },
+      {
+        type: "paragraph",
+        text: "Take clear photographs of the important areas, including:"
+      },
+      {
+        type: "list",
+        items: [
+          "The exterior of the building.",
+          "The living room.",
+          "Bedrooms.",
+          "Kitchen.",
+          "Bathroom and toilet.",
+          "Compound and parking space, where available.",
+          "Other facilities included in the rent."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Use natural lighting where possible. Make sure the apartment is clean and remove unnecessary items before taking pictures."
+      },
+      {
+        type: "paragraph",
+        text: "Avoid using photographs of another property or editing pictures in a way that misrepresents the actual condition of the apartment."
+      },
+      {
+        type: "paragraph",
+        text: "Trust begins with accurate information."
+      },
+      {
+        type: "h2",
+        id: "3-advertise-your-property-online",
+        text: "3. Advertise Your Property Online"
+      },
+      {
+        type: "paragraph",
+        text: "Traditional methods of finding tenants still exist, but online advertising gives landlords another way to reach people beyond their immediate neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "You can advertise through property websites, social media platforms, online communities and accommodation listing platforms."
+      },
+      {
+        type: "paragraph",
+        text: "For landlords with properties around universities, online platforms can be particularly useful because students often begin searching for accommodation before physically visiting their preferred school location."
+      },
+      {
+        type: "paragraph",
+        text: "Instead of relying entirely on someone who happens to pass your street, you can make information about your apartment available to people actively searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "Platforms such as LodgeHere are designed to help landlords and relevant property agents showcase available accommodation around schools so that students can discover potential options."
+      },
+      {
+        type: "h2",
+        id: "4-provide-complete-property-information",
+        text: "4. Provide Complete Property Information"
+      },
+      {
+        type: "paragraph",
+        text: "A common mistake landlords make is publishing advertisements that contain very little information."
+      },
+      {
+        type: "paragraph",
+        text: "For example:"
+      },
+      {
+        type: "paragraph",
+        text: "\"Room and parlour available. Serious tenants only. Call for details.\""
+      },
+      {
+        type: "paragraph",
+        text: "This tells a prospective tenant almost nothing."
+      },
+      {
+        type: "paragraph",
+        text: "A better advertisement should include the property type, location, rent, available facilities, current availability and inspection arrangements."
+      },
+      {
+        type: "paragraph",
+        text: "If the property is close to a university, mention the school and the relevant neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "The more useful information you provide, the easier it becomes for prospective tenants to decide whether the property is worth considering."
+      },
+      {
+        type: "h2",
+        id: "5-work-with-reliable-agents-where-necessary",
+        text: "5. Work With Reliable Agents Where Necessary"
+      },
+      {
+        type: "paragraph",
+        text: "Property agents can help landlords reach prospective tenants, arrange inspections and facilitate communication."
+      },
+      {
+        type: "paragraph",
+        text: "However, landlords should establish clear expectations before working with an agent."
+      },
+      {
+        type: "paragraph",
+        text: "Discuss the agent's responsibilities, agreed fees, inspection arrangements and how prospective tenants will be handled."
+      },
+      {
+        type: "paragraph",
+        text: "Keep records of important agreements and avoid unclear financial arrangements."
+      },
+      {
+        type: "paragraph",
+        text: "An agent can be useful, but landlords should still maintain control over their property information and the terms under which it is rented."
+      },
+      {
+        type: "h2",
+        id: "6-make-the-property-inspection-ready",
+        text: "6. Make the Property Inspection-Ready"
+      },
+      {
+        type: "paragraph",
+        text: "Imagine a prospective tenant has seen your advertisement, contacted you and arranged an inspection."
+      },
+      {
+        type: "paragraph",
+        text: "They arrive only to discover a dirty apartment, leaking pipes, damaged doors or poor lighting."
+      },
+      {
+        type: "paragraph",
+        text: "That experience can discourage them from renting the property."
+      },
+      {
+        type: "paragraph",
+        text: "Before arranging inspections, ensure the apartment is reasonably clean, functional and ready to be occupied."
+      },
+      {
+        type: "paragraph",
+        text: "Check the plumbing, electrical fittings, doors, windows, water supply and other essential facilities."
+      },
+      {
+        type: "paragraph",
+        text: "A property that looks ready for occupation gives prospective tenants more confidence."
+      },
+      {
+        type: "h2",
+        id: "7-respond-quickly-to-enquiries",
+        text: "7. Respond Quickly to Enquiries"
+      },
+      {
+        type: "paragraph",
+        text: "When someone contacts you about an available apartment, try to respond promptly."
+      },
+      {
+        type: "paragraph",
+        text: "People searching for accommodation often contact several landlords and agents at the same time."
+      },
+      {
+        type: "paragraph",
+        text: "If you take too long to respond, they may arrange an inspection elsewhere or find another property."
+      },
+      {
+        type: "paragraph",
+        text: "Make it easy for interested people to ask questions, confirm availability and arrange inspections."
+      },
+      {
+        type: "h2",
+        id: "8-verify-prospective-tenants-properly",
+        text: "8. Verify Prospective Tenants Properly"
+      },
+      {
+        type: "paragraph",
+        text: "Finding a tenant is important, but finding someone who can meet the agreed obligations is equally important."
+      },
+      {
+        type: "paragraph",
+        text: "Before completing a rental arrangement, establish the tenant's identity, understand their intended use of the property and conduct reasonable checks."
+      },
+      {
+        type: "paragraph",
+        text: "Use a clear tenancy agreement that explains rent, payment arrangements, responsibilities, maintenance expectations and other relevant conditions."
+      },
+      {
+        type: "paragraph",
+        text: "The appropriate legal requirements depend on the state where the property is located."
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "Finding tenants in Nigeria requires more than putting up a notice or waiting for an agent to bring someone."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords need to understand their target audience, prepare their properties, provide accurate information and use the channels through which prospective tenants are already searching."
+      },
+      {
+        type: "paragraph",
+        text: "Online property visibility is becoming an increasingly important part of this process."
+      },
+      {
+        type: "paragraph",
+        text: "If you own a property around a university or other educational institution, consider making it visible to students actively searching for accommodation."
+      },
+      {
+        type: "callout",
+        text: "Looking for a way to showcase your available property? LodgeHere helps landlords and relevant agents present accommodation options around schools, making it easier for students to discover available properties.",
+        linkText: "Visit LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      }
+    ]
+  },
+  {
+    id: "article-02-7-reasons-not-getting-tenants",
+    title: "7 Reasons Your Rental Property Is Not Getting Tenants",
+    slug: "why-your-rental-property-is-not-getting-tenants",
+    category: "landlord-guides",
+    excerpt:
+      "Is your rental property staying vacant? Discover seven common reasons landlords struggle to find tenants in Nigeria and what you can do about them.",
+    featuredImage: {
+      src: "/images/sample-self-contain.svg",
+      alt: "Illustration of a self-contained student apartment",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "7 Reasons Your Rental Property Is Not Getting Tenants in Nigeria | LodgeHere",
+    metaDescription:
+      "Is your rental property staying vacant? Discover seven common reasons landlords struggle to find tenants in Nigeria and what you can do about them.",
+    keywords: [
+      "rental property vacancy",
+      "why rental property not getting tenants",
+      "find tenants Nigeria",
+      "landlord tips",
+      "LodgeHere"
+    ],
+    status: "draft",
+    featured: false,
+    relatedArticleIds: [
+      "article-01-how-to-find-tenants-nigeria",
+      "article-03-best-ways-to-advertise-rental-property"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "You have a rental property. It is available, the rent has been fixed and you are ready to receive a new tenant."
+      },
+      {
+        type: "paragraph",
+        text: "But weeks have passed, and nobody has committed to renting it."
+      },
+      {
+        type: "paragraph",
+        text: "Perhaps a few people have made enquiries. Some have even inspected the apartment. Yet, nobody seems interested enough to proceed."
+      },
+      {
+        type: "paragraph",
+        text: "At this point, many landlords begin asking the same question: Why is my property not getting tenants?"
+      },
+      {
+        type: "paragraph",
+        text: "The answer may not be as complicated as you think."
+      },
+      {
+        type: "paragraph",
+        text: "Sometimes, the problem is the rent. In other situations, it is the property's condition, location, presentation or the way it is being advertised."
+      },
+      {
+        type: "paragraph",
+        text: "Understanding what is discouraging prospective tenants is the first step towards solving the problem."
+      },
+      {
+        type: "paragraph",
+        text: "Here are seven possible reasons your rental property is not getting tenants."
+      },
+      {
+        type: "h2",
+        id: "1-your-rent-may-be-higher-than-what-prospective-tenants-expect",
+        text: "1. Your Rent May Be Higher Than What Prospective Tenants Expect"
+      },
+      {
+        type: "paragraph",
+        text: "Pricing is one of the first things people consider when searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "A prospective tenant comparing five similar apartments will naturally pay attention to the differences in rent."
+      },
+      {
+        type: "paragraph",
+        text: "If your apartment costs significantly more than comparable properties in the same neighbourhood, people may decide to inspect the alternatives first."
+      },
+      {
+        type: "paragraph",
+        text: "This does not mean landlords should always charge the lowest rent."
+      },
+      {
+        type: "paragraph",
+        text: "The important thing is to understand the current rental market around your property."
+      },
+      {
+        type: "paragraph",
+        text: "Consider comparing:"
+      },
+      {
+        type: "list",
+        items: [
+          "Properties with similar room arrangements.",
+          "Buildings within the same neighbourhood.",
+          "Apartments with similar facilities.",
+          "The general condition of competing properties.",
+          "Additional costs tenants may have to pay."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "If your property is more expensive, make sure the difference can be justified by its condition, facilities, location or other advantages."
+      },
+      {
+        type: "h2",
+        id: "2-your-property-is-not-being-advertised-properly",
+        text: "2. Your Property Is Not Being Advertised Properly"
+      },
+      {
+        type: "paragraph",
+        text: "One of the biggest mistakes landlords make is assuming that people will automatically discover their available properties."
+      },
+      {
+        type: "paragraph",
+        text: "A property can be in a good location and still remain vacant simply because the people searching for accommodation do not know it exists."
+      },
+      {
+        type: "paragraph",
+        text: "Putting a sign outside the building may attract people who pass through the street, but it does not necessarily reach students, workers or families searching online."
+      },
+      {
+        type: "paragraph",
+        text: "Consider using property listing websites, social media and relevant accommodation platforms."
+      },
+      {
+        type: "paragraph",
+        text: "For student accommodation, this is particularly important. A student preparing to resume at a university may begin searching for a room before travelling to the area."
+      },
+      {
+        type: "paragraph",
+        text: "Your property needs to be visible where those searches happen."
+      },
+      {
+        type: "h2",
+        id: "3-your-property-pictures-are-not-attractive-enough",
+        text: "3. Your Property Pictures Are Not Attractive Enough"
+      },
+      {
+        type: "paragraph",
+        text: "People make initial decisions based on the information they can see."
+      },
+      {
+        type: "paragraph",
+        text: "If your advertisement contains blurry photographs, poorly lit rooms or pictures that do not show important areas, prospective tenants may lose interest."
+      },
+      {
+        type: "paragraph",
+        text: "You do not need expensive photography equipment."
+      },
+      {
+        type: "paragraph",
+        text: "A smartphone can produce useful property photographs when the rooms are clean, lighting is adequate and the camera is positioned properly."
+      },
+      {
+        type: "paragraph",
+        text: "Show the actual apartment, including its important facilities."
+      },
+      {
+        type: "paragraph",
+        text: "Avoid hiding damaged areas or presenting a property in a way that creates unrealistic expectations."
+      },
+      {
+        type: "paragraph",
+        text: "Good photographs attract attention. Honest photographs build confidence."
+      },
+      {
+        type: "h2",
+        id: "4-the-apartment-needs-repairs-or-improvements",
+        text: "4. The Apartment Needs Repairs or Improvements"
+      },
+      {
+        type: "paragraph",
+        text: "A property does not have to be luxurious to attract tenants."
+      },
+      {
+        type: "paragraph",
+        text: "However, it should be functional and reasonably maintained."
+      },
+      {
+        type: "paragraph",
+        text: "Leaking roofs, faulty plumbing, broken windows, damaged doors, poor drainage and unreliable basic facilities can discourage people from renting an apartment."
+      },
+      {
+        type: "paragraph",
+        text: "For students, practical facilities matter."
+      },
+      {
+        type: "paragraph",
+        text: "They may want to know whether water is available, whether the building has adequate security and whether the surrounding environment is suitable for studying and living."
+      },
+      {
+        type: "paragraph",
+        text: "Walk through your property as though you were the person expected to pay rent and live there."
+      },
+      {
+        type: "paragraph",
+        text: "Identify anything that could reasonably make occupation uncomfortable."
+      },
+      {
+        type: "paragraph",
+        text: "Address essential problems before arranging inspections."
+      },
+      {
+        type: "h2",
+        id: "5-you-are-not-providing-enough-information",
+        text: "5. You Are Not Providing Enough Information"
+      },
+      {
+        type: "paragraph",
+        text: "Consider two property advertisements."
+      },
+      {
+        type: "paragraph",
+        text: "The first says:"
+      },
+      {
+        type: "paragraph",
+        text: "\"Room available. Call for details.\""
+      },
+      {
+        type: "paragraph",
+        text: "The second provides the neighbourhood, rent, room arrangement, water availability, toilet facilities, electricity information and inspection arrangements."
+      },
+      {
+        type: "paragraph",
+        text: "Which one gives a prospective tenant more confidence?"
+      },
+      {
+        type: "paragraph",
+        text: "Most people want basic questions answered before spending money or travelling for an inspection."
+      },
+      {
+        type: "paragraph",
+        text: "Your listing should provide enough information to help people understand what they are considering."
+      },
+      {
+        type: "paragraph",
+        text: "If something is not included in the rent, state it clearly."
+      },
+      {
+        type: "paragraph",
+        text: "Transparency reduces unnecessary enquiries and prevents misunderstandings."
+      },
+      {
+        type: "h2",
+        id: "6-your-property-may-not-be-reaching-the-right-audience",
+        text: "6. Your Property May Not Be Reaching the Right Audience"
+      },
+      {
+        type: "paragraph",
+        text: "A property designed for students may not attract the same audience as a family apartment."
+      },
+      {
+        type: "paragraph",
+        text: "Similarly, an apartment close to a university may have a different potential tenant market from a property located in an industrial or commercial district."
+      },
+      {
+        type: "paragraph",
+        text: "Your advertising strategy should reflect the people most likely to rent the property."
+      },
+      {
+        type: "paragraph",
+        text: "If you own accommodation around Abia State University, for example, students searching around the institution and its surrounding communities may be a relevant audience."
+      },
+      {
+        type: "paragraph",
+        text: "If you own a property around MOUAU in Umudike, your marketing should reach people familiar with that accommodation market."
+      },
+      {
+        type: "paragraph",
+        text: "The closer your advertising is to the actual target audience, the more relevant your enquiries are likely to become."
+      },
+      {
+        type: "h2",
+        id: "7-you-are-taking-too-long-to-respond-to-interested-tenants",
+        text: "7. You Are Taking Too Long to Respond to Interested Tenants"
+      },
+      {
+        type: "paragraph",
+        text: "Imagine someone finds your property online and sends a message asking whether it is available."
+      },
+      {
+        type: "paragraph",
+        text: "They wait several hours without receiving a response."
+      },
+      {
+        type: "paragraph",
+        text: "Meanwhile, another landlord answers their questions, provides pictures and arranges an inspection."
+      },
+      {
+        type: "paragraph",
+        text: "The interested tenant may simply move on."
+      },
+      {
+        type: "paragraph",
+        text: "Responding quickly does not guarantee that someone will rent your property, but it helps prevent avoidable communication delays."
+      },
+      {
+        type: "paragraph",
+        text: "Make sure the person handling enquiries has accurate information about the property, rent and availability."
+      },
+      {
+        type: "h2",
+        id: "what-should-you-do-if-your-property-has-been-vacant-for-months",
+        text: "What Should You Do If Your Property Has Been Vacant for Months?"
+      },
+      {
+        type: "paragraph",
+        text: "Start by reviewing the entire rental process."
+      },
+      {
+        type: "paragraph",
+        text: "Check whether the rent is competitive, whether the apartment is in good condition, whether the advertisement is clear and whether people can easily find the listing."
+      },
+      {
+        type: "paragraph",
+        text: "You can also ask people who inspected the apartment why they decided not to proceed."
+      },
+      {
+        type: "paragraph",
+        text: "Their feedback may reveal a problem you had not considered."
+      },
+      {
+        type: "paragraph",
+        text: "Most importantly, do not keep repeating the same advertising strategy if it is producing no results."
+      },
+      {
+        type: "paragraph",
+        text: "Try different channels and measure which ones generate genuine enquiries and inspections."
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "A vacant property is not necessarily an unattractive property."
+      },
+      {
+        type: "paragraph",
+        text: "Sometimes, it is simply a property that has not been presented properly or shown to the right people."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords who pay attention to pricing, maintenance, property information and online visibility put themselves in a better position to attract prospective tenants."
+      },
+      {
+        type: "paragraph",
+        text: "If your property is located around a university, consider using a platform that makes accommodation discoverable to students."
+      },
+      {
+        type: "callout",
+        text: "LodgeHere provides a space for landlords and relevant agents to showcase available properties around schools.",
+        linkText: "Explore LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      }
+    ]
+  },
+  {
+    id: "article-03-best-ways-to-advertise-rental-property",
+    title: "Best Ways to Advertise Your Rental Property in Nigeria",
+    slug: "best-ways-to-advertise-rental-property-in-nigeria",
+    category: "landlord-guides",
+    excerpt:
+      "Want to find tenants faster? Explore practical ways to advertise rental properties in Nigeria using online listings, social media, agents, and local networks.",
+    featuredImage: {
+      src: "/images/sample-one-bedroom.svg",
+      alt: "Illustration of a one-bedroom rental apartment",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "Best Ways to Advertise Your Rental Property in Nigeria | LodgeHere",
+    metaDescription:
+      "Want to find tenants faster? Explore practical ways to advertise rental properties in Nigeria using online listings, social media, agents and local networks.",
+    keywords: [
+      "advertise rental property Nigeria",
+      "property marketing",
+      "landlord guides",
+      "student accommodation",
+      "LodgeHere"
+    ],
+    status: "draft",
+    featured: false,
+    relatedArticleIds: [
+      "article-01-how-to-find-tenants-nigeria",
+      "article-04-where-landlords-list-properties-online"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "Owning a rental property is one thing. Finding people who are interested in renting it is another."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord may have a well-maintained apartment in a good neighbourhood, but without proper advertising, prospective tenants may never know the property is available."
+      },
+      {
+        type: "paragraph",
+        text: "This is why property marketing matters."
+      },
+      {
+        type: "paragraph",
+        text: "In Nigeria, landlords have several ways to advertise their rental properties. Some still rely on physical signs and agents, while others use social media, property websites and online listing platforms."
+      },
+      {
+        type: "paragraph",
+        text: "Each method has its advantages, but the best approach depends on the property's location, target audience and the type of accommodation being offered."
+      },
+      {
+        type: "paragraph",
+        text: "Here are some practical ways to advertise your rental property in Nigeria."
+      },
+      {
+        type: "h2",
+        id: "1-use-online-property-listing-platforms",
+        text: "1. Use Online Property Listing Platforms"
+      },
+      {
+        type: "paragraph",
+        text: "Property listing platforms allow landlords and agents to display available properties online."
+      },
+      {
+        type: "paragraph",
+        text: "Instead of depending entirely on people who physically visit an area, an online listing makes property information accessible to people searching from different locations."
+      },
+      {
+        type: "paragraph",
+        text: "A useful property listing should include:"
+      },
+      {
+        type: "list",
+        items: [
+          "Property type.",
+          "Location and nearby landmarks.",
+          "Rent and relevant charges.",
+          "Clear photographs.",
+          "Available facilities.",
+          "Property availability.",
+          "Contact or inspection arrangements."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "For landlords with student accommodation, specialised platforms can be especially relevant."
+      },
+      {
+        type: "paragraph",
+        text: "Students frequently need accommodation around their institutions, and a platform focused on school-related accommodation can help connect property listings with that audience."
+      },
+      {
+        type: "paragraph",
+        text: "LodgeHere, for example, is designed to help students discover accommodation options around their schools while giving landlords and relevant agents a way to showcase available properties."
+      },
+      {
+        type: "h2",
+        id: "2-advertise-on-facebook",
+        text: "2. Advertise on Facebook"
+      },
+      {
+        type: "paragraph",
+        text: "Facebook remains a useful channel for reaching communities and people interested in particular locations."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords can use their personal pages, business pages and relevant community groups to share property advertisements."
+      },
+      {
+        type: "paragraph",
+        text: "For better results, avoid publishing advertisements without context."
+      },
+      {
+        type: "paragraph",
+        text: "A useful Facebook property post should include a clear description, actual photographs, location, rent and a straightforward way to make enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "You can also publish content that answers common accommodation questions."
+      },
+      {
+        type: "paragraph",
+        text: "For example, a landlord with properties around a university could share information about available room types, nearby facilities and the surrounding neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "However, make sure you follow each group's advertising rules and avoid posting the same advertisement repeatedly in an intrusive way."
+      },
+      {
+        type: "h2",
+        id: "3-use-whatsapp-business",
+        text: "3. Use WhatsApp Business"
+      },
+      {
+        type: "paragraph",
+        text: "WhatsApp is commonly used for everyday communication in Nigeria, making it a practical channel for handling property enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords and agents can use WhatsApp Business to organise their communication."
+      },
+      {
+        type: "paragraph",
+        text: "Useful features include:"
+      },
+      {
+        type: "list",
+        items: [
+          "Business profile information.",
+          "Property photographs in the catalogue.",
+          "Quick replies to common questions.",
+          "Labels for organising enquiries.",
+          "Business hours.",
+          "Direct communication with interested tenants."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "You can also share available properties through WhatsApp Status."
+      },
+      {
+        type: "paragraph",
+        text: "However, remember that WhatsApp is primarily a communication channel. Sharing an advertisement with your existing contacts does not automatically expose it to everyone searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "It works best when combined with other advertising methods."
+      },
+      {
+        type: "h2",
+        id: "4-use-clear-property-photography-and-video",
+        text: "4. Use Clear Property Photography and Video"
+      },
+      {
+        type: "paragraph",
+        text: "A good property advertisement should help people understand what they are being offered."
+      },
+      {
+        type: "paragraph",
+        text: "Photographs are important because they provide an initial view of the apartment before an inspection."
+      },
+      {
+        type: "paragraph",
+        text: "Where possible, take pictures of the living spaces, bedrooms, kitchen, bathroom, exterior and important facilities."
+      },
+      {
+        type: "paragraph",
+        text: "A short video walkthrough can provide additional context."
+      },
+      {
+        type: "paragraph",
+        text: "Show the actual condition of the property. Do not use unrelated photographs or conceal major problems."
+      },
+      {
+        type: "h2",
+        id: "5-work-with-local-property-agents",
+        text: "5. Work With Local Property Agents"
+      },
+      {
+        type: "paragraph",
+        text: "Local agents often understand the rental market within their neighbourhoods."
+      },
+      {
+        type: "paragraph",
+        text: "They may know people searching for accommodation and can help arrange inspections."
+      },
+      {
+        type: "paragraph",
+        text: "If you decide to work with an agent, agree on the terms beforehand."
+      },
+      {
+        type: "paragraph",
+        text: "Clarify the agent's responsibilities, commission, inspection process and how enquiries will be managed."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords should also maintain accurate records of the property and the financial arrangements involved."
+      },
+      {
+        type: "paragraph",
+        text: "Agents can complement your advertising efforts, but they do not have to be your only source of prospective tenants."
+      },
+      {
+        type: "h2",
+        id: "6-use-physical-advertising-in-strategic-locations",
+        text: "6. Use Physical Advertising in Strategic Locations"
+      },
+      {
+        type: "paragraph",
+        text: "Traditional property advertising still has a place."
+      },
+      {
+        type: "paragraph",
+        text: "A signboard placed where people can easily see it may attract enquiries from individuals already familiar with the neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "For student accommodation, relevant noticeboards and permitted community advertising locations may also help."
+      },
+      {
+        type: "paragraph",
+        text: "However, physical advertising has a geographical limitation. It mostly reaches people who are already around the property."
+      },
+      {
+        type: "paragraph",
+        text: "Combining physical advertising with online listings gives landlords more opportunities to reach prospective tenants."
+      },
+      {
+        type: "h2",
+        id: "7-create-location-specific-advertisements",
+        text: "7. Create Location-Specific Advertisements"
+      },
+      {
+        type: "paragraph",
+        text: "Avoid advertising every property with generic descriptions."
+      },
+      {
+        type: "paragraph",
+        text: "Location is an important part of accommodation decisions."
+      },
+      {
+        type: "paragraph",
+        text: "For example, instead of writing:"
+      },
+      {
+        type: "paragraph",
+        text: "\"Apartment available in Abia State.\""
+      },
+      {
+        type: "paragraph",
+        text: "You could write:"
+      },
+      {
+        type: "paragraph",
+        text: "\"Self-contained apartment available around the ABSU accommodation area, with details on facilities, rent and inspection arrangements.\""
+      },
+      {
+        type: "paragraph",
+        text: "Specific descriptions help prospective tenants determine whether the property is relevant to their needs."
+      },
+      {
+        type: "paragraph",
+        text: "Be accurate about distances and landmarks. Do not claim that a property is close to a university if it is actually far away."
+      },
+      {
+        type: "h2",
+        id: "8-keep-your-listings-updated",
+        text: "8. Keep Your Listings Updated"
+      },
+      {
+        type: "paragraph",
+        text: "Few things frustrate prospective tenants more than contacting a landlord about an apartment that has already been occupied."
+      },
+      {
+        type: "paragraph",
+        text: "Once your property is rented, update or remove the advertisement."
+      },
+      {
+        type: "paragraph",
+        text: "If it becomes available again, publish the correct information."
+      },
+      {
+        type: "paragraph",
+        text: "Regularly review your listing photographs, rent, availability and contact details."
+      },
+      {
+        type: "paragraph",
+        text: "An accurate advertisement saves time for both landlords and people searching for accommodation."
+      },
+      {
+        type: "h2",
+        id: "which-advertising-method-should-you-choose",
+        text: "Which Advertising Method Should You Choose?"
+      },
+      {
+        type: "paragraph",
+        text: "There is no single advertising method that works for every property."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord with one apartment may prefer social media and a local agent. Someone managing several properties may benefit from a more organised online listing system."
+      },
+      {
+        type: "paragraph",
+        text: "The important thing is to avoid depending on only one channel."
+      },
+      {
+        type: "paragraph",
+        text: "Consider combining online property platforms, social media, WhatsApp communication and local networks."
+      },
+      {
+        type: "paragraph",
+        text: "For student accommodation, make sure your marketing reaches students who are actually searching around their schools."
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "Advertising a rental property is not simply about making an announcement. It is about making the right information available to the right audience."
+      },
+      {
+        type: "paragraph",
+        text: "Clear descriptions, accurate photographs, appropriate pricing and consistent updates can improve the quality of your property marketing."
+      },
+      {
+        type: "callout",
+        text: "If you own accommodation around a university, LodgeHere offers another way to showcase your property to students exploring accommodation options around their schools.",
+        linkText: "Visit LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      }
+    ]
+  },
+  {
+    id: "article-04-where-landlords-list-properties-online",
+    title: "Where Can Landlords List Their Properties Online in Nigeria?",
+    slug: "where-can-landlords-list-their-properties-online-in-nigeria",
+    category: "landlord-guides",
+    excerpt:
+      "Looking for websites to list your rental property in Nigeria? Discover property portals, social media and specialised accommodation platforms for landlords.",
+    featuredImage: {
+      src: "/images/hero-campus-lodge.svg",
+      alt: "Illustration of campus accommodation buildings",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "Where Can Landlords List Their Properties Online in Nigeria? | LodgeHere",
+    metaDescription:
+      "Looking for websites to list your rental property in Nigeria? Discover property portals, social media and specialised accommodation platforms for landlords.",
+    keywords: [
+      "list property online Nigeria",
+      "rental listing platforms Nigeria",
+      "student accommodation",
+      "LodgeHere"
+    ],
+    status: "draft",
+    featured: false,
+    relatedArticleIds: [
+      "article-01-how-to-find-tenants-nigeria",
+      "article-03-best-ways-to-advertise-rental-property"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "The way people search for accommodation is changing."
+      },
+      {
+        type: "paragraph",
+        text: "A prospective tenant no longer has to depend entirely on walking around a neighbourhood, asking residents or waiting for an agent to show available apartments."
+      },
+      {
+        type: "paragraph",
+        text: "Many people now begin their accommodation search online."
+      },
+      {
+        type: "paragraph",
+        text: "They search for available rooms, compare prices, examine property photographs and contact landlords or agents before arranging physical inspections."
+      },
+      {
+        type: "paragraph",
+        text: "For landlords, this creates an opportunity to make their properties visible beyond their immediate neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "But where exactly can landlords list their properties online in Nigeria?"
+      },
+      {
+        type: "paragraph",
+        text: "There are several options, and understanding the differences can help you choose the right platforms for your property."
+      },
+      {
+        type: "h2",
+        id: "1-general-property-listing-websites",
+        text: "1. General Property Listing Websites"
+      },
+      {
+        type: "paragraph",
+        text: "General property portals allow landlords and agents to advertise different types of real estate."
+      },
+      {
+        type: "paragraph",
+        text: "Depending on the platform, you may find residential apartments, houses, commercial spaces, land and other property categories."
+      },
+      {
+        type: "paragraph",
+        text: "Examples include:"
+      },
+      {
+        type: "list",
+        items: [
+          "Nigeria Property Centre.",
+          "Private Property Nigeria.",
+          "PropertyPro.ng."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "These platforms serve a broad property market."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord can use them to advertise an apartment to people searching for rental accommodation in a particular city or neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "Before creating an account or paying for a listing, review the platform's current listing requirements, charges, visibility options and verification processes."
+      },
+      {
+        type: "paragraph",
+        text: "Not every website offers the same features."
+      },
+      {
+        type: "h2",
+        id: "2-facebook-marketplace-and-property-groups",
+        text: "2. Facebook Marketplace and Property Groups"
+      },
+      {
+        type: "paragraph",
+        text: "Facebook provides another option for landlords who want to advertise rental properties."
+      },
+      {
+        type: "paragraph",
+        text: "You can publish property information on your page, use Marketplace where the relevant category and functionality are available, or participate in groups focused on housing and accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "Location-specific groups can be particularly useful."
+      },
+      {
+        type: "paragraph",
+        text: "For example, a landlord with an apartment around Umudike may find relevant communities discussing accommodation, student life and housing around the area."
+      },
+      {
+        type: "paragraph",
+        text: "However, Facebook advertisements can quickly become difficult to manage."
+      },
+      {
+        type: "paragraph",
+        text: "You may receive enquiries from different people, struggle to keep track of available apartments or find that old advertisements continue circulating after a property has been rented."
+      },
+      {
+        type: "paragraph",
+        text: "Keep your information updated and communicate clearly with interested people."
+      },
+      {
+        type: "h2",
+        id: "3-whatsapp-business",
+        text: "3. WhatsApp Business"
+      },
+      {
+        type: "paragraph",
+        text: "WhatsApp Business can help landlords organise property information and respond to prospective tenants."
+      },
+      {
+        type: "paragraph",
+        text: "You can use its catalogue to display properties, include photographs and provide descriptions."
+      },
+      {
+        type: "paragraph",
+        text: "It is also useful for handling inspection enquiries and maintaining communication with interested people."
+      },
+      {
+        type: "paragraph",
+        text: "However, a WhatsApp catalogue does not automatically function as a public property discovery website."
+      },
+      {
+        type: "paragraph",
+        text: "People generally need to receive your number, message you or encounter a shared link before they can view your offerings."
+      },
+      {
+        type: "paragraph",
+        text: "This makes WhatsApp more useful for communication and follow-up than as your only property discovery channel."
+      },
+      {
+        type: "h2",
+        id: "4-instagram",
+        text: "4. Instagram"
+      },
+      {
+        type: "paragraph",
+        text: "Instagram can help landlords present properties visually."
+      },
+      {
+        type: "paragraph",
+        text: "You can publish photographs, walkthrough videos and short property tours."
+      },
+      {
+        type: "paragraph",
+        text: "Reels can be particularly useful for showing the arrangement of rooms and highlighting facilities."
+      },
+      {
+        type: "paragraph",
+        text: "A well-organised property page should make it easy for people to understand:"
+      },
+      {
+        type: "list",
+        items: [
+          "What type of accommodation is available.",
+          "Where the property is located.",
+          "How much it costs.",
+          "What facilities are included.",
+          "How to arrange an inspection."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Instagram is not exclusively a property platform, so you may need to build an audience or use relevant location-based content to reach prospective tenants."
+      },
+      {
+        type: "h2",
+        id: "5-specialised-student-accommodation-platforms",
+        text: "5. Specialised Student Accommodation Platforms"
+      },
+      {
+        type: "paragraph",
+        text: "Not every property website is designed around the specific needs of students."
+      },
+      {
+        type: "paragraph",
+        text: "A student searching for accommodation may care about the distance to their university, available room types, transport, security, water supply and other practical considerations."
+      },
+      {
+        type: "paragraph",
+        text: "A platform focused on student accommodation can make the search more relevant."
+      },
+      {
+        type: "paragraph",
+        text: "This is where LodgeHere comes in."
+      },
+      {
+        type: "paragraph",
+        text: "LodgeHere is a student accommodation platform designed to help students discover available accommodation options around their schools."
+      },
+      {
+        type: "paragraph",
+        text: "It also provides landlords and relevant agents with a space to showcase their properties to students searching within those areas."
+      },
+      {
+        type: "paragraph",
+        text: "Rather than positioning every property listing for the entire Nigerian rental market, the platform focuses on accommodation connected to educational locations."
+      },
+      {
+        type: "callout",
+        text: "For landlords with hostels, self-contained apartments, shared accommodation or other suitable properties around universities, LodgeHere creates another channel worth exploring.",
+        linkText: "Visit LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      },
+      {
+        type: "h2",
+        id: "6-your-own-website",
+        text: "6. Your Own Website"
+      },
+      {
+        type: "paragraph",
+        text: "Landlords managing several properties may also consider having a dedicated website."
+      },
+      {
+        type: "paragraph",
+        text: "A website gives you greater control over how properties are presented and organised."
+      },
+      {
+        type: "paragraph",
+        text: "You can create individual property pages, publish photographs, provide contact details and share updates about availability."
+      },
+      {
+        type: "paragraph",
+        text: "However, building a website does not automatically generate visitors."
+      },
+      {
+        type: "paragraph",
+        text: "You still need to work on search engine visibility, social media distribution and other marketing activities."
+      },
+      {
+        type: "paragraph",
+        text: "For landlords with only one property, maintaining a separate website may not be necessary."
+      },
+      {
+        type: "h2",
+        id: "what-should-you-check-before-listing-your-property",
+        text: "What Should You Check Before Listing Your Property?"
+      },
+      {
+        type: "paragraph",
+        text: "Before choosing a platform, consider the following:"
+      },
+      {
+        type: "list",
+        items: [
+          "Audience: Does the platform reach the kind of tenants you want?",
+          "Location: Can people search for accommodation in your property's actual neighbourhood?",
+          "Listing costs: Are there free and paid options? What exactly does each option provide?",
+          "Property presentation: Can you upload photographs and provide complete descriptions?",
+          "Enquiries: How will interested people contact you?",
+          "Verification: Does the platform provide any identity, listing or property verification features? Understand exactly what is verified.",
+          "Availability: Can you update your property status when it becomes occupied?"
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Do not assume that every platform offers the same level of protection or tenant screening."
+      },
+      {
+        type: "h2",
+        id: "should-you-list-on-more-than-one-platform",
+        text: "Should You List on More Than One Platform?"
+      },
+      {
+        type: "paragraph",
+        text: "Yes, provided you can manage the listings accurately."
+      },
+      {
+        type: "paragraph",
+        text: "Using multiple relevant channels can increase the number of places where prospective tenants encounter your property."
+      },
+      {
+        type: "paragraph",
+        text: "However, avoid publishing inconsistent information."
+      },
+      {
+        type: "paragraph",
+        text: "If your rent changes or the apartment becomes occupied, update every listing."
+      },
+      {
+        type: "paragraph",
+        text: "A property that appears available on five websites when it has already been rented creates unnecessary frustration."
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "Landlords in Nigeria have more opportunities to advertise rental properties online than ever before."
+      },
+      {
+        type: "paragraph",
+        text: "General property portals, social media, WhatsApp Business, Instagram and specialised accommodation platforms all serve different purposes."
+      },
+      {
+        type: "paragraph",
+        text: "The best choice depends on your property and the people you want to reach."
+      },
+      {
+        type: "paragraph",
+        text: "If your property is around a university, consider including a student-focused accommodation platform in your marketing strategy."
+      },
+      {
+        type: "callout",
+        text: "LodgeHere is built around helping students discover accommodation around their schools while giving landlords and relevant agents an opportunity to showcase available properties.",
+        linkText: "Visit LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      }
+    ]
+  },
+  {
+    id: "article-05-attract-quality-tenants",
+    title: "How to Attract Quality Tenants to Your Rental Property",
+    slug: "how-to-attract-quality-tenants-to-your-rental-property",
+    category: "landlord-guides",
+    excerpt:
+      "[CONTENT PLACEHOLDER] Excerpt pending full manuscript for How to Attract Quality Tenants to Your Rental Property.",
+    featuredImage: {
+      src: "/images/sample-single-room.svg",
+      alt: "Illustration of a single room student lodge",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "How to Attract Quality Tenants to Your Rental Property | LodgeHere",
+    metaDescription:
+      "[CONTENT PLACEHOLDER] Meta description pending full manuscript for How to Attract Quality Tenants to Your Rental Property.",
+    keywords: [
+      "attract quality tenants",
+      "tenant screening Nigeria",
+      "landlord guides",
+      "LodgeHere"
+    ],
+    status: "draft",
+    featured: false,
+    relatedArticleIds: [
+      "article-01-how-to-find-tenants-nigeria",
+      "article-02-7-reasons-not-getting-tenants"
+    ],
+    content: [
+      {
+        type: "callout",
+        text: "[CONTENT PLACEHOLDER] Full article manuscript for \"How to Attract Quality Tenants to Your Rental Property\" has not yet been supplied. Replace this block with the approved manuscript before changing status to published."
+      }
+    ]
+  }
+];

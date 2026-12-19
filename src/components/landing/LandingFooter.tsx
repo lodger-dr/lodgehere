@@ -7,6 +7,8 @@ interface LandingFooterProps {
   onSignInClick: () => void;
   onNavigateLegal?: (path: string) => void;
   onOpenCookieSettings?: () => void;
+  onNavigate?: (path: string) => void;
+  currentRoute?: string;
 }
 
 export const LandingFooter: React.FC<LandingFooterProps> = ({
@@ -14,9 +16,18 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
   onLandlordClick,
   onSignInClick,
   onNavigateLegal,
-  onOpenCookieSettings
+  onOpenCookieSettings,
+  onNavigate,
+  currentRoute = "/"
 }) => {
   const scrollTo = (id: string) => {
+    if (currentRoute !== "/" && onNavigate) {
+      onNavigate("/");
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 120);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
@@ -63,6 +74,21 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
                 <button type="button" onClick={() => scrollTo("faqs")} className="hover:text-white transition-colors">
                   FAQ
                 </button>
+              </li>
+              <li>
+                <a
+                  href="/blog"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate("/blog");
+                    }
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Blog
+                </a>
               </li>
             </ul>
           </div>

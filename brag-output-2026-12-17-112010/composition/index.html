@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LodgeHere — Landlord Acquisition Commercial</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'DM Sans';
+        src: url('assets/fonts/dm-sans.woff2') format('woff2');
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        src: url('assets/fonts/plus-jakarta-sans.woff2') format('woff2');
+        font-weight: 600 800;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --orange: #F45B2A;
+        --orange-wcag: #C43D12;
+        --charcoal: #24272B;
+        --charcoal-card: #2E3238;
+        --white: #FFFFFF;
+        --surface: #F8F9FA;
+        --border: #E5E7EB;
+        --muted-dark: #CBD2D9;
+        --muted-light: #4A5058;
+        --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--charcoal);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        perspective: 1400px;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .scene-dark {
+        background: var(--charcoal);
+        color: var(--white);
+      }
+
+      .scene-light {
+        background: var(--surface);
+        color: var(--charcoal);
+      }
+
+      /* Mobile-safe zone for TikTok, Instagram Reels & WhatsApp Status */
+      .safe-area {
+        position: absolute;
+        top: 240px;
+        bottom: 580px;
+        left: 110px;
+        right: 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .wordmark {
+        display: inline-flex;
+        align-items: baseline;
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      .wm-lodge-dark { color: var(--charcoal); }
+      .wm-lodge-light { color: var(--white); }
+      .wm-here { color: var(--orange); }
+
+      .eyebrow {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+      .eyebrow-orange-on-dark { color: #FF8A65; }
+      .eyebrow-orange-on-light { color: var(--orange-wcag); }
+
+      .headline-lg {
+        font-family: var(--font-display);
+        font-size: 50px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+      }
+
+      .body-lg {
+        font-family: var(--font-body);
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+
+      /* Scene 1 */
+      .accent-rule {
+        width: 112px;
+        height: 8px;
+        background: var(--orange);
+        border-radius: 4px;
+        margin-bottom: 28px;
+      }
+
+      .character-card {
+        margin-top: 40px;
+        background: var(--charcoal-card);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+      }
+
+      .character-card-light {
+        margin-top: 36px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        box-shadow: 0 20px 48px rgba(36, 39, 43, 0.09);
+      }
+
+      .char-thumb {
+        width: 210px;
+        height: 210px;
+        border-radius: 14px;
+        object-fit: cover;
+        object-position: center top;
+        flex-shrink: 0;
+        border: 2px solid var(--orange);
+      }
+
+      .card-meta-title {
+        font-family: var(--font-display);
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .card-meta-sub {
+        font-size: 28px;
+        line-height: 1.32;
+      }
+
+      .badge-solid {
+        display: inline-block;
+        margin-top: 16px;
+        background: var(--orange-wcag);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+      }
+
+      /* Scene 2 */
+      .campus-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .campus-chip {
+        background: var(--charcoal);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        padding: 12px 22px;
+        border-radius: 10px;
+        letter-spacing: 0.04em;
+      }
+
+      /* Scene 3 & 4 Phone Frame */
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .phone-frame {
+        position: relative;
+        width: 370px;
+        height: 740px;
+        background: #141619;
+        border-radius: 44px;
+        padding: 14px;
+        border: 4px solid #3B4048;
+        box-shadow: 0 36px 80px rgba(0, 0, 0, 0.35);
+        transform-style: preserve-3d;
+      }
+
+      .phone-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 38px;
+        overflow: hidden;
+        background: var(--white);
+      }
+
+      .phone-screen img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+      }
+
+      .tap-ring {
+        position: absolute;
+        left: 50%;
+        top: 56%;
+        width: 90px;
+        height: 90px;
+        margin-left: -45px;
+        margin-top: -45px;
+        border-radius: 50%;
+        border: 6px solid var(--orange);
+        background: rgba(244, 91, 42, 0.25);
+        opacity: 0;
+      }
+
+      .quote-box {
+        background: var(--charcoal-card);
+        border-left: 8px solid var(--orange);
+        border-radius: 14px;
+        padding: 28px 32px;
+        width: 100%;
+      }
+
+      /* Scene 5 CTA */
+      .cta-panel {
+        background: var(--charcoal-card);
+        border: 2px solid rgba(244, 91, 42, 0.45);
+        border-radius: 24px;
+        padding: 48px 42px;
+        box-shadow: 0 32px 70px rgba(0, 0, 0, 0.45);
+      }
+
+      .cta-headline {
+        font-family: var(--font-display);
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: var(--white);
+        margin-top: 24px;
+        margin-bottom: 20px;
+      }
+
+      .cta-support {
+        font-size: 30px;
+        line-height: 1.35;
+        color: var(--muted-dark);
+        margin-bottom: 32px;
+      }
+
+      .cta-url-btn {
+        display: inline-block;
+        background: var(--orange-wcag);
+        color: var(--white);
+        font-family: var(--font-display);
+        font-size: 36px;
+        font-weight: 800;
+        padding: 22px 38px;
+        border-radius: 12px;
+        letter-spacing: -0.01em;
+      }
+
+      /* Bottom Safe Subtitle Bar */
+      .subtitle-bar {
+        position: absolute;
+        left: 110px;
+        right: 170px;
+        bottom: 480px;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .subtitle-pill {
+        position: absolute;
+        bottom: 0;
+        background: rgba(20, 22, 25, 0.92);
+        color: var(--white);
+        font-family: var(--font-body);
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.35;
+        text-align: center;
+        padding: 14px 24px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        opacity: 0;
+        max-width: 780px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="35"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Audio Layer -->
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="35"
+        data-track-index="10"
+        data-volume="0.30"
+        src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"
+      ></audio>
+      <audio
+        id="sfx-s1"
+        data-start="0.2"
+        data-duration="0.19"
+        data-track-index="11"
+        data-volume="0.65"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-s2"
+        data-start="6.2"
+        data-duration="0.11"
+        data-track-index="12"
+        data-volume="0.60"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-s3"
+        data-start="12.1"
+        data-duration="0.7"
+        data-track-index="13"
+        data-volume="0.65"
+        src="assets/sfx/impact/impactBell_heavy_000.ogg"
+      ></audio>
+      <audio
+        id="sfx-s4-tap"
+        data-start="21.5"
+        data-duration="0.15"
+        data-track-index="14"
+        data-volume="0.70"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+      <audio
+        id="sfx-s5-logo"
+        data-start="28.2"
+        data-duration="0.5"
+        data-track-index="15"
+        data-volume="0.65"
+        src="assets/sfx/interface/bong_001.ogg"
+      ></audio>
+
+      <!-- SCENE 1: THE VACANT PROPERTY (0-6s) -->
+      <section id="scene-1" class="scene scene-dark">
+        <div class="safe-area">
+          <div class="accent-rule" id="s1-rule"></div>
+          <div class="eyebrow eyebrow-orange-on-dark" id="s1-eye">For Student Property Owners</div>
+          <h1 class="headline-lg" id="s1-head">
+            I have a good property, but how do I get it in front of students looking for accommodation?
+          </h1>
+          <div class="character-card" id="s1-card">
+            <img class="char-thumb" src="assets/characters/landlord-concept.jpg" alt="Landlord" />
+            <div>
+              <div class="card-meta-title">Vacant Student Lodge</div>
+              <div class="card-meta-sub" style="color: var(--muted-dark);">
+                Reach students actively searching around campus without relying on word-of-mouth.
+              </div>
+              <span class="badge-solid">Campus Accommodation</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: THE SEARCHING STUDENT (6-12s) -->
+      <section id="scene-2" class="scene scene-light">
+        <div class="safe-area">
+          <div class="eyebrow eyebrow-orange-on-light" id="s2-eye">Meanwhile, Around Campus</div>
+          <h2 class="headline-lg" id="s2-head" style="color: var(--charcoal);">
+            "Finding the right place around school shouldn't be this difficult."
+          </h2>
+          <div class="character-card-light" id="s2-card">
+            <img class="char-thumb" src="assets/characters/student-concept.jpg" alt="Student" />
+            <div>
+              <div class="card-meta-title" style="color: var(--charcoal);">Students Are Searching</div>
+              <div class="card-meta-sub" style="color: var(--muted-light);">
+                Looking for verified lodges by campus, room type, and budget.
+              </div>
+            </div>
+          </div>
+          <div class="campus-row" id="s2-campuses">
+            <span class="campus-chip">ABSU</span>
+            <span class="campus-chip">UNN</span>
+            <span class="campus-chip">MOUAU</span>
+            <span class="campus-chip">FUTO</span>
+            <span class="campus-chip">IMSU</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: INTRODUCING LODGEHERE (12-20s) -->
+      <section id="scene-3" class="scene scene-light">
+        <div class="safe-area">
+          <div class="phone-stage">
+            <div class="wordmark" id="s3-wm" style="font-size: 72px;">
+              <span class="wm-lodge-dark">Lodge</span><span class="wm-here">Here</span>
+            </div>
+            <div class="phone-frame" id="s3-phone">
+              <div class="phone-screen">
+                <img src="assets/screenshots/landing-mobile.png" alt="LodgeHere Platform" />
+              </div>
+            </div>
+            <p class="body-lg" id="s3-copy" style="color: var(--charcoal); text-align: center; max-width: 840px;">
+              Showcase your available properties to students searching for accommodation around their schools.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: THE OPPORTUNITY (20-28s) -->
+      <section id="scene-4" class="scene scene-dark">
+        <div class="safe-area">
+          <div class="phone-stage">
+            <div class="eyebrow eyebrow-orange-on-dark" id="s4-eye" style="margin-bottom: 0;">
+              Direct Campus Discovery
+            </div>
+            <div class="phone-frame" id="s4-phone">
+              <div class="phone-screen">
+                <img src="assets/screenshots/explore-mobile.png" alt="LodgeHere Explore Map" />
+                <div class="tap-ring" id="s4-tap"></div>
+              </div>
+            </div>
+            <div class="quote-box" id="s4-quote">
+              <div class="body-lg" style="color: var(--white); font-weight: 700;">
+                "That's a smarter way to showcase my property."
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: FINAL CALL TO ACTION (28-35s) -->
+      <section id="scene-5" class="scene scene-dark">
+        <div class="safe-area">
+          <div class="cta-panel" id="s5-panel">
+            <div class="wordmark" id="s5-wm" style="font-size: 82px;">
+              <span class="wm-lodge-light">Lodge</span><span class="wm-here">Here</span>
+            </div>
+            <h2 class="cta-headline" id="s5-head">
+              LANDLORDS, LIST YOUR PROPERTY ON LODGEHERE.
+            </h2>
+            <p class="cta-support" id="s5-sub">
+              Get your property in front of students searching for accommodation.
+            </p>
+            <div class="cta-url-btn" id="s5-url">lodgehere.com.ng</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile-Safe Subtitles -->
+      <div class="subtitle-bar">
+        <div id="sub-1" class="subtitle-pill">
+          I have a good property, but how do I reach students looking for accommodation?
+        </div>
+        <div id="sub-2" class="subtitle-pill">
+          Finding the right place around school shouldn't be this difficult.
+        </div>
+        <div id="sub-3" class="subtitle-pill">
+          With LodgeHere, showcase your property to students searching around campus.
+        </div>
+        <div id="sub-4" class="subtitle-pill">
+          Your property deserves to be seen by students looking for a home.
+        </div>
+        <div id="sub-5" class="subtitle-pill">
+          Are you a landlord? Visit lodgehere.com.ng to get started.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1 (0.0s - 6.0s)
+      tl.set("#scene-1", { opacity: 1 }, 0)
+        .fromTo("#s1-card", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.7)
+        .to("#s1-card", { y: -8, duration: 4.0, ease: "sine.inOut" }, 1.4)
+        .to("#sub-1", { opacity: 1, duration: 0.2 }, 0.2)
+        .to("#sub-1", { opacity: 0, duration: 0.2 }, 5.7)
+        .to("#scene-1", { opacity: 0, duration: 0.3 }, 5.7);
+
+      // Scene 2 (6.0s - 12.0s)
+      tl.set("#scene-2", { opacity: 1 }, 5.95)
+        .fromTo("#s2-eye", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 6.0)
+        .fromTo("#s2-head", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 6.15)
+        .fromTo("#s2-card", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 6.7)
+        .fromTo("#s2-campuses .campus-chip", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, stagger: 0.14, ease: "power2.out" }, 7.5)
+        .to("#s2-card", { y: -8, duration: 3.0, ease: "sine.inOut" }, 8.5)
+        .to("#sub-2", { opacity: 1, duration: 0.2 }, 6.2)
+        .to("#sub-2", { opacity: 0, duration: 0.2 }, 11.7)
+        .to("#scene-2", { opacity: 0, duration: 0.3 }, 11.7);
+
+      // Scene 3 (12.0s - 20.0s)
+      tl.set("#scene-3", { opacity: 1 }, 11.95)
+        .fromTo("#s3-wm", { y: 28, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 12.05)
+        .fromTo("#s3-phone", { y: 60, opacity: 0, rotateY: -18, rotateX: 6 }, { y: 0, opacity: 1, rotateY: 8, rotateX: 0, duration: 1.4, ease: "power2.out" }, 12.25)
+        .to("#s3-phone", { rotateY: -4, y: -10, duration: 5.2, ease: "sine.inOut" }, 13.7)
+        .fromTo("#s3-copy", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 13.2)
+        .to("#sub-3", { opacity: 1, duration: 0.2 }, 12.3)
+        .to("#sub-3", { opacity: 0, duration: 0.2 }, 19.7)
+        .to("#scene-3", { opacity: 0, duration: 0.3 }, 19.7);
+
+      // Scene 4 (20.0s - 28.0s)
+      tl.set("#scene-4", { opacity: 1 }, 19.95)
+        .fromTo("#s4-eye", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 20.0)
+        .fromTo("#s4-phone", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 20.1)
+        .fromTo("#s4-tap", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.2, duration: 0.3, ease: "power2.out" }, 21.5)
+        .to("#s4-tap", { opacity: 0, scale: 1.6, duration: 0.28 }, 21.8)
+        .fromTo("#s4-quote", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 23.0)
+        .to("#s4-phone", { y: -10, duration: 4.0, ease: "sine.inOut" }, 23.5)
+        .to("#sub-4", { opacity: 1, duration: 0.2 }, 20.2)
+        .to("#sub-4", { opacity: 0, duration: 0.2 }, 27.7)
+        .to("#scene-4", { opacity: 0, duration: 0.3 }, 27.7);
+
+      // Scene 5 (28.0s - 35.0s)
+      tl.set("#scene-5", { opacity: 1 }, 27.95)
+        .fromTo("#s5-panel", { y: 36, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 28.0)
+        .fromTo("#s5-wm", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.4)" }, 28.15)
+        .fromTo("#s5-head", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 28.45)
+        .fromTo("#s5-sub", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 28.75)
+        .fromTo("#s5-url", { y: 18, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 29.1)
+        .to("#sub-5", { opacity: 1, duration: 0.2 }, 28.4)
+        .to("#sub-5", { opacity: 0, duration: 0.25 }, 34.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-﻿import { Analytics } from "@vercel/analytics/react";
+import { Analytics } from "@vercel/analytics/react";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { SchoolProvider, useSchool } from "./context/SchoolContext";
@@ -29,6 +29,9 @@ import { AuthModal } from "./components/auth/AuthModal";
 import { InstallAppModal } from "./components/common/InstallAppModal";
 import { CookieConsentBanner, CookiePreference, getStoredCookiePreference } from "./components/common/CookieConsentBanner";
 import { LegalPage, LegalPageType } from "./pages/legal/LegalPages";
+import { BlogHomePage } from "./pages/blog/BlogHomePage";
+import { BlogCategoryPage } from "./pages/blog/BlogCategoryPage";
+import { BlogArticlePage } from "./pages/blog/BlogArticlePage";
 import { SplashScreen } from "./components/common/SplashScreen";
 import { AccommodationType, UserRole } from "./types/models";
 import { applyRouteSeo } from "./lib/seo";
@@ -238,6 +241,74 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
           onNavigate={(to) => navigate(to)}
           onBack={() => navigate(isAuthenticated && user ? getDashboardRoute(user.role) : "/")}
         />
+        <CookieConsentBanner
+          forceOpen={cookieBannerForceOpen}
+          onCloseForce={() => setCookieBannerForceOpen(false)}
+          onOpenCookiePolicy={() => navigate("/cookies")}
+          onPreferenceChange={onCookiePreferenceChange}
+        />
+      </>
+    );
+  }
+
+  // 1c. Public Blog Routes ("/blog", "/blog/category/:slug", "/blog/:slug")
+  if (route === "/blog") {
+    return (
+      <>
+        <BlogHomePage
+          onNavigate={(path) => navigate(path)}
+          onExploreClick={() => handleGoToApp()}
+          onLandlordClick={() => navigate("/app/auth/landlord")}
+          onSignInClick={() => navigate("/app/get-started")}
+          onOpenCookieSettings={() => setCookieBannerForceOpen(true)}
+        />
+        <InstallAppModal />
+        <CookieConsentBanner
+          forceOpen={cookieBannerForceOpen}
+          onCloseForce={() => setCookieBannerForceOpen(false)}
+          onOpenCookiePolicy={() => navigate("/cookies")}
+          onPreferenceChange={onCookiePreferenceChange}
+        />
+      </>
+    );
+  }
+
+  const blogCategoryMatch = route.match(/^\/blog\/category\/([^/]+)$/);
+  if (blogCategoryMatch) {
+    return (
+      <>
+        <BlogCategoryPage
+          categorySlug={decodeURIComponent(blogCategoryMatch[1])}
+          onNavigate={(path) => navigate(path)}
+          onExploreClick={() => handleGoToApp()}
+          onLandlordClick={() => navigate("/app/auth/landlord")}
+          onSignInClick={() => navigate("/app/get-started")}
+          onOpenCookieSettings={() => setCookieBannerForceOpen(true)}
+        />
+        <InstallAppModal />
+        <CookieConsentBanner
+          forceOpen={cookieBannerForceOpen}
+          onCloseForce={() => setCookieBannerForceOpen(false)}
+          onOpenCookiePolicy={() => navigate("/cookies")}
+          onPreferenceChange={onCookiePreferenceChange}
+        />
+      </>
+    );
+  }
+
+  const blogArticleMatch = route.match(/^\/blog\/([^/]+)$/);
+  if (blogArticleMatch) {
+    return (
+      <>
+        <BlogArticlePage
+          slug={decodeURIComponent(blogArticleMatch[1])}
+          onNavigate={(path) => navigate(path)}
+          onExploreClick={() => handleGoToApp()}
+          onLandlordClick={() => navigate("/app/auth/landlord")}
+          onSignInClick={() => navigate("/app/get-started")}
+          onOpenCookieSettings={() => setCookieBannerForceOpen(true)}
+        />
+        <InstallAppModal />
         <CookieConsentBanner
           forceOpen={cookieBannerForceOpen}
           onCloseForce={() => setCookieBannerForceOpen(false)}

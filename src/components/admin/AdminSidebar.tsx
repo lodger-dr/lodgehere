@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   LayoutDashboard,
   GraduationCap,
@@ -14,7 +14,8 @@ import {
   ChevronRight,
   ShieldCheck,
   LogOut,
-  X
+  X,
+  BookOpen
 } from 'lucide-react';
 import { AdminRole } from '../../types/models';
 
@@ -28,6 +29,7 @@ export type AdminSectionId =
   | 'pending'
   | 'rejected'
   | 'reports'
+  | 'blog'
   | 'logs'
   | 'notifications'
   | 'settings';
@@ -110,6 +112,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       badge: counts.openReports,
       badgeTone: 'red'
     },
+    { id: 'blog', label: 'Blog & Articles', icon: <BookOpen size={17} /> },
     { id: 'logs', label: 'Activity Logs', icon: <History size={17} /> },
     {
       id: 'notifications',

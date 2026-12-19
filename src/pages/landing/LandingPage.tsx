@@ -38,6 +38,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         onExploreClick={() => onExploreClick()}
         onLandlordClick={onLandlordClick}
         onSignInClick={onSignInClick}
+        onNavigate={onNavigateLegal}
+        currentRoute="/"
       />
 
       <main id="main-content" tabIndex={-1}>
@@ -70,6 +72,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         onSignInClick={onSignInClick}
         onNavigateLegal={onNavigateLegal}
         onOpenCookieSettings={onOpenCookieSettings}
+        onNavigate={onNavigateLegal}
+        currentRoute="/"
       />
     </div>
   );
