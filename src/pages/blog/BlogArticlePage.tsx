@@ -12,7 +12,6 @@ import {
   formatBlogDate,
   getAdjacentArticles,
   getArticleBySlug,
-  getCategoryBySlug,
   getRelatedArticles
 } from "../../lib/blog";
 
@@ -36,11 +35,6 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   const article = useMemo(
     () => getArticleBySlug(slug, { includeDrafts: false }),
     [slug]
-  );
-
-  const category = useMemo(
-    () => (article ? getCategoryBySlug(article.category) : undefined),
-    [article]
   );
 
   const toc = useMemo(
@@ -131,18 +125,6 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
               >
                 Blog
               </a>
-              {category && (
-                <>
-                  <ChevronRight size={14} aria-hidden="true" />
-                  <a
-                    href={`/blog/category/${category.slug}`}
-                    onClick={(e) => handleLinkClick(e, `/blog/category/${category.slug}`)}
-                    className="hover:text-brand-charcoal transition-colors"
-                  >
-                    {category.name}
-                  </a>
-                </>
-              )}
               <ChevronRight size={14} aria-hidden="true" />
               <span className="font-medium text-brand-charcoal truncate max-w-[260px] sm:max-w-md">
                 {article.title}
@@ -152,16 +134,6 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
             {/* Article Header */}
             <header className="max-w-4xl space-y-5">
               <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-                {category && (
-                  <a
-                    href={`/blog/category/${category.slug}`}
-                    onClick={(e) => handleLinkClick(e, `/blog/category/${category.slug}`)}
-                    className="px-3 py-1 rounded-lg bg-brand-orange-light text-brand-orange-text font-semibold hover:bg-orange-100 transition-colors"
-                  >
-                    {category.name}
-                  </a>
-                )}
-
                 <span className="inline-flex items-center gap-1.5 text-gray-600">
                   <Clock size={14} aria-hidden="true" />
                   <span>{readingTime} min read</span>

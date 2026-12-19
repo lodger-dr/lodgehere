@@ -32,7 +32,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "student accommodation landlords",
       "LodgeHere"
     ],
-    status: "draft",
+    status: "published",
     featured: true,
     relatedArticleIds: [
       "article-02-7-reasons-not-getting-tenants",
@@ -349,7 +349,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "landlord tips",
       "LodgeHere"
     ],
-    status: "draft",
+    status: "published",
     featured: false,
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
@@ -713,7 +713,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "student accommodation",
       "LodgeHere"
     ],
-    status: "draft",
+    status: "published",
     featured: false,
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
@@ -1070,7 +1070,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "student accommodation",
       "LodgeHere"
     ],
-    status: "draft",
+    status: "published",
     featured: false,
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
@@ -1454,7 +1454,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "student accommodation landlords",
       "LodgeHere"
     ],
-    status: "draft",
+    status: "published",
     featured: false,
     relatedArticleIds: [
       "article-01-how-to-find-tenants-nigeria",
@@ -1952,6 +1952,600 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         type: "paragraph",
         text: "You can work with agents when necessary without making them your only route to finding tenants."
+      }
+    ]
+  },
+  {
+    id: "article-07-reduce-vacancy-rates",
+    title: "How to Reduce Vacancy Rates in Rental Properties in Nigeria",
+    slug: "how-to-reduce-vacancy-rates-in-rental-properties",
+    category: "landlord-guides",
+    excerpt:
+      "Learn how Nigerian landlords can reduce rental property vacancies through better pricing, property maintenance, tenant retention and effective online marketing.",
+    featuredImage: {
+      src: "/images/landlord-property.svg",
+      alt: "Illustration of a well-maintained Nigerian rental property ready for occupation",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "How to Reduce Rental Property Vacancy Rates in Nigeria",
+    metaDescription:
+      "Learn how Nigerian landlords can reduce rental property vacancies through better pricing, property maintenance, tenant retention and effective online marketing.",
+    keywords: [
+      "reduce rental vacancy Nigeria",
+      "rental property management Nigeria",
+      "tenant retention Nigeria",
+      "student accommodation landlords",
+      "LodgeHere"
+    ],
+    status: "published",
+    featured: false,
+    relatedArticleIds: [
+      "article-01-how-to-find-tenants-nigeria",
+      "article-02-7-reasons-not-getting-tenants",
+      "article-06-rent-out-property-without-agents"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "An empty rental property is a problem many landlords would rather avoid."
+      },
+      {
+        type: "paragraph",
+        text: "The building is standing. The rooms are available. The expenses associated with maintaining the property may still be running, but there is no tenant occupying the apartment and no rental income coming in."
+      },
+      {
+        type: "paragraph",
+        text: "For landlords who depend on rental income to maintain their properties, cover expenses or support other investments, prolonged vacancies can become financially uncomfortable."
+      },
+      {
+        type: "paragraph",
+        text: "This is why reducing vacancy periods should be an important part of property management."
+      },
+      {
+        type: "paragraph",
+        text: "However, avoiding vacancies is not simply about finding someone to occupy an apartment as quickly as possible. It involves understanding why properties remain empty, preparing for tenant turnover and ensuring that prospective tenants can discover available accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "In this article, we will explore practical ways landlords in Nigeria can reduce vacancies in their rental properties."
+      },
+      {
+        type: "h2",
+        id: "what-is-a-rental-property-vacancy",
+        text: "What Is a Rental Property Vacancy?"
+      },
+      {
+        type: "paragraph",
+        text: "A rental property vacancy occurs when a property or rental unit is available for occupation but does not currently have a tenant."
+      },
+      {
+        type: "paragraph",
+        text: "For example, imagine a landlord owns a building containing five self-contained apartments."
+      },
+      {
+        type: "paragraph",
+        text: "Four apartments are occupied, while one remains empty."
+      },
+      {
+        type: "paragraph",
+        text: "That empty apartment represents a vacancy."
+      },
+      {
+        type: "paragraph",
+        text: "Vacancies may occur for several reasons:"
+      },
+      {
+        type: "list",
+        items: [
+          "A previous tenant has moved out.",
+          "The property is newly completed.",
+          "The landlord is renovating the apartment.",
+          "The rent is unattractive to prospective tenants.",
+          "The property is difficult to find.",
+          "There is limited demand in the immediate area.",
+          "The apartment has maintenance problems."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Some vacancies are unavoidable. The objective is to avoid unnecessarily long periods without tenants."
+      },
+      {
+        type: "h2",
+        id: "1-understand-the-rental-market-around-your-property",
+        text: "1. Understand the Rental Market Around Your Property"
+      },
+      {
+        type: "paragraph",
+        text: "One of the first steps towards reducing vacancies is understanding the area where your property is located."
+      },
+      {
+        type: "paragraph",
+        text: "Rental demand is not the same everywhere."
+      },
+      {
+        type: "paragraph",
+        text: "A property around a university may experience different demand patterns from an apartment in a commercial district or a residential estate."
+      },
+      {
+        type: "paragraph",
+        text: "For instance, student accommodation demand may increase around admission periods and the beginning of academic sessions."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord who understands these patterns can prepare for periods when more students are likely to be searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "Research similar properties in your neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "Look at:"
+      },
+      {
+        type: "list",
+        items: [
+          "Average rental prices.",
+          "Available room types.",
+          "General property condition.",
+          "Demand for different apartment sizes.",
+          "Nearby schools and workplaces.",
+          "Transport accessibility.",
+          "Important facilities in the area."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "This information can help you make more informed decisions about pricing, improvements and advertising."
+      },
+      {
+        type: "h2",
+        id: "2-set-a-competitive-rental-price",
+        text: "2. Set a Competitive Rental Price"
+      },
+      {
+        type: "paragraph",
+        text: "Pricing is one of the factors that can influence how long a property remains vacant."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord may believe their apartment deserves a particular amount, but prospective tenants are also comparing other available options."
+      },
+      {
+        type: "paragraph",
+        text: "If similar apartments in the same area are available at lower prices, an expensive property may receive less attention."
+      },
+      {
+        type: "paragraph",
+        text: "This does not mean you should always charge the lowest rent."
+      },
+      {
+        type: "paragraph",
+        text: "Instead, consider what your property offers in relation to the asking price."
+      },
+      {
+        type: "paragraph",
+        text: "A recently renovated apartment with good facilities may reasonably command a different price from an older apartment requiring repairs."
+      },
+      {
+        type: "paragraph",
+        text: "Compare properties with similar characteristics before setting or reviewing your rent."
+      },
+      {
+        type: "paragraph",
+        text: "Also consider the full cost of occupation."
+      },
+      {
+        type: "paragraph",
+        text: "Additional charges, agency fees, legal fees, caution deposits and other applicable expenses can influence a tenant's decision."
+      },
+      {
+        type: "paragraph",
+        text: "Be transparent about these costs."
+      },
+      {
+        type: "h2",
+        id: "3-maintain-your-property-before-it-becomes-vacant",
+        text: "3. Maintain Your Property Before It Becomes Vacant"
+      },
+      {
+        type: "paragraph",
+        text: "Waiting until a tenant moves out before thinking about maintenance can extend the vacancy period."
+      },
+      {
+        type: "paragraph",
+        text: "Some repairs can be identified and addressed while the property is still occupied, with appropriate arrangements and respect for the tenant's rights."
+      },
+      {
+        type: "paragraph",
+        text: "For example, if a tenant reports a leaking pipe, damaged window or faulty electrical fitting, delaying the repair may create a bigger problem later."
+      },
+      {
+        type: "paragraph",
+        text: "When the tenant eventually leaves, the landlord may discover that several issues need attention before the next person can move in."
+      },
+      {
+        type: "paragraph",
+        text: "Routine maintenance helps reduce this risk."
+      },
+      {
+        type: "paragraph",
+        text: "Inspect important areas periodically and respond to legitimate maintenance complaints."
+      },
+      {
+        type: "paragraph",
+        text: "Pay attention to plumbing, roofing, electrical installations, doors, windows, drainage and water facilities."
+      },
+      {
+        type: "paragraph",
+        text: "A property that is ready for occupation is easier to market than one requiring extensive repairs."
+      },
+      {
+        type: "h2",
+        id: "4-advertise-before-the-previous-tenant-leaves",
+        text: "4. Advertise Before the Previous Tenant Leaves"
+      },
+      {
+        type: "paragraph",
+        text: "One useful strategy is to prepare for the next tenant before the current tenancy ends."
+      },
+      {
+        type: "paragraph",
+        text: "Where appropriate, lawful and agreed with the existing tenant, you can begin marketing the property ahead of the expected vacancy date."
+      },
+      {
+        type: "paragraph",
+        text: "For example, if a tenant has formally communicated their intention to move out at the end of a rental period, the landlord can begin preparing photographs, updating the listing and receiving enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "This creates an opportunity to identify interested people before the apartment becomes empty."
+      },
+      {
+        type: "paragraph",
+        text: "However, inspections must be arranged with proper notice and respect for the existing tenant's privacy and legal rights."
+      },
+      {
+        type: "paragraph",
+        text: "Do not assume that you can enter an occupied property whenever you want."
+      },
+      {
+        type: "h2",
+        id: "5-make-your-property-easy-to-find-online",
+        text: "5. Make Your Property Easy to Find Online"
+      },
+      {
+        type: "paragraph",
+        text: "A property cannot attract enquiries from people who do not know it exists."
+      },
+      {
+        type: "paragraph",
+        text: "This sounds obvious, but it is a common marketing problem."
+      },
+      {
+        type: "paragraph",
+        text: "Some landlords rely exclusively on local agents, physical notices or personal recommendations."
+      },
+      {
+        type: "paragraph",
+        text: "These methods can work, but they may not reach everyone searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "Online listings give you another way to make the property visible."
+      },
+      {
+        type: "paragraph",
+        text: "Publish the apartment on relevant property websites and social media channels."
+      },
+      {
+        type: "paragraph",
+        text: "Provide accurate information, clear photographs, rental prices and location details."
+      },
+      {
+        type: "paragraph",
+        text: "For properties around universities, consider platforms designed around student accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "A student preparing to resume may begin searching online weeks before travelling to the university community."
+      },
+      {
+        type: "paragraph",
+        text: "If your property is listed where that student is searching, you have a better opportunity to be considered."
+      },
+      {
+        type: "h2",
+        id: "6-use-professional-property-photography",
+        text: "6. Use Professional Property Photography"
+      },
+      {
+        type: "paragraph",
+        text: "Poor photographs can make a good property look unattractive."
+      },
+      {
+        type: "paragraph",
+        text: "A dark room, cluttered environment or poorly positioned camera may prevent prospective tenants from appreciating the actual apartment."
+      },
+      {
+        type: "paragraph",
+        text: "Before taking photographs:"
+      },
+      {
+        type: "list",
+        items: [
+          "Clean the property.",
+          "Open curtains to allow natural light.",
+          "Arrange furniture neatly.",
+          "Remove unnecessary items.",
+          "Capture important rooms from useful angles.",
+          "Photograph the actual facilities."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Take enough pictures to provide a reasonable understanding of the property."
+      },
+      {
+        type: "paragraph",
+        text: "If possible, create a short video walkthrough."
+      },
+      {
+        type: "paragraph",
+        text: "Do not use photographs of other buildings to advertise your own property."
+      },
+      {
+        type: "h2",
+        id: "7-respond-to-enquiries-quickly",
+        text: "7. Respond to Enquiries Quickly"
+      },
+      {
+        type: "paragraph",
+        text: "A person searching for accommodation may contact several landlords in one day."
+      },
+      {
+        type: "paragraph",
+        text: "If you delay responding, they may arrange an inspection elsewhere."
+      },
+      {
+        type: "paragraph",
+        text: "Set up a simple process for handling enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "Keep important information available, including rent, location, property features, availability and inspection arrangements."
+      },
+      {
+        type: "paragraph",
+        text: "If you manage several properties, maintain a record of enquiries and their progress."
+      },
+      {
+        type: "paragraph",
+        text: "You do not need an expensive property management system to begin."
+      },
+      {
+        type: "paragraph",
+        text: "A simple spreadsheet can help you track:"
+      },
+      {
+        type: "list",
+        items: [
+          "Interested applicants.",
+          "Contact details.",
+          "Property of interest.",
+          "Inspection dates.",
+          "Follow-up status.",
+          "Final outcome."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "The important thing is not to lose track of people who have expressed genuine interest."
+      },
+      {
+        type: "h2",
+        id: "8-improve-the-tenant-experience",
+        text: "8. Improve the Tenant Experience"
+      },
+      {
+        type: "paragraph",
+        text: "Reducing vacancies is not only about finding new tenants. It is also about keeping suitable existing tenants."
+      },
+      {
+        type: "paragraph",
+        text: "A tenant who is comfortable with their accommodation may be more willing to renew their tenancy, depending on their circumstances."
+      },
+      {
+        type: "paragraph",
+        text: "Pay attention to the issues that influence everyday living."
+      },
+      {
+        type: "paragraph",
+        text: "These may include:"
+      },
+      {
+        type: "list",
+        items: [
+          "Water availability.",
+          "Security.",
+          "Clean surroundings.",
+          "Functional facilities.",
+          "Prompt maintenance.",
+          "Clear communication.",
+          "Fair handling of tenancy matters."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "A landlord who ignores legitimate complaints may create reasons for tenants to leave."
+      },
+      {
+        type: "paragraph",
+        text: "Retaining a suitable tenant can also reduce the costs and administrative work associated with finding someone new."
+      },
+      {
+        type: "h2",
+        id: "9-understand-seasonal-demand",
+        text: "9. Understand Seasonal Demand"
+      },
+      {
+        type: "paragraph",
+        text: "Some rental markets experience periods of increased activity."
+      },
+      {
+        type: "paragraph",
+        text: "Student accommodation is a good example."
+      },
+      {
+        type: "paragraph",
+        text: "Around admission and resumption periods, students may actively search for rooms near their institutions."
+      },
+      {
+        type: "paragraph",
+        text: "Other periods may experience lower demand, depending on the school calendar and local market conditions."
+      },
+      {
+        type: "paragraph",
+        text: "Landlords should observe the rental patterns in their particular locations."
+      },
+      {
+        type: "paragraph",
+        text: "If your property serves students, begin preparing for relevant accommodation-search periods rather than waiting until the entire student population has resumed."
+      },
+      {
+        type: "paragraph",
+        text: "However, do not assume every university follows the same academic calendar."
+      },
+      {
+        type: "paragraph",
+        text: "Check the institution's actual schedule and local accommodation demand."
+      },
+      {
+        type: "h2",
+        id: "10-consider-offering-different-suitable-rental-options",
+        text: "10. Consider Offering Different Suitable Rental Options"
+      },
+      {
+        type: "paragraph",
+        text: "Sometimes, a property remains vacant because the available arrangement does not match what prospective tenants want."
+      },
+      {
+        type: "paragraph",
+        text: "For example, students may prefer different room arrangements depending on their budgets and living preferences."
+      },
+      {
+        type: "paragraph",
+        text: "Where the building design, safety requirements and applicable regulations permit, landlords may consider suitable improvements to the way accommodation is offered."
+      },
+      {
+        type: "paragraph",
+        text: "This could involve better room layouts, improved facilities or different accommodation arrangements."
+      },
+      {
+        type: "paragraph",
+        text: "Do not make structural changes or overcrowd a property simply to increase the number of occupants."
+      },
+      {
+        type: "paragraph",
+        text: "Any modification should be safe, lawful and appropriate for the building."
+      },
+      {
+        type: "h2",
+        id: "how-much-can-a-vacancy-cost-a-landlord",
+        text: "How Much Can a Vacancy Cost a Landlord?"
+      },
+      {
+        type: "paragraph",
+        text: "Consider a simple example."
+      },
+      {
+        type: "paragraph",
+        text: "A landlord has an apartment that rents for ₦300,000 per year."
+      },
+      {
+        type: "paragraph",
+        text: "If the apartment remains vacant for three months, the landlord loses the opportunity to earn approximately ₦75,000 in rental income over that period."
+      },
+      {
+        type: "callout",
+        text: "₦300,000 ÷ 12 × 3 = ₦75,000"
+      },
+      {
+        type: "paragraph",
+        text: "This is an illustrative calculation, not a statement about average Nigerian rental prices."
+      },
+      {
+        type: "paragraph",
+        text: "It also excludes other expenses such as maintenance, security and property management."
+      },
+      {
+        type: "paragraph",
+        text: "The lesson is straightforward: prolonged vacancies have a financial cost."
+      },
+      {
+        type: "h2",
+        id: "how-lodgehere-can-help-landlords",
+        text: "How LodgeHere Can Help Landlords"
+      },
+      {
+        type: "paragraph",
+        text: "For landlords with student accommodation, reaching students at the right time is an important part of reducing vacancies."
+      },
+      {
+        type: "paragraph",
+        text: "LodgeHere is designed to help students discover accommodation options around their schools."
+      },
+      {
+        type: "paragraph",
+        text: "It also gives landlords and relevant agents an opportunity to showcase available properties to this audience."
+      },
+      {
+        type: "paragraph",
+        text: "Rather than depending entirely on people physically visiting a neighbourhood, landlords can make property information available through an online accommodation platform."
+      },
+      {
+        type: "paragraph",
+        text: "LodgeHere does not guarantee that a listed property will be rented. Factors such as pricing, location, condition and demand still matter."
+      },
+      {
+        type: "callout",
+        text: "However, adding another relevant advertising channel can be a useful part of your rental marketing strategy.",
+        linkText: "Visit LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "Vacant rental properties can affect a landlord's income and create unnecessary management expenses."
+      },
+      {
+        type: "paragraph",
+        text: "Reducing vacancies requires a combination of good property maintenance, competitive pricing, effective advertising, timely communication and tenant retention."
+      },
+      {
+        type: "paragraph",
+        text: "The earlier you prepare for a vacancy, the better positioned you may be to find the next suitable tenant."
+      },
+      {
+        type: "paragraph",
+        text: "Do not wait until an apartment has been empty for several months before reviewing your marketing strategy."
+      },
+      {
+        type: "paragraph",
+        text: "Make your property attractive, provide accurate information and ensure prospective tenants can find it."
+      },
+      {
+        type: "paragraph",
+        text: "A property that is ready, appropriately priced and visible to the right audience has a better opportunity of attracting interest."
       }
     ]
   }

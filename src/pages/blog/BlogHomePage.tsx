@@ -5,7 +5,6 @@ import { LandingFooter } from "../../components/landing/LandingFooter";
 import { BlogArticleCard } from "../../components/blog/BlogArticleCard";
 import { BlogCtaBanner } from "../../components/blog/BlogCtaBanner";
 import {
-  getAllCategories,
   getFeaturedArticle,
   getPublishedArticles,
   searchPublishedArticles
@@ -27,7 +26,6 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
   onOpenCookieSettings
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const categories = useMemo(() => getAllCategories(), []);
   const publishedArticles = useMemo(() => getPublishedArticles(), []);
   const featuredArticle = useMemo(() => getFeaturedArticle(), []);
 
@@ -41,12 +39,6 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
     if (isSearching || !featuredArticle) return filteredArticles;
     return filteredArticles.filter((article) => article.id !== featuredArticle.id);
   }, [isSearching, featuredArticle, filteredArticles]);
-
-  const handleCategoryClick = (e: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    onNavigate(`/blog/category/${slug}`);
-  };
 
   return (
     <div className="min-h-screen bg-white text-brand-charcoal flex flex-col">
@@ -81,58 +73,31 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
               </p>
             </div>
 
-            {/* Search & Category Bar */}
-            <div className="space-y-4">
-              <div className="relative max-w-xl">
-                <Search
-                  size={18}
-                  aria-hidden="true"
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search articles by title, topic, or keyword..."
-                  aria-label="Search blog articles"
-                  className="w-full pl-10 pr-10 py-3 rounded-lg border border-gray-300 bg-white text-sm text-brand-charcoal placeholder:text-gray-400 focus:border-brand-orange focus:outline-none"
-                />
-                {isSearching && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-400 hover:text-brand-charcoal"
-                  >
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-
-              <nav aria-label="Blog categories" className="flex flex-wrap items-center gap-2">
-                <a
-                  href="/blog"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    onNavigate("/blog");
-                  }}
-                  aria-current="page"
-                  className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-charcoal text-white"
+            {/* Search Bar */}
+            <div className="relative max-w-xl">
+              <Search
+                size={18}
+                aria-hidden="true"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search articles by title, topic, or keyword..."
+                aria-label="Search blog articles"
+                className="w-full pl-10 pr-10 py-3 rounded-lg border border-gray-300 bg-white text-sm text-brand-charcoal placeholder:text-gray-400 focus:border-brand-orange focus:outline-none"
+              />
+              {isSearching && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-400 hover:text-brand-charcoal"
                 >
-                  All Articles
-                </a>
-                {categories.map((category) => (
-                  <a
-                    key={category.slug}
-                    href={`/blog/category/${category.slug}`}
-                    onClick={(e) => handleCategoryClick(e, category.slug)}
-                    className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-gray-200 text-gray-700 hover:border-gray-300 hover:text-brand-charcoal transition-colors"
-                  >
-                    {category.name}
-                  </a>
-                ))}
-              </nav>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -187,7 +152,7 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
                   <div className="bg-gray-50 border border-gray-200 rounded-xl p-8 text-center space-y-3">
                     <p className="text-sm sm:text-base text-gray-600">
                       {isSearching
-                        ? "No published articles matched your search. Try another keyword or browse by category."
+                        ? "No published articles matched your search. Try another keyword."
                         : "More articles will appear here as they are published."}
                     </p>
                     {isSearching && (

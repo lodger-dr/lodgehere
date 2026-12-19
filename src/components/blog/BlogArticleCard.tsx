@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowRight, Clock, Calendar } from "lucide-react";
 import { BlogArticle } from "../../types/blog";
-import { estimateReadingTimeMinutes, formatBlogDate, getCategoryBySlug } from "../../lib/blog";
+import { estimateReadingTimeMinutes, formatBlogDate } from "../../lib/blog";
 
 interface BlogArticleCardProps {
   article: BlogArticle;
@@ -14,11 +14,9 @@ export const BlogArticleCard: React.FC<BlogArticleCardProps> = ({
   onNavigate,
   featured = false
 }) => {
-  const category = getCategoryBySlug(article.category);
   const readingTime = estimateReadingTimeMinutes(article.content);
   const formattedDate = formatBlogDate(article.publishedAt);
   const articleHref = `/blog/${article.slug}`;
-  const categoryHref = `/blog/category/${article.category}`;
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -46,15 +44,6 @@ export const BlogArticleCard: React.FC<BlogArticleCardProps> = ({
         <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              {category && (
-                <a
-                  href={categoryHref}
-                  onClick={(e) => handleLinkClick(e, categoryHref)}
-                  className="inline-block px-2.5 py-1 rounded-lg bg-brand-orange-light text-brand-orange-text font-semibold hover:bg-orange-100 transition-colors"
-                >
-                  {category.name}
-                </a>
-              )}
               {formattedDate && (
                 <span className="inline-flex items-center gap-1.5 text-gray-600">
                   <Calendar size={13} aria-hidden="true" />
@@ -117,15 +106,6 @@ export const BlogArticleCard: React.FC<BlogArticleCardProps> = ({
 
         <div className="p-5 sm:p-6 space-y-3">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            {category && (
-              <a
-                href={categoryHref}
-                onClick={(e) => handleLinkClick(e, categoryHref)}
-                className="inline-block px-2.5 py-1 rounded-lg bg-brand-orange-light text-brand-orange-text font-semibold hover:bg-orange-100 transition-colors"
-              >
-                {category.name}
-              </a>
-            )}
             <span className="inline-flex items-center gap-1 text-gray-600">
               <Clock size={12} aria-hidden="true" />
               <span>{readingTime} min read</span>
