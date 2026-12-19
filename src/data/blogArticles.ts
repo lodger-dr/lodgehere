@@ -1427,5 +1427,532 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         text: "[CONTENT PLACEHOLDER] Full article manuscript for \"How to Attract Quality Tenants to Your Rental Property\" has not yet been supplied. Replace this block with the approved manuscript before changing status to published."
       }
     ]
+  },
+  {
+    id: "article-06-rent-out-property-without-agents",
+    title: "How to Rent Out Your Property Without Depending Entirely on Agents in Nigeria",
+    slug: "how-to-rent-out-property-without-agents",
+    category: "landlord-guides",
+    excerpt:
+      "Want to rent out your property without relying entirely on agents? Learn how Nigerian landlords can advertise online, handle enquiries, arrange inspections and manage rental agreements directly.",
+    featuredImage: {
+      src: "/images/landlord-property.svg",
+      alt: "Illustration of a Nigerian rental property managed directly by its landlord",
+      width: 1200,
+      height: 750
+    },
+    author: null,
+    publishedAt: null,
+    updatedAt: null,
+    seoTitle: "How to Rent Out Your Property Without Depending Entirely on Agents in Nigeria",
+    metaDescription:
+      "Want to rent out your property without relying entirely on agents? Learn how Nigerian landlords can advertise online, handle enquiries, arrange inspections and manage rental agreements directly.",
+    keywords: [
+      "rent out property without agents Nigeria",
+      "landlord direct rental Nigeria",
+      "advertise rental property Nigeria",
+      "student accommodation landlords",
+      "LodgeHere"
+    ],
+    status: "draft",
+    featured: false,
+    relatedArticleIds: [
+      "article-01-how-to-find-tenants-nigeria",
+      "article-03-best-ways-to-advertise-rental-property",
+      "article-04-where-landlords-list-properties-online"
+    ],
+    content: [
+      {
+        type: "paragraph",
+        text: "Property agents play an important role in Nigeria's rental market."
+      },
+      {
+        type: "paragraph",
+        text: "They help connect landlords with prospective tenants, arrange inspections and provide information about available apartments."
+      },
+      {
+        type: "paragraph",
+        text: "For many landlords, working with an agent is a convenient way to find tenants without personally handling every enquiry."
+      },
+      {
+        type: "paragraph",
+        text: "However, depending entirely on agents can create challenges."
+      },
+      {
+        type: "paragraph",
+        text: "Some landlords struggle to monitor how their properties are advertised, how enquiries are handled and what prospective tenants are being told."
+      },
+      {
+        type: "paragraph",
+        text: "Others simply want more control over the rental process."
+      },
+      {
+        type: "paragraph",
+        text: "The good news is that landlords do not necessarily have to depend entirely on agents to rent out their properties."
+      },
+      {
+        type: "paragraph",
+        text: "With proper preparation and the right advertising channels, you can handle several parts of the process yourself while still using professional assistance when necessary."
+      },
+      {
+        type: "paragraph",
+        text: "Here is how to approach it."
+      },
+      {
+        type: "h2",
+        id: "1-understand-the-rental-process-yourself",
+        text: "1. Understand the Rental Process Yourself"
+      },
+      {
+        type: "paragraph",
+        text: "Before trying to manage the process independently, understand the basic steps involved."
+      },
+      {
+        type: "paragraph",
+        text: "Renting out an apartment generally involves:"
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Preparing the property.",
+          "Determining the rental price.",
+          "Advertising the apartment.",
+          "Receiving enquiries.",
+          "Arranging inspections.",
+          "Evaluating prospective tenants.",
+          "Agreeing on rental terms.",
+          "Completing the necessary documentation.",
+          "Receiving payment and handing over the property."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Understanding these stages makes it easier to identify which tasks you can handle personally and where professional assistance may be useful."
+      },
+      {
+        type: "paragraph",
+        text: "You do not need to become a property expert overnight."
+      },
+      {
+        type: "paragraph",
+        text: "Start by learning the basic responsibilities associated with renting out your own property."
+      },
+      {
+        type: "h2",
+        id: "2-advertise-your-property-online",
+        text: "2. Advertise Your Property Online"
+      },
+      {
+        type: "paragraph",
+        text: "One reason landlords depend heavily on agents is that agents often have access to people searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "Online advertising provides another way to reach those people."
+      },
+      {
+        type: "paragraph",
+        text: "You can publish your property information on relevant property listing websites and accommodation platforms."
+      },
+      {
+        type: "paragraph",
+        text: "Include clear photographs, rent, location, facilities and contact information."
+      },
+      {
+        type: "paragraph",
+        text: "For example, a landlord with a self-contained apartment around Umudike could create an online listing explaining the apartment's location, facilities and rental price."
+      },
+      {
+        type: "paragraph",
+        text: "A student preparing to attend MOUAU may discover that listing while searching for accommodation."
+      },
+      {
+        type: "paragraph",
+        text: "This creates an opportunity for the landlord to receive an enquiry directly."
+      },
+      {
+        type: "paragraph",
+        text: "Online advertising does not guarantee a tenant, but it gives landlords an additional way to make their properties visible."
+      },
+      {
+        type: "h2",
+        id: "3-use-social-media-to-promote-your-property",
+        text: "3. Use Social Media to Promote Your Property"
+      },
+      {
+        type: "paragraph",
+        text: "Social media can be useful for landlords who want to manage their own property advertisements."
+      },
+      {
+        type: "paragraph",
+        text: "Facebook, Instagram and WhatsApp provide different ways to distribute property information."
+      },
+      {
+        type: "paragraph",
+        text: "For Facebook, you can publish an advertisement on your page or share it in relevant property and community groups."
+      },
+      {
+        type: "paragraph",
+        text: "For Instagram, you can publish photographs and short walkthrough videos."
+      },
+      {
+        type: "paragraph",
+        text: "For WhatsApp, you can use Status updates and WhatsApp Business to share property information and manage enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "Your advertisement should include:"
+      },
+      {
+        type: "list",
+        items: [
+          "Property type.",
+          "Location.",
+          "Rental price.",
+          "Room arrangement.",
+          "Available facilities.",
+          "Photographs.",
+          "Contact information."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Avoid posting incomplete advertisements that require people to ask for every basic detail."
+      },
+      {
+        type: "h2",
+        id: "4-list-your-property-on-accommodation-platforms",
+        text: "4. List Your Property on Accommodation Platforms"
+      },
+      {
+        type: "paragraph",
+        text: "Another way to reduce dependence on agents is to use online platforms where prospective tenants can discover available properties."
+      },
+      {
+        type: "paragraph",
+        text: "General property portals cater to different rental markets."
+      },
+      {
+        type: "paragraph",
+        text: "However, landlords with student accommodation may benefit from platforms that specifically serve students searching around their institutions."
+      },
+      {
+        type: "paragraph",
+        text: "LodgeHere is built around this type of accommodation discovery."
+      },
+      {
+        type: "paragraph",
+        text: "It allows landlords and relevant agents to showcase available properties around schools so students can explore potential accommodation options."
+      },
+      {
+        type: "callout",
+        text: "For a landlord, this offers another opportunity to make a property visible without depending exclusively on someone physically introducing the apartment to prospective tenants.",
+        linkText: "Explore LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      },
+      {
+        type: "h2",
+        id: "5-create-a-professional-property-listing",
+        text: "5. Create a Professional Property Listing"
+      },
+      {
+        type: "paragraph",
+        text: "If you are advertising independently, presentation becomes particularly important."
+      },
+      {
+        type: "paragraph",
+        text: "A prospective tenant should be able to understand the property without needing to contact you for every basic detail."
+      },
+      {
+        type: "paragraph",
+        text: "Take photographs of the actual apartment."
+      },
+      {
+        type: "paragraph",
+        text: "Write a clear description and include the rental price."
+      },
+      {
+        type: "paragraph",
+        text: "Mention important facilities and describe the property's location accurately."
+      },
+      {
+        type: "paragraph",
+        text: "If the apartment is close to a university, identify the relevant institution and neighbourhood."
+      },
+      {
+        type: "paragraph",
+        text: "Do not exaggerate distances or make unsupported claims about the surrounding environment."
+      },
+      {
+        type: "paragraph",
+        text: "The objective is to help people decide whether the property is suitable before arranging an inspection."
+      },
+      {
+        type: "h2",
+        id: "6-handle-enquiries-professionally",
+        text: "6. Handle Enquiries Professionally"
+      },
+      {
+        type: "paragraph",
+        text: "When someone contacts you about your apartment, respond with the relevant information."
+      },
+      {
+        type: "paragraph",
+        text: "You should be able to answer questions about:"
+      },
+      {
+        type: "list",
+        items: [
+          "Rent.",
+          "Location.",
+          "Property condition.",
+          "Available facilities.",
+          "Additional charges.",
+          "Availability date.",
+          "Inspection arrangements."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Prepare a short information sheet for each property."
+      },
+      {
+        type: "paragraph",
+        text: "This becomes especially useful if you manage several apartments."
+      },
+      {
+        type: "paragraph",
+        text: "You can also maintain a simple spreadsheet to track enquiries."
+      },
+      {
+        type: "paragraph",
+        text: "Record the person's contact information, property of interest, inspection date and whether they are still interested."
+      },
+      {
+        type: "paragraph",
+        text: "This prevents genuine enquiries from getting lost among unrelated messages."
+      },
+      {
+        type: "h2",
+        id: "7-arrange-property-inspections-yourself",
+        text: "7. Arrange Property Inspections Yourself"
+      },
+      {
+        type: "paragraph",
+        text: "Landlords can arrange and conduct inspections without necessarily using an agent."
+      },
+      {
+        type: "paragraph",
+        text: "However, inspections require planning."
+      },
+      {
+        type: "paragraph",
+        text: "Agree on a suitable date and time with the interested person."
+      },
+      {
+        type: "paragraph",
+        text: "Make sure the property is accessible and ready to be viewed."
+      },
+      {
+        type: "paragraph",
+        text: "During the inspection, explain the room arrangement, available facilities, rental conditions and any limitations."
+      },
+      {
+        type: "paragraph",
+        text: "Allow prospective tenants to examine the apartment and ask questions."
+      },
+      {
+        type: "paragraph",
+        text: "If you cannot personally attend every inspection, you can appoint a trusted representative while maintaining control over the information and arrangements."
+      },
+      {
+        type: "h2",
+        id: "8-understand-the-importance-of-tenant-screening",
+        text: "8. Understand the Importance of Tenant Screening"
+      },
+      {
+        type: "paragraph",
+        text: "Handling the rental process directly does not mean accepting the first person who expresses interest."
+      },
+      {
+        type: "paragraph",
+        text: "Carry out reasonable checks before completing the arrangement."
+      },
+      {
+        type: "paragraph",
+        text: "Request relevant identification and information needed to establish whether the applicant can meet the agreed obligations."
+      },
+      {
+        type: "paragraph",
+        text: "Where appropriate, request references and verify relevant details."
+      },
+      {
+        type: "paragraph",
+        text: "Make sure your screening practices are lawful and respect privacy."
+      },
+      {
+        type: "paragraph",
+        text: "Avoid making assumptions about people based on irrelevant personal characteristics."
+      },
+      {
+        type: "paragraph",
+        text: "If you are uncertain about the appropriate screening process, seek professional advice."
+      },
+      {
+        type: "h2",
+        id: "9-use-a-proper-tenancy-agreement",
+        text: "9. Use a Proper Tenancy Agreement"
+      },
+      {
+        type: "paragraph",
+        text: "Do not allow the absence of an agent to become an excuse for informal rental arrangements."
+      },
+      {
+        type: "paragraph",
+        text: "Prepare a tenancy agreement that clearly explains the terms."
+      },
+      {
+        type: "paragraph",
+        text: "It should cover rent, duration, payment arrangements, maintenance responsibilities, utilities, notice requirements and other relevant conditions."
+      },
+      {
+        type: "paragraph",
+        text: "The agreement should comply with the laws applicable to the property's location."
+      },
+      {
+        type: "paragraph",
+        text: "If necessary, engage a qualified legal professional to prepare or review it."
+      },
+      {
+        type: "h2",
+        id: "10-keep-financial-records",
+        text: "10. Keep Financial Records"
+      },
+      {
+        type: "paragraph",
+        text: "When you handle rental transactions directly, maintaining accurate records becomes your responsibility."
+      },
+      {
+        type: "paragraph",
+        text: "Keep records of:"
+      },
+      {
+        type: "list",
+        items: [
+          "Rent received.",
+          "Payment dates.",
+          "Receipts issued.",
+          "Agreed additional charges.",
+          "Maintenance expenses.",
+          "Outstanding payments.",
+          "Relevant communication."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "Avoid relying entirely on memory or scattered messages."
+      },
+      {
+        type: "paragraph",
+        text: "A spreadsheet or suitable property management tool can help you maintain organised records."
+      },
+      {
+        type: "h2",
+        id: "11-know-when-you-still-need-professional-assistance",
+        text: "11. Know When You Still Need Professional Assistance"
+      },
+      {
+        type: "paragraph",
+        text: "Renting out your property without depending entirely on agents does not mean you should avoid every professional service."
+      },
+      {
+        type: "paragraph",
+        text: "There are situations where an agent, lawyer, surveyor, property manager or other specialist may be useful."
+      },
+      {
+        type: "paragraph",
+        text: "For example:"
+      },
+      {
+        type: "list",
+        items: [
+          "You live far away from the property.",
+          "You manage several buildings.",
+          "You have limited time for inspections.",
+          "You need assistance with a complex rental transaction.",
+          "You need legal guidance.",
+          "You require professional property management."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "The goal is not to eliminate agents from the rental market."
+      },
+      {
+        type: "paragraph",
+        text: "It is to give landlords more control and more options."
+      },
+      {
+        type: "paragraph",
+        text: "You can work with an agent when their services are useful while maintaining your own property information, marketing channels and rental records."
+      },
+      {
+        type: "h2",
+        id: "what-is-the-best-approach-for-landlords",
+        text: "What Is the Best Approach for Landlords?"
+      },
+      {
+        type: "paragraph",
+        text: "A practical approach is to combine direct property marketing with selective professional assistance."
+      },
+      {
+        type: "paragraph",
+        text: "For example:"
+      },
+      {
+        type: "list",
+        items: [
+          "Use online platforms to showcase available apartments.",
+          "Use social media to distribute listings.",
+          "Handle basic enquiries directly.",
+          "Arrange inspections when possible.",
+          "Engage an agent where necessary.",
+          "Use appropriate legal documentation.",
+          "Maintain your own rental and payment records."
+        ]
+      },
+      {
+        type: "paragraph",
+        text: "This approach allows you to avoid depending on a single person or channel to find tenants."
+      },
+      {
+        type: "h2",
+        id: "final-thoughts",
+        text: "Final Thoughts"
+      },
+      {
+        type: "paragraph",
+        text: "Property agents can be valuable, but landlords should not assume that agents are the only way to find tenants."
+      },
+      {
+        type: "paragraph",
+        text: "Online property listings, social media, direct communication and proper documentation give landlords additional control over the rental process."
+      },
+      {
+        type: "paragraph",
+        text: "For student accommodation, platforms that connect property listings with students searching around their schools can be particularly useful."
+      },
+      {
+        type: "callout",
+        text: "LodgeHere gives landlords and relevant agents an opportunity to showcase available properties while helping students discover accommodation around their institutions.",
+        linkText: "Visit LodgeHere",
+        linkHref: "https://lodgehere.com.ng"
+      },
+      {
+        type: "paragraph",
+        text: "You can work with agents when necessary without making them your only route to finding tenants."
+      }
+    ]
   }
 ];
