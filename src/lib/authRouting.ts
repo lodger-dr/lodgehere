@@ -4,7 +4,7 @@ import type { UserRole } from "../types/models";
 export const getDashboardRoute = (role: UserRole): string => {
   switch (role) {
     case "admin":
-      return "/app/admin";
+      return "/oluwaferanmitheadmin";
     case "landlord":
       return "/app/landlord";
     default:
@@ -58,8 +58,14 @@ export const getAuthenticatedRedirectRoute = ({
   const entry = isEntryRoute(route);
 
   if (user.role === "admin") {
-    if (entry || route.startsWith("/app/onboarding") || route === "/app/account-conflict") {
-      return "/app/admin";
+    if (
+      entry ||
+      route === "/app/admin" ||
+      route.startsWith("/app/admin/") ||
+      route.startsWith("/app/onboarding") ||
+      route === "/app/account-conflict"
+    ) {
+      return "/oluwaferanmitheadmin";
     }
     return null;
   }

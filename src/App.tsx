@@ -174,8 +174,13 @@ const MainApp: React.FC<MainAppProps> = ({ onCookiePreferenceChange }) => {
   const isAuthBusy = isLoading || route === "/app/auth/callback" || authenticatedRedirect !== null;
 
   const renderRouteContent = () => {
-    // 0. Dedicated Protected Admin Route (/oluwaferanmitheadmin)
-    if (route === "/oluwaferanmitheadmin" || route.startsWith("/oluwaferanmitheadmin/")) {
+    // 0. Dedicated Protected Admin Route (/oluwaferanmitheadmin and /app/admin)
+    if (
+      route === "/oluwaferanmitheadmin" ||
+      route.startsWith("/oluwaferanmitheadmin/") ||
+      route === "/app/admin" ||
+      route.startsWith("/app/admin/")
+    ) {
       return (
         <AdminAuthGate onNavigateOwnDashboard={(role) => navigate(getDashboardRoute(role), true)}>
           <React.Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center text-xs text-gray-500">Loading Admin Console...</div>}>
