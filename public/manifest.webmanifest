@@ -1,7 +1,7 @@
 ﻿{
-  "name": "LodgeHere - Student Accommodation",
+  "name": "LodgeHere — Accommodation Discovery",
   "short_name": "LodgeHere",
-  "description": "Discover verified student lodges and accommodation around your campus (ABSU, UNN, MOUAU, FUTO, IMSU).",
+  "description": "LodgeHere makes finding your next place easier by connecting people with available accommodation and property owners in one convenient platform.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

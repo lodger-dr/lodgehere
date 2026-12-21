@@ -19,9 +19,9 @@ interface RouteSeoConfig {
 }
 
 const DEFAULT_SEO: RouteSeoConfig = {
-  title: "Student Lodges & Campus Accommodation | LodgeHere",
+  title: "LodgeHere — Accommodation Discovery Platform",
   description:
-    "Find verified student lodges near ABSU, UNN, MOUAU, FUTO, IMSU & UNIZIK. Filter by room type and price, and contact landlords directly with zero agent fees.",
+    "LodgeHere makes finding your next place easier by connecting people with available accommodation and property owners in one convenient platform.",
   canonicalPath: "/",
   robots: "index, follow",
   ogType: "website",
@@ -291,7 +291,7 @@ export function getSeoForRoute(route: string): RouteSeoConfig {
     return {
       title: "Explore Campus Lodges Near You | LodgeHere",
       description:
-        "Browse verified student lodges around ABSU, UNN, MOUAU, FUTO, IMSU & UNIZIK on an interactive campus map with direct landlord Phone and WhatsApp contact.",
+        "Explore available accommodation options, filter by room type and price, and connect with landlords and property owners on LodgeHere.",
       canonicalPath: route,
       robots: "index, follow"
     };
