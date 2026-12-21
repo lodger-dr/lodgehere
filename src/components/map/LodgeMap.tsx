@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GraduationCap } from "lucide-react";
-import { Map, setWorkerUrl, Marker, NavigationControl } from "maplibre-gl";
+import { Map, setWorkerUrl, Marker, NavigationControl, Popup } from "maplibre-gl";
+import type { StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { School, Listing } from "../../types/models";
@@ -9,12 +10,42 @@ import { School, Listing } from "../../types/models";
 // Vite worker setup for MapLibre GL
 setWorkerUrl(workerUrl);
 
+const OSM_FALLBACK_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      attribution: "&copy; OpenStreetMap contributors"
+    }
+  },
+  layers: [
+    {
+      id: "osm-tiles",
+      type: "raster",
+      source: "osm",
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
+
 interface LodgeMapProps {
   school: School;
   listings: Listing[];
   selectedListingId: string | null;
   onSelectListing: (listing: Listing) => void;
   radiusMiles: 5 | 10;
+}
+
+function getValidCoords(school: School): [number, number] | null {
+  const lng = Number(school.campus_longitude);
+  const lat = Number(school.campus_latitude);
+  if (!Number.isFinite(lng) || !Number.isFinite(lat) || (lng === 0 && lat === 0)) {
+    return null;
+  }
+  return [lng, lat];
 }
 
 // Generate GeoJSON polygon approximating a circle around campus coordinates
@@ -42,6 +73,45 @@ function createGeoJSONCircle(centerLng: number, centerLat: number, radiusMiles: 
   };
 }
 
+function syncRadiusCircleLayer(map: Map, school: School, radiusMiles: 5 | 10) {
+  const coords = getValidCoords(school);
+  if (!coords || !map.isStyleLoaded()) return;
+
+  const circleData = createGeoJSONCircle(coords[0], coords[1], radiusMiles);
+  const existingSource = map.getSource("radius-circle") as any;
+  if (existingSource && typeof existingSource.setData === "function") {
+    existingSource.setData(circleData);
+    return;
+  }
+
+  map.addSource("radius-circle", {
+    type: "geojson",
+    data: circleData
+  });
+
+  map.addLayer({
+    id: "radius-circle-fill",
+    type: "fill",
+    source: "radius-circle",
+    paint: {
+      "fill-color": "#F45B2A",
+      "fill-opacity": 0.06
+    }
+  });
+
+  map.addLayer({
+    id: "radius-circle-line",
+    type: "line",
+    source: "radius-circle",
+    paint: {
+      "line-color": "#F45B2A",
+      "line-width": 1.5,
+      "line-opacity": 0.55,
+      "line-dasharray": [3, 2]
+    }
+  });
+}
+
 export const LodgeMap: React.FC<LodgeMapProps> = ({
   school,
   listings,
@@ -53,6 +123,7 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
   const mapRef = useRef<Map | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const schoolMarkerRef = useRef<Marker | null>(null);
+  const fallbackAppliedRef = useRef(false);
   const schoolRef = useRef(school);
   schoolRef.current = school;
   const radiusMilesRef = useRef(radiusMiles);
@@ -66,53 +137,31 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
+    const initialCoords = getValidCoords(schoolRef.current) ?? [7.4116, 6.867];
+    fallbackAppliedRef.current = false;
+
     const map = new Map({
       container: mapContainerRef.current,
       style: styleUrl,
-      center: [school.campus_longitude, school.campus_latitude],
-      zoom: radiusMiles === 5 ? 13 : 12,
+      center: initialCoords,
+      zoom: radiusMilesRef.current === 5 ? 13 : 12,
       attributionControl: { compact: true }
     });
 
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
 
     map.on("load", () => {
-      // 1. Add Radius Circle source & layers
-      const circleData = createGeoJSONCircle(
-        schoolRef.current.campus_longitude,
-        schoolRef.current.campus_latitude,
-        radiusMilesRef.current
-      );
+      syncRadiusCircleLayer(map, schoolRef.current, radiusMilesRef.current);
+    });
 
-      if (!map.getSource("radius-circle")) {
-        map.addSource("radius-circle", {
-          type: "geojson",
-          data: circleData
-        });
+    map.on("styledata", () => {
+      syncRadiusCircleLayer(map, schoolRef.current, radiusMilesRef.current);
+    });
 
-        // Fill layer
-        map.addLayer({
-          id: "radius-circle-fill",
-          type: "fill",
-          source: "radius-circle",
-          paint: {
-            "fill-color": "#F45B2A",
-            "fill-opacity": 0.05
-          }
-        });
-
-        // Outline border
-        map.addLayer({
-          id: "radius-circle-line",
-          type: "line",
-          source: "radius-circle",
-          paint: {
-            "line-color": "#F45B2A",
-            "line-width": 1.5,
-            "line-opacity": 0.5,
-            "line-dasharray": [3, 2]
-          }
-        });
+    map.on("error", () => {
+      if (!fallbackAppliedRef.current) {
+        fallbackAppliedRef.current = true;
+        map.setStyle(OSM_FALLBACK_STYLE);
       }
     });
 
@@ -122,9 +171,7 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
     const resizeObserver = new ResizeObserver(() => {
       map.resize();
     });
-    if (mapContainerRef.current) {
-      resizeObserver.observe(mapContainerRef.current);
-    }
+    resizeObserver.observe(mapContainerRef.current);
 
     return () => {
       resizeObserver.disconnect();
@@ -137,37 +184,33 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [styleUrl]);
 
-  // Sync center and radius circle when school or radius changes
+  // Sync center, radius circle, and campus pin when school or radius changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
+    const coords = getValidCoords(school);
+    if (!coords) return;
+
     map.flyTo({
-      center: [school.campus_longitude, school.campus_latitude],
+      center: coords,
       zoom: radiusMiles === 5 ? 13 : 12,
-      duration: 1000
+      duration: 900,
+      essential: true
     });
 
-    // Update radius circle source if loaded
-    const source = map.getSource("radius-circle") as any;
-    if (source && source.setData) {
-      const circleData = createGeoJSONCircle(
-        school.campus_longitude,
-        school.campus_latitude,
-        radiusMiles
-      );
-      source.setData(circleData);
-    }
+    syncRadiusCircleLayer(map, school, radiusMiles);
 
-    // Update or create School Campus Pin
+    // Update or create School Campus Pin with popup showing campus & city/state
     if (schoolMarkerRef.current) {
       schoolMarkerRef.current.remove();
     }
 
     const schoolEl = document.createElement("div");
     schoolEl.className = "custom-pin-container cursor-pointer select-none";
+    schoolEl.setAttribute("aria-label", `${school.name}, ${school.city_state}`);
 
     const schoolPin = document.createElement("div");
     schoolPin.className = "custom-school-pin";
@@ -181,8 +224,22 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
     schoolPin.appendChild(schoolLabel);
     schoolEl.appendChild(schoolPin);
 
-    schoolMarkerRef.current = new Marker({ element: schoolEl, anchor: 'center' })
-      .setLngLat([school.campus_longitude, school.campus_latitude])
+    const popupEl = document.createElement("div");
+    popupEl.className = "text-xs leading-snug";
+    const titleEl = document.createElement("p");
+    titleEl.className = "font-bold text-gray-900";
+    titleEl.textContent = school.name;
+    const locEl = document.createElement("p");
+    locEl.className = "text-gray-600";
+    locEl.textContent = school.city_state;
+    popupEl.appendChild(titleEl);
+    popupEl.appendChild(locEl);
+
+    const popup = new Popup({ offset: 18, closeButton: false }).setDOMContent(popupEl);
+
+    schoolMarkerRef.current = new Marker({ element: schoolEl, anchor: "center" })
+      .setLngLat(coords)
+      .setPopup(popup)
       .addTo(map);
   }, [school, radiusMiles]);
 
@@ -191,12 +248,14 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
     const map = mapRef.current;
     if (!map) return;
 
-    // Clear previous markers
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    // Add current listing markers
     listings.forEach((listing) => {
+      const lng = Number(listing.longitude);
+      const lat = Number(listing.latitude);
+      if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
+
       const isSelected = selectedListingId === listing.id;
       const thousands = Math.round(listing.price_amount / 1000);
 
@@ -216,8 +275,8 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
         onSelectListing(listing);
       });
 
-      const marker = new Marker({ element: el, anchor: 'center' })
-        .setLngLat([listing.longitude, listing.latitude])
+      const marker = new Marker({ element: el, anchor: "center" })
+        .setLngLat([lng, lat])
         .addTo(map);
 
       markersRef.current.push(marker);
@@ -226,7 +285,6 @@ export const LodgeMap: React.FC<LodgeMapProps> = ({
 
   return (
     <div className="relative w-full h-full">
-      {/* Map Container with requested id and style */}
       <div
         id="map"
         ref={mapContainerRef}

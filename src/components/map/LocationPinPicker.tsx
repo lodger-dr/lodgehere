@@ -1,10 +1,32 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
 import { Map, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import type { StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Search, MapPin, Loader2, Navigation } from "lucide-react";
 
 setWorkerUrl(workerUrl);
+
+const OSM_FALLBACK_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      attribution: "&copy; OpenStreetMap contributors"
+    }
+  },
+  layers: [
+    {
+      id: "osm-tiles",
+      type: "raster",
+      source: "osm",
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
 
 interface LocationPinPickerProps {
   latitude: number;
@@ -50,6 +72,14 @@ export const LocationPinPicker: React.FC<LocationPinPickerProps> = ({
       center: [longitude, latitude],
       zoom: 14,
       attributionControl: { compact: true }
+    });
+
+    let fallbackApplied = false;
+    map.on("error", () => {
+      if (!fallbackApplied) {
+        fallbackApplied = true;
+        map.setStyle(OSM_FALLBACK_STYLE);
+      }
     });
 
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");

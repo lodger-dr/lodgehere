@@ -68,12 +68,30 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .then(({ data, error }: { data: School[] | null; error: any }) => {
         if (!active || error || !data || data.length === 0) return;
 
-        setSchools(data);
-        localStorage.setItem('lh_schools', JSON.stringify(data));
+        // Merge Supabase schools with INITIAL_SCHOOLS so newly seeded local campuses
+        // remain available even before remote DB migrations are applied.
+        const bySlug = new Map<string, School>();
+        for (const fallback of INITIAL_SCHOOLS) {
+          bySlug.set(fallback.slug, fallback);
+        }
+        for (const remote of data) {
+          const normalized: School = {
+            ...remote,
+            campus_latitude: Number(remote.campus_latitude),
+            campus_longitude: Number(remote.campus_longitude)
+          };
+          bySlug.set(normalized.slug, normalized);
+        }
+        const merged = Array.from(bySlug.values()).sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+
+        setSchools(merged);
+        localStorage.setItem('lh_schools', JSON.stringify(merged));
 
         setSelectedSchool((prev) => {
           if (prev) {
-            const match = data.find(
+            const match = merged.find(
               (s) => s.id === prev.id || s.slug === prev.slug || s.short_name === prev.short_name
             );
             if (match) {
@@ -81,7 +99,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               return match;
             }
           }
-          return data.find((s) => s.slug === 'unn') || data[0];
+          return merged.find((s) => s.slug === 'unn') || merged[0];
         });
       })
       .catch(() => {
