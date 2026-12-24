@@ -44,7 +44,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
               </span>
             </div>
             <p className="text-xs text-gray-400 leading-relaxed max-w-xs">
-              Student accommodation discovery connecting university students and property owners around campus.
+              Nigerian student accommodation platform connecting students with landlords and property agents around universities across Nigeria. Your next stay starts here.
             </p>
             <p className="text-xs text-gray-400">
               Contact:{" "}

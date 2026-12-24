@@ -33,13 +33,13 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         {/* Top Editorial Headline (Two-Tone Inspired by Architectural Studio Layout) */}
         <div className="max-w-4xl space-y-3 sm:space-y-4">
           <p className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-gray-600 bg-white px-3 py-1 rounded-full border border-gray-200/80">
-            ABSU &middot; UNN &middot; MOUAU &middot; FUTO &middot; IMSU
+            Student Accommodation Across Nigeria
           </p>
 
           <h1 className="text-[32px] sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.06] text-brand-charcoal">
-            Stop paying agents{" "}
-            <span className="text-gray-600">to walk you down</span>{" "}
-            <span className="text-brand-orange">the same street.</span>
+            Find Student Accommodation{" "}
+            <span className="text-gray-600">Around Universities</span>{" "}
+            <span className="text-brand-orange">Across Nigeria.</span>
           </h1>
         </div>
 
@@ -98,12 +98,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
             {/* Editorial Quote / Subhead */}
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-md border-l-2 border-brand-orange pl-3.5">
-              See real student lodges mapped to your exact campus gate. Contact landlords directly on WhatsApp or phone - zero inspection fees.
+              Looking for a place to stay while studying? LodgeHere helps you discover hostels, lodges and apartments around universities across Nigeria. Find accommodation options near your school and explore available properties with ease.
             </p>
 
             {/* Secondary Landlord Action */}
             <div className="flex items-center gap-2 text-xs text-gray-600 pt-1">
-              <span>Own a lodge near campus?</span>
+              <span>Own or manage student accommodation near campus?</span>
               <button
                 type="button"
                 onClick={onListProperty}

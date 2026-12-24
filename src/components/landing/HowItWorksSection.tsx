@@ -7,7 +7,7 @@ export const HowItWorksSection: React.FC<{ onExploreClick: () => void }> = ({ on
       step: "01",
       title: "Pick your campus",
       description:
-        "Choose ABSU, UNN, MOUAU, FUTO, or IMSU. The map centres directly on your school gate."
+        "Choose your university anywhere in Nigeria. The map centres directly on your campus area."
     },
     {
       step: "02",
@@ -39,13 +39,13 @@ export const HowItWorksSection: React.FC<{ onExploreClick: () => void }> = ({ on
           </div>
 
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-sm">
-            LodgeHere connects students directly to verified property owners around Nigerian campuses - no street-by-street guesswork.
+            LodgeHere connects students with landlords and property agents showcasing student lodges, hostels and apartments around Nigerian universities.
           </p>
 
           {/* Key Metrics Row */}
           <div className="pt-4 border-t border-gray-100 grid grid-cols-3 gap-3 max-w-sm">
             <div>
-              <span className="block text-xl sm:text-2xl font-extrabold text-brand-charcoal">5</span>
+              <span className="block text-xl sm:text-2xl font-extrabold text-brand-charcoal">200+</span>
               <span className="text-[11px] text-gray-500 font-medium">Campuses</span>
             </div>
             <div>

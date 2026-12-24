@@ -6,9 +6,10 @@ interface ForLandlordsSectionProps {
 }
 
 const LANDLORD_POINTS = [
-  "Reach students actively searching around your school.",
+  "Reach students actively searching for hostels, lodges and apartments around your school.",
+  "Built for landlords and property agents showcasing student accommodation.",
   "Publish room photos, pricing, and utilities clearly.",
-  "Receive direct calls and WhatsApp messages from prospective tenants.",
+  "Receive direct calls and WhatsApp messages from prospective student tenants.",
   "Listings go through admin review before appearing in search."
 ];
 
@@ -18,10 +19,10 @@ export const ForLandlordsSection: React.FC<ForLandlordsSectionProps> = ({ onList
       <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div className="lg:col-span-6 space-y-5">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Make your property easier for students to find.
+            Showcase student accommodation around university communities.
           </h2>
           <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
-            Put your accommodation in front of students searching around your school and manage enquiries from one landlord portal.
+            Landlords and property agents can showcase available student lodges, hostels and apartments to students searching around their school from one portal.
           </p>
           <ul className="space-y-2.5 text-sm text-gray-200">
             {LANDLORD_POINTS.map((point) => (

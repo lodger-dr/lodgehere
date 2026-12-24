@@ -19,9 +19,9 @@ interface RouteSeoConfig {
 }
 
 const DEFAULT_SEO: RouteSeoConfig = {
-  title: "LodgeHere — Accommodation Discovery Platform",
+  title: "Student Accommodation in Nigeria | LodgeHere",
   description:
-    "LodgeHere makes finding your next place easier by connecting people with available accommodation and property owners in one convenient platform.",
+    "Find student hostels, lodges and apartments around universities across Nigeria. Discover available accommodation near your school with LodgeHere.",
   canonicalPath: "/",
   robots: "index, follow",
   ogType: "website",
@@ -289,9 +289,9 @@ export function getSeoForRoute(route: string): RouteSeoConfig {
 
   if (route === "/app/explore" || route.startsWith("/app/lodges/")) {
     return {
-      title: "Explore Campus Lodges Near You | LodgeHere",
+      title: "Explore Student Accommodation Near Universities in Nigeria | LodgeHere",
       description:
-        "Explore available accommodation options, filter by room type and price, and connect with landlords and property owners on LodgeHere.",
+        "Find student hostels, lodges and apartments around universities across Nigeria. Filter by room type and price, and connect with landlords and property agents.",
       canonicalPath: route,
       robots: "index, follow"
     };

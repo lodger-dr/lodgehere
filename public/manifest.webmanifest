@@ -1,7 +1,7 @@
-﻿{
-  "name": "LodgeHere — Accommodation Discovery",
+{
+  "name": "LodgeHere — Student Accommodation in Nigeria",
   "short_name": "LodgeHere",
-  "description": "LodgeHere makes finding your next place easier by connecting people with available accommodation and property owners in one convenient platform.",
+  "description": "Find student hostels, lodges and apartments around universities across Nigeria. Discover available accommodation near your school with LodgeHere.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

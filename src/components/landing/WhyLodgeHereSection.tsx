@@ -18,22 +18,53 @@ const COMPARISON_ROWS = [
     lodgehere: "Filter by room type, budget, and amenities before visiting."
   },
   {
-    aspect: "Contacting owners",
-    traditional: "Multiple middlemen before reaching the property owner.",
-    lodgehere: "Connect directly with landlords via phone or WhatsApp."
+    aspect: "Contacting providers",
+    traditional: "Unclear contacts before reaching the landlord or agent.",
+    lodgehere: "Connect directly with landlords and property agents via phone or WhatsApp."
   }
 ];
 
 export const WhyLodgeHereSection: React.FC = () => {
   return (
     <section id="why-lodgehere" className="py-14 sm:py-20 bg-white border-b border-gray-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-6 space-y-3">
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-brand-charcoal tracking-tight">
+              About LodgeHere
+            </h2>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              LodgeHere is a Nigerian student accommodation platform dedicated to helping students find suitable places to stay around their universities.
+            </p>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              We connect students searching for accommodation with landlords and property agents showcasing available student lodges, hostels and apartments.
+            </p>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              Whether you&apos;re preparing for admission, returning for another academic session or relocating to a new university environment, LodgeHere makes discovering accommodation around your school easier.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <h2 className="font-display text-xl sm:text-2xl font-extrabold text-brand-charcoal tracking-tight">
+                Our Mission
+              </h2>
+              <p className="text-sm text-gray-700 leading-relaxed">
+                Our mission is to simplify student accommodation discovery across Nigeria by connecting students with accommodation providers through one accessible digital platform.
+              </p>
+            </div>
+            <p className="text-sm font-bold text-brand-orange-text border-t border-gray-200 pt-3">
+              Your next stay starts here.
+            </p>
+          </div>
+        </div>
+
         <div className="max-w-xl space-y-2">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight">
-            Why students and landlords use LodgeHere
+            Why students, landlords and agents use LodgeHere
           </h2>
           <p className="text-sm sm:text-base text-gray-600">
-            A simpler way to discover off-campus accommodation around Nigerian universities.
+            A simpler way to discover student hostels, lodges and apartments around Nigerian universities.
           </p>
         </div>
 

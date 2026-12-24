@@ -15,10 +15,10 @@ export const LandingCtaSection: React.FC<LandingCtaSectionProps> = ({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="max-w-xl space-y-2">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-brand-charcoal tracking-tight">
-            Your next place could be closer than you think.
+            Your next stay starts here.
           </h2>
           <p className="text-sm sm:text-base text-gray-600">
-            Start exploring accommodation options around your school with LodgeHere.
+            Discover student hostels, lodges and apartments around universities across Nigeria with LodgeHere.
           </p>
         </div>
 
